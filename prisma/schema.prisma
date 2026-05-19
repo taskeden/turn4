@@ -1,0 +1,640 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  admin
+  track_admin
+  staff
+  driver
+  fan
+}
+
+enum TrackType {
+  go_kart
+  dirt_oval
+  asphalt_oval
+  drag_strip
+  road_course
+}
+
+enum TrackSurface {
+  dirt
+  asphalt
+  concrete
+  go_kart_asphalt
+  go_kart_concrete
+}
+
+enum TrackShape {
+  oval
+  road_course
+  drag_strip
+  go_kart
+}
+
+enum EventStatus {
+  draft
+  published
+  open
+  in_progress
+  completed
+  cancelled
+}
+
+enum EventType {
+  points_race
+  special_event
+  arrive_and_drive
+  rental_session
+  practice_session
+  kart_league
+  junior_program
+  endurance
+  test_and_tune
+}
+
+enum SessionType {
+  timed_practice
+  arrive_and_drive
+  points_race
+  endurance
+  rental
+}
+
+enum ClassStatus {
+  active
+  inactive
+}
+
+enum KartClassType {
+  rental
+  arrive_and_drive
+  junior
+  senior
+  arrive_and_drive_cadet
+}
+
+enum EntryStatus {
+  pending
+  confirmed
+  scratched
+  dns
+  dnf
+  dq
+}
+
+enum RaceType {
+  heat
+  feature
+  qualifier
+  practice
+  arrive_and_drive
+  rental_session
+  kart_league_round
+}
+
+enum RaceStatus {
+  scheduled
+  in_progress
+  completed
+  red_flagged
+  cancelled
+}
+
+enum SurfaceCondition {
+  dry
+  wet
+  damp
+  tacky
+  slick
+}
+
+enum MembershipStatus {
+  active
+  expired
+  cancelled
+  pending
+}
+
+enum MembershipType {
+  season_pass
+  arrive_and_drive_package
+  practice_pass
+  points_license
+  junior_program
+}
+
+enum BillingType {
+  per_entry
+  per_session
+  membership_included
+  hourly
+  flat_rate
+}
+
+enum RentalKartStatus {
+  available
+  in_use
+  maintenance
+  retired
+}
+
+enum WaiverStatus {
+  pending
+  signed
+  expired
+}
+
+// ─── Core ────────────────────────────────────────────────────────────────────
+
+model Tenant {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  slug        String    @unique
+  track_type  TrackType @default(go_kart)
+  surface     TrackSurface?
+  shape       TrackShape?
+  city        String?
+  state       String?
+  country     String    @default("US")
+  timezone    String    @default("America/Chicago")
+  logo_url    String?
+  banner_url  String?
+  website     String?
+  phone       String?
+  email       String?
+  description String?
+  is_active   Boolean   @default(true)
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @default(now()) @updatedAt @db.Timestamptz
+
+  profiles          Profile[]
+  memberships       Membership[]
+  events            Event[]
+  classes           Class[]
+  series            Series[]
+  event_financials  EventFinancials[]
+  sponsors          Sponsor[]
+  rental_karts      RentalKart[]
+  waiver_templates  WaiverTemplate[]
+
+  @@map("tenants")
+}
+
+model Profile {
+  id         String   @id @db.Uuid
+  tenant_id  String   @db.Uuid
+  role       UserRole @default(fan)
+  full_name  String?
+  email      String?
+  phone      String?
+  avatar_url String?
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  tenant      Tenant       @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  waivers     Waiver[]
+
+  @@map("profiles")
+}
+
+model Membership {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id     String           @db.Uuid
+  profile_id    String           @db.Uuid
+  type          MembershipType
+  status        MembershipStatus @default(pending)
+  starts_at     DateTime         @db.Timestamptz
+  expires_at    DateTime         @db.Timestamptz
+  price_paid    Decimal?         @db.Decimal(10, 2)
+  stripe_sub_id String?
+  notes         String?
+  created_at    DateTime         @default(now()) @db.Timestamptz
+  updated_at    DateTime         @default(now()) @updatedAt @db.Timestamptz
+
+  tenant  Tenant  @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+
+  @@map("memberships")
+}
+
+// ─── Drivers ─────────────────────────────────────────────────────────────────
+
+model Driver {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  profile_id      String?  @db.Uuid
+  first_name      String
+  last_name       String
+  hometown        String?
+  state           String?
+  birthdate       DateTime? @db.Date
+  license_number  String?
+  photo_url       String?
+  bio             String?
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  cars             Car[]
+  transponders     Transponder[]
+  entries          Entry[]
+  lineups          Lineup[]
+  results          Result[]
+  points_standings PointsStanding[]
+  kart_sessions    KartSession[]
+  waivers          Waiver[]
+
+  @@map("drivers")
+}
+
+model Car {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  driver_id  String   @db.Uuid
+  number     String
+  make       String?
+  model      String?
+  year       Int?
+  color      String?
+  notes      String?
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  driver      Driver       @relation(fields: [driver_id], references: [id], onDelete: Cascade)
+  transponders Transponder[]
+  entries     Entry[]
+
+  @@map("cars")
+}
+
+model Transponder {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  driver_id         String   @db.Uuid
+  car_id            String?  @db.Uuid
+  transponder_number String  @unique
+  is_active         Boolean  @default(true)
+  created_at        DateTime @default(now()) @db.Timestamptz
+  updated_at        DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  driver Driver @relation(fields: [driver_id], references: [id], onDelete: Cascade)
+  car    Car?   @relation(fields: [car_id], references: [id])
+
+  @@map("transponders")
+}
+
+// ─── Rental Karts (go kart tracks) ──────────────────────────────────────────
+
+model RentalKart {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id       String           @db.Uuid
+  kart_number     String
+  make            String?
+  model           String?
+  engine_size     String?
+  class_type      KartClassType    @default(rental)
+  status          RentalKartStatus @default(available)
+  last_maintained DateTime?        @db.Timestamptz
+  notes           String?
+  created_at      DateTime         @default(now()) @db.Timestamptz
+  updated_at      DateTime         @default(now()) @updatedAt @db.Timestamptz
+
+  tenant        Tenant        @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  kart_sessions KartSession[]
+
+  @@map("rental_karts")
+}
+
+model KartSession {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id    String   @db.Uuid
+  kart_id     String?  @db.Uuid
+  driver_id   String?  @db.Uuid
+  started_at  DateTime? @db.Timestamptz
+  ended_at    DateTime? @db.Timestamptz
+  best_lap    Decimal?  @db.Decimal(10, 4)
+  total_laps  Int       @default(0)
+  notes       String?
+  created_at  DateTime  @default(now()) @db.Timestamptz
+
+  event  Event       @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  kart   RentalKart? @relation(fields: [kart_id], references: [id])
+  driver Driver?     @relation(fields: [driver_id], references: [id])
+
+  @@map("kart_sessions")
+}
+
+// ─── Waivers ─────────────────────────────────────────────────────────────────
+
+model WaiverTemplate {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String   @db.Uuid
+  title      String
+  body       String
+  version    Int      @default(1)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  tenant  Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  waivers Waiver[]
+
+  @@map("waiver_templates")
+}
+
+model Waiver {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  template_id String       @db.Uuid
+  profile_id  String?      @db.Uuid
+  driver_id   String?      @db.Uuid
+  status      WaiverStatus @default(pending)
+  signed_at   DateTime?    @db.Timestamptz
+  ip_address  String?
+  expires_at  DateTime?    @db.Timestamptz
+  created_at  DateTime     @default(now()) @db.Timestamptz
+
+  template WaiverTemplate @relation(fields: [template_id], references: [id])
+  profile  Profile?       @relation(fields: [profile_id], references: [id])
+  driver   Driver?        @relation(fields: [driver_id], references: [id])
+
+  @@map("waivers")
+}
+
+// ─── Events ──────────────────────────────────────────────────────────────────
+
+model Event {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id        String      @db.Uuid
+  name             String
+  description      String?
+  event_type       EventType   @default(points_race)
+  session_type     SessionType?
+  status           EventStatus @default(draft)
+  event_date       DateTime    @db.Timestamptz
+  doors_open       DateTime?   @db.Timestamptz
+  race_start       DateTime?   @db.Timestamptz
+  registration_opens DateTime? @db.Timestamptz
+  registration_closes DateTime? @db.Timestamptz
+  max_entries      Int?
+  entry_fee        Decimal?    @db.Decimal(10, 2)
+  spectator_fee    Decimal?    @db.Decimal(10, 2)
+  surface_condition SurfaceCondition?
+  is_public        Boolean     @default(true)
+  flyer_url        String?
+  notes            String?
+  created_at       DateTime    @default(now()) @db.Timestamptz
+  updated_at       DateTime    @default(now()) @updatedAt @db.Timestamptz
+
+  tenant          Tenant            @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  event_classes   EventClass[]
+  entries         Entry[]
+  races           Race[]
+  event_financials EventFinancials?
+  kart_sessions   KartSession[]
+
+  @@map("events")
+}
+
+model Class {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String      @db.Uuid
+  name        String
+  description String?
+  kart_type   KartClassType?
+  min_weight  Int?
+  max_weight  Int?
+  min_age     Int?
+  max_age     Int?
+  status      ClassStatus @default(active)
+  sort_order  Int         @default(0)
+  created_at  DateTime    @default(now()) @db.Timestamptz
+  updated_at  DateTime    @default(now()) @updatedAt @db.Timestamptz
+
+  tenant        Tenant           @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  event_classes EventClass[]
+  points_programs PointsProgram[]
+
+  @@map("classes")
+}
+
+model EventClass {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id     String      @db.Uuid
+  class_id     String      @db.Uuid
+  billing_type BillingType @default(per_entry)
+  entry_fee    Decimal?    @db.Decimal(10, 2)
+  max_entries  Int?
+  purse        Decimal?    @db.Decimal(10, 2)
+  laps         Int?
+  session_minutes Int?
+  created_at   DateTime    @default(now()) @db.Timestamptz
+
+  event   Event  @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  class   Class  @relation(fields: [class_id], references: [id])
+  entries Entry[]
+  races   Race[]
+
+  @@unique([event_id, class_id])
+  @@map("event_classes")
+}
+
+// ─── Entries & Results ────────────────────────────────────────────────────────
+
+model Entry {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id       String      @db.Uuid
+  event_class_id String      @db.Uuid
+  driver_id      String      @db.Uuid
+  car_id         String?     @db.Uuid
+  status         EntryStatus @default(pending)
+  car_number     String?
+  transponder_number String?
+  entry_fee_paid Decimal?    @db.Decimal(10, 2)
+  stripe_pi_id   String?
+  waiver_signed  Boolean     @default(false)
+  notes          String?
+  created_at     DateTime    @default(now()) @db.Timestamptz
+  updated_at     DateTime    @default(now()) @updatedAt @db.Timestamptz
+
+  event       Event      @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  event_class EventClass @relation(fields: [event_class_id], references: [id])
+  driver      Driver     @relation(fields: [driver_id], references: [id])
+  car         Car?       @relation(fields: [car_id], references: [id])
+
+  @@map("entries")
+}
+
+model Race {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id       String     @db.Uuid
+  event_class_id String     @db.Uuid
+  race_type      RaceType   @default(feature)
+  race_status    RaceStatus @default(scheduled)
+  race_number    Int?
+  scheduled_laps Int?
+  laps_completed Int        @default(0)
+  started_at     DateTime?  @db.Timestamptz
+  completed_at   DateTime?  @db.Timestamptz
+  notes          String?
+  created_at     DateTime   @default(now()) @db.Timestamptz
+  updated_at     DateTime   @default(now()) @updatedAt @db.Timestamptz
+
+  event       Event      @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  event_class EventClass @relation(fields: [event_class_id], references: [id])
+  lineups     Lineup[]
+  results     Result[]
+
+  @@map("races")
+}
+
+model Lineup {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  race_id           String   @db.Uuid
+  driver_id         String   @db.Uuid
+  starting_position Int
+  car_number        String?
+  created_at        DateTime @default(now()) @db.Timestamptz
+
+  race   Race   @relation(fields: [race_id], references: [id], onDelete: Cascade)
+  driver Driver @relation(fields: [driver_id], references: [id])
+
+  @@unique([race_id, starting_position])
+  @@map("lineups")
+}
+
+model Result {
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  race_id            String      @db.Uuid
+  driver_id          String      @db.Uuid
+  finishing_position Int?
+  starting_position  Int?
+  laps_completed     Int         @default(0)
+  best_lap           Decimal?    @db.Decimal(10, 4)
+  total_time         Decimal?    @db.Decimal(10, 4)
+  status             EntryStatus @default(confirmed)
+  points_earned      Int?
+  payout             Decimal?    @db.Decimal(10, 2)
+  created_at         DateTime    @default(now()) @db.Timestamptz
+  updated_at         DateTime    @default(now()) @updatedAt @db.Timestamptz
+
+  race      Race      @relation(fields: [race_id], references: [id], onDelete: Cascade)
+  driver    Driver    @relation(fields: [driver_id], references: [id])
+  lap_times LapTime[]
+
+  @@unique([race_id, driver_id])
+  @@map("results")
+}
+
+model LapTime {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  result_id  String   @db.Uuid
+  lap_number Int
+  lap_time   Decimal  @db.Decimal(10, 4)
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  result Result @relation(fields: [result_id], references: [id], onDelete: Cascade)
+
+  @@unique([result_id, lap_number])
+  @@map("lap_times")
+}
+
+// ─── Points & Financials ─────────────────────────────────────────────────────
+
+model Series {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String   @db.Uuid
+  name        String
+  year        Int
+  description String?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  tenant          Tenant          @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  points_programs PointsProgram[]
+
+  @@map("series")
+}
+
+model PointsProgram {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  series_id       String   @db.Uuid
+  class_id        String   @db.Uuid
+  name            String
+  points_structure Json?
+  created_at      DateTime @default(now()) @db.Timestamptz
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  series           Series           @relation(fields: [series_id], references: [id], onDelete: Cascade)
+  class            Class            @relation(fields: [class_id], references: [id])
+  points_standings PointsStanding[]
+
+  @@map("points_programs")
+}
+
+model PointsStanding {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  points_program_id String  @db.Uuid
+  driver_id        String   @db.Uuid
+  points           Int      @default(0)
+  wins             Int      @default(0)
+  top_fives        Int      @default(0)
+  starts           Int      @default(0)
+  position         Int?
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  points_program PointsProgram @relation(fields: [points_program_id], references: [id], onDelete: Cascade)
+  driver         Driver        @relation(fields: [driver_id], references: [id])
+
+  @@unique([points_program_id, driver_id])
+  @@map("points_standings")
+}
+
+model EventFinancials {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id       String   @unique @db.Uuid
+  tenant_id      String   @db.Uuid
+  total_entries  Int      @default(0)
+  entry_revenue  Decimal  @default(0) @db.Decimal(10, 2)
+  gate_revenue   Decimal  @default(0) @db.Decimal(10, 2)
+  sponsor_revenue Decimal @default(0) @db.Decimal(10, 2)
+  other_revenue  Decimal  @default(0) @db.Decimal(10, 2)
+  total_purse    Decimal  @default(0) @db.Decimal(10, 2)
+  total_expenses Decimal  @default(0) @db.Decimal(10, 2)
+  net_revenue    Decimal  @default(0) @db.Decimal(10, 2)
+  notes          String?
+  created_at     DateTime @default(now()) @db.Timestamptz
+  updated_at     DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  event  Event  @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+
+  @@map("event_financials")
+}
+
+model Sponsor {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String   @db.Uuid
+  name        String
+  logo_url    String?
+  website     String?
+  contact     String?
+  amount      Decimal? @db.Decimal(10, 2)
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+
+  @@map("sponsors")
+}
