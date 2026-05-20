@@ -4,7 +4,7 @@ import NavLinks from '@/components/nav-links'
 import SignOutButton from '@/components/sign-out-button'
 
 const TRACK_TYPE_LABELS: Record<string, string> = {
-  go_kart: 'Go Kart Track',
+  go_kart: 'Kart Track',
   dirt_oval: 'Dirt Oval',
   asphalt_oval: 'Asphalt Oval',
   drag_strip: 'Drag Strip',

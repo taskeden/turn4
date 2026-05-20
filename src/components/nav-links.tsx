@@ -10,14 +10,15 @@ const NAV_ITEMS = [
     path: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
   },
   {
+    href: '/race-night',
+    label: 'Race Night',
+    path: 'M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z',
+    accent: true,
+  },
+  {
     href: '/events',
     label: 'Events',
     path: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5',
-  },
-  {
-    href: '/karts',
-    label: 'Kart Fleet',
-    path: 'M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5',
   },
   {
     href: '/drivers',
@@ -51,7 +52,7 @@ export default function NavLinks() {
 
   return (
     <nav className="flex-1 px-3 py-4 space-y-0.5">
-      {NAV_ITEMS.map(({ href, label, path }) => {
+      {NAV_ITEMS.map(({ href, label, path, accent }) => {
         const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href)
         return (
           <Link
@@ -60,16 +61,22 @@ export default function NavLinks() {
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all group ${
               isActive
                 ? 'bg-white/5 text-white'
-                : 'text-zinc-500 hover:text-white hover:bg-white/5'
+                : accent
+                  ? 'text-[#E03A2F] hover:text-red-300 hover:bg-[#E03A2F]/5'
+                  : 'text-zinc-500 hover:text-white hover:bg-white/5'
             }`}
           >
             <svg
               className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                isActive ? 'text-[#E03A2F]' : 'text-zinc-600 group-hover:text-zinc-400'
+                isActive
+                  ? 'text-[#E03A2F]'
+                  : accent
+                    ? 'text-[#E03A2F]'
+                    : 'text-zinc-600 group-hover:text-zinc-400'
               }`}
-              fill="none"
+              fill={accent && !isActive ? 'currentColor' : 'none'}
               viewBox="0 0 24 24"
-              stroke="currentColor"
+              stroke={accent && !isActive ? 'none' : 'currentColor'}
               strokeWidth={1.5}
             >
               <path strokeLinecap="round" strokeLinejoin="round" d={path} />

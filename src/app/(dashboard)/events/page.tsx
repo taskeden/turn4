@@ -16,11 +16,11 @@ export default async function EventsPage() {
     <div className="p-8 max-w-6xl">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Sessions & Events</h1>
-          <p className="text-zinc-400 mt-1">Arrive-and-drive sessions, rental sessions, race events</p>
+          <h1 className="text-2xl font-bold text-white">Events</h1>
+          <p className="text-zinc-400 mt-1">Points races, test &amp; tune sessions, and special events</p>
         </div>
         <a
-          href="/dashboard/events/new"
+          href="/events/new"
           className="rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold px-4 py-2 text-sm transition-colors"
         >
           New Event
@@ -46,7 +46,7 @@ export default async function EventsPage() {
               {allEvents.map((event) => (
                 <tr key={event.id} className="hover:bg-zinc-800/50 transition-colors">
                   <td className="px-6 py-4">
-                    <a href={`/dashboard/events/${event.id}`} className="text-white hover:text-red-400 font-medium">
+                    <a href={`/events/${event.id}`} className="text-white hover:text-red-400 font-medium">
                       {event.name}
                     </a>
                   </td>
