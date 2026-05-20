@@ -1,0 +1,238 @@
+'use client'
+
+import { useTransition, useState } from 'react'
+import { startRace, setRaceFlag, saveResults } from '@/app/actions/race-night'
+import type { RaceNightData, RaceWithLineupAndResults } from './types'
+
+interface Props {
+  data: RaceNightData
+}
+
+interface DraftResult {
+  driverId: string
+  position: number | null
+  laps: number
+  status: string
+}
+
+export function Stage4HeatResults({ data }: Props) {
+  const { event, races } = data
+  const [pending, startTransition] = useTransition()
+  const [activeRaceId, setActiveRaceId] = useState<string | null>(null)
+  const [draftResults, setDraftResults] = useState<Record<string, DraftResult[]>>({})
+
+  const heats = races
+    .filter(r => r.race_type === 'heat')
+    .sort((a, b) => {
+      const classOrd = (a.event_classes?.classes?.sort_order ?? 0) - (b.event_classes?.classes?.sort_order ?? 0)
+      if (classOrd !== 0) return classOrd
+      return (a.race_number ?? 0) - (b.race_number ?? 0)
+    })
+
+  function initDraft(race: RaceWithLineupAndResults) {
+    if (draftResults[race.id]) { setActiveRaceId(race.id); return }
+    const lineups = [...(race.lineups ?? [])].sort((a, b) => a.starting_position - b.starting_position)
+    const draft: DraftResult[] = lineups.map((l, idx) => ({
+      driverId: l.driver_id,
+      position: idx + 1,
+      laps: race.scheduled_laps ?? 8,
+      status: 'confirmed',
+    }))
+    setDraftResults(prev => ({ ...prev, [race.id]: draft }))
+    setActiveRaceId(race.id)
+  }
+
+  function updateDraftRow(raceId: string, driverId: string, field: keyof DraftResult, value: string | number | null) {
+    setDraftResults(prev => ({
+      ...prev,
+      [raceId]: prev[raceId].map(r => r.driverId === driverId ? { ...r, [field]: value } : r),
+    }))
+  }
+
+  function submitResults(raceId: string) {
+    const results = draftResults[raceId] ?? []
+    startTransition(() => saveResults(event.id, raceId, results).then(() => setActiveRaceId(null)))
+  }
+
+  return (
+    <div className="p-6 max-w-4xl">
+      <div className="mb-6">
+        <h1 className="text-xl font-black text-white">Heat Results</h1>
+        <p className="text-sm text-zinc-500 mt-0.5">Enter finishing order for each heat</p>
+      </div>
+
+      <div className="space-y-4">
+        {heats.map(race => {
+          const className = race.event_classes?.classes?.name ?? 'Unknown'
+          const isCompleted = race.race_status === 'completed'
+          const isLive = race.race_status === 'in_progress'
+          const isActive = activeRaceId === race.id
+          const results = [...(race.results ?? [])].sort(
+            (a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99)
+          )
+
+          return (
+            <div
+              key={race.id}
+              className={`bg-zinc-900/50 border rounded-xl overflow-hidden ${
+                isLive ? 'border-yellow-900/50' : isCompleted ? 'border-green-900/30' : 'border-white/[0.06]'
+              }`}
+            >
+              <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-sm font-bold text-white">{className} — Heat {race.race_number}</h2>
+                  <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {isLive && (
+                    <>
+                      <button
+                        onClick={() => startTransition(() => setRaceFlag(event.id, race.id, 'red'))}
+                        disabled={pending}
+                        className="text-xs font-bold px-2 py-1 rounded bg-red-900/60 text-red-400 hover:bg-red-900"
+                      >
+                        🚩 Red
+                      </button>
+                      <button
+                        onClick={() => startTransition(() => setRaceFlag(event.id, race.id, 'yellow'))}
+                        disabled={pending}
+                        className="text-xs font-bold px-2 py-1 rounded bg-yellow-900/60 text-yellow-400 hover:bg-yellow-900"
+                      >
+                        🚨 Caution
+                      </button>
+                    </>
+                  )}
+                  {!isCompleted && !isLive && (
+                    <button
+                      onClick={() => startTransition(() => startRace(event.id, race.id))}
+                      disabled={pending}
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-900/40 text-green-400 hover:bg-green-900/60"
+                    >
+                      ▶ Start
+                    </button>
+                  )}
+                  {(isLive || isCompleted) && !isActive && (
+                    <button
+                      onClick={() => initDraft(race)}
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25"
+                    >
+                      {isCompleted ? 'Edit Results' : 'Enter Results'}
+                    </button>
+                  )}
+                  {isCompleted && (
+                    <span className="text-xs text-green-400 font-semibold">✓ Done</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Result entry form */}
+              {isActive && draftResults[race.id] && (
+                <div className="px-5 py-4">
+                  <div className="space-y-2 mb-4">
+                    {draftResults[race.id].map((row, idx) => {
+                      const lineup = race.lineups?.find(l => l.driver_id === row.driverId)
+                      const driver = lineup?.drivers
+                      return (
+                        <div key={row.driverId} className="flex items-center gap-3">
+                          <span className="text-zinc-600 text-xs w-4">{idx + 1}.</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={99}
+                            value={row.position ?? ''}
+                            onChange={e => updateDraftRow(race.id, row.driverId, 'position', e.target.value ? Number(e.target.value) : null)}
+                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white w-14 text-center"
+                            placeholder="Pos"
+                          />
+                          <span className="text-sm text-white flex-1">
+                            {driver ? `${driver.first_name} ${driver.last_name}` : 'Unknown'}
+                            <span className="text-zinc-600 ml-2 font-mono text-xs">{lineup?.car_number ?? ''}</span>
+                          </span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={row.laps}
+                            onChange={e => updateDraftRow(race.id, row.driverId, 'laps', Number(e.target.value))}
+                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white w-14 text-center"
+                            placeholder="Laps"
+                          />
+                          <select
+                            value={row.status}
+                            onChange={e => updateDraftRow(race.id, row.driverId, 'status', e.target.value)}
+                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white"
+                          >
+                            <option value="confirmed">Fin</option>
+                            <option value="dnf">DNF</option>
+                            <option value="dns">DNS</option>
+                            <option value="dq">DQ</option>
+                          </select>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => submitResults(race.id)}
+                      disabled={pending}
+                      className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
+                    >
+                      {pending ? 'Saving…' : 'Save Results'}
+                    </button>
+                    <button
+                      onClick={() => setActiveRaceId(null)}
+                      className="bg-zinc-800 text-zinc-400 hover:text-white font-semibold px-4 py-2 rounded-lg text-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Completed results */}
+              {isCompleted && !isActive && results.length > 0 && (
+                <div className="divide-y divide-white/[0.03]">
+                  {results.map(result => (
+                    <div key={result.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+                      <span className={`font-bold w-6 ${result.finishing_position === 1 ? 'text-yellow-400' : 'text-zinc-500'}`}>
+                        {result.finishing_position ?? result.status.toUpperCase()}
+                      </span>
+                      <span className="text-white">
+                        {result.drivers ? `${result.drivers.first_name} ${result.drivers.last_name}` : 'Unknown'}
+                      </span>
+                      <span className="text-zinc-600 text-xs ml-auto">{result.laps_completed} laps</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Not started yet */}
+              {race.race_status === 'scheduled' && (
+                <div className="px-5 py-4">
+                  <div className="space-y-1">
+                    {[...(race.lineups ?? [])]
+                      .sort((a, b) => a.starting_position - b.starting_position)
+                      .map(lineup => (
+                        <div key={lineup.id} className="flex items-center gap-3 text-sm">
+                          <span className="text-zinc-600 font-mono text-xs w-5">{lineup.starting_position}.</span>
+                          <span className="text-zinc-400 font-mono text-xs w-7">{lineup.car_number ?? '—'}</span>
+                          <span className="text-zinc-300">
+                            {lineup.drivers ? `${lineup.drivers.first_name} ${lineup.drivers.last_name}` : 'Unknown'}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+
+        {heats.length === 0 && (
+          <div className="bg-zinc-900/50 border border-white/[0.06] rounded-xl px-5 py-12 text-center">
+            <p className="text-zinc-600 text-sm">No heats generated yet. Go back to Heat Lineups.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<!--
+  The Handle (YardKartz) — Site Migration Example
+  ================================================
+  Replace direct Supabase calls in the existing site with these
+  Turn4 public API endpoints. No auth required.
+
+  Old base:  https://lnsvacnbgmklpkgzbodb.supabase.co/rest/v1/...
+  New base:  https://app.turn4.racing/api/v1/the-handle/...
+
+  Endpoints:
+    GET /api/v1/the-handle/events              → schedule + status
+    GET /api/v1/the-handle/events?season=2026  → filter by year
+    GET /api/v1/the-handle/standings           → live points standings
+    GET /api/v1/the-handle/drivers             → all registered drivers
+    GET /api/v1/the-handle/results/{eventId}   → full event results
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YardKartz — The Handle</title>
+  <style>
+    :root {
+      --brand:   #F26419;
+      --dark:    #0f0f0f;
+      --surface: #1a1a1a;
+      --border:  rgba(255,255,255,0.08);
+      --text:    #f5f5f5;
+      --muted:   #888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--dark); color: var(--text); font-family: system-ui, sans-serif; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.05em; }
+    header span { color: var(--brand); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; }
+
+    nav { display: flex; gap: 0.25rem; margin-left: auto; }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.875rem; padding: 0.4rem 0.75rem; border-radius: 0.5rem;
+      cursor: pointer; transition: color 0.15s;
+    }
+    nav button:hover, nav button.active { color: var(--text); background: rgba(255,255,255,0.06); }
+
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    section { display: none; }
+    section.active { display: block; }
+
+    h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: var(--brand); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th { text-align: left; padding: 0.5rem 0.75rem; color: var(--muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--border); }
+    td { padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden; margin-bottom: 1rem; }
+    .card-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.875rem; display: flex; align-items: center; justify-content: space-between; }
+
+    .badge {
+      font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .badge-green  { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
+    .badge-yellow { background: rgba(250,204,21,0.12); color: #facc15; border: 1px solid rgba(250,204,21,0.2); }
+    .badge-gray   { background: rgba(255,255,255,0.06); color: var(--muted); }
+    .badge-brand  { background: rgba(242,100,25,0.15); color: var(--brand); border: 1px solid rgba(242,100,25,0.3); }
+
+    .pos-1 { color: #facc15; font-weight: 900; }
+    .pos-2 { color: #d4d4d4; font-weight: 800; }
+    .pos-3 { color: #a87020; font-weight: 800; }
+
+    #loading { color: var(--muted); font-size: 0.875rem; padding: 2rem 0; text-align: center; }
+    .error { color: #f87171; font-size: 0.875rem; padding: 1rem; }
+
+    .event-link { color: var(--brand); cursor: pointer; text-decoration: underline; font-weight: 600; }
+    .back-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.875rem; margin-bottom: 1rem; }
+    .back-btn:hover { color: var(--text); }
+
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .tab.active { background: rgba(242,100,25,0.15); color: var(--brand); border-color: rgba(242,100,25,0.3); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>THE HANDLE</h1>
+    <span>YardKartz · Westville, IN</span>
+  </div>
+  <nav>
+    <button class="active" onclick="showSection('schedule')">Schedule</button>
+    <button onclick="showSection('standings')">Standings</button>
+    <button onclick="showSection('drivers')">Drivers</button>
+  </nav>
+</header>
+
+<main>
+  <div id="loading">Loading…</div>
+
+  <!-- Schedule -->
+  <section id="schedule">
+    <h2>2026 Schedule</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Event</th>
+            <th>Status</th>
+            <th>Results</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Standings -->
+  <section id="standings">
+    <h2>2026 Points Standings</h2>
+    <div id="standings-tabs" class="tabs"></div>
+    <div id="standings-content"></div>
+  </section>
+
+  <!-- Drivers -->
+  <section id="drivers">
+    <h2>Registered Drivers</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Class</th></tr>
+        </thead>
+        <tbody id="drivers-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Results detail -->
+  <section id="results">
+    <button class="back-btn" onclick="showSection('schedule')">← Back to Schedule</button>
+    <div id="results-content"></div>
+  </section>
+</main>
+
+<script>
+  // ─── API Config ─────────────────────────────────────────────────────────────
+  const API = 'https://app.turn4.racing/api/v1/the-handle'
+  // For local dev, use: const API = 'http://localhost:3000/api/v1/the-handle'
+
+  // ─── Nav ────────────────────────────────────────────────────────────────────
+  function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'))
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'))
+    document.getElementById(id).classList.add('active')
+    document.querySelector(`[onclick="showSection('${id}')"]`)?.classList.add('active')
+    document.getElementById('loading').style.display = 'none'
+  }
+
+  // ─── Helpers ────────────────────────────────────────────────────────────────
+  function statusBadge(status) {
+    const map = {
+      completed:   '<span class="badge badge-gray">Done</span>',
+      in_progress: '<span class="badge badge-yellow">Live</span>',
+      open:        '<span class="badge badge-green">Open</span>',
+      published:   '<span class="badge badge-gray">Upcoming</span>',
+    }
+    return map[status] ?? `<span class="badge badge-gray">${status}</span>`
+  }
+
+  function formatDate(dateStr) {
+    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric'
+    })
+  }
+
+  function posCls(pos) {
+    if (pos === 1) return 'pos-1'
+    if (pos === 2) return 'pos-2'
+    if (pos === 3) return 'pos-3'
+    return ''
+  }
+
+  // ─── Schedule ───────────────────────────────────────────────────────────────
+  async function loadSchedule() {
+    const res = await fetch(`${API}/events?season=2026`)
+    const data = await res.json()
+    const tbody = document.getElementById('schedule-body')
+    tbody.innerHTML = data.events.map(ev => `
+      <tr>
+        <td>${formatDate(ev.date)}</td>
+        <td><strong>${ev.name}</strong>${ev.notes ? `<br><small style="color:var(--muted)">${ev.notes}</small>` : ''}</td>
+        <td>${statusBadge(ev.status)}</td>
+        <td>${ev.status === 'completed'
+          ? `<span class="event-link" onclick="loadResults('${ev.id}', '${ev.name}')">Results →</span>`
+          : '—'
+        }</td>
+      </tr>
+    `).join('')
+    showSection('schedule')
+  }
+
+  // ─── Results ────────────────────────────────────────────────────────────────
+  async function loadResults(eventId, eventName) {
+    document.getElementById('results-content').innerHTML = '<p style="color:var(--muted);padding:1rem">Loading…</p>'
+    showSection('results')
+    document.querySelector('.back-btn').textContent = `← Back to Schedule`
+
+    const res = await fetch(`${API}/results/${eventId}`)
+    const data = await res.json()
+
+    let html = `<h2>${data.event.name}</h2><p style="color:var(--muted);font-size:0.8rem;margin-bottom:1rem">${formatDate(data.event.date)}</p>`
+
+    for (const cls of data.classes) {
+      if (cls.feature) {
+        html += `<div class="card">
+          <div class="card-header">
+            <span>${cls.class} — Feature</span>
+            <span style="color:var(--muted);font-size:0.75rem">${cls.feature.scheduled_laps} laps</span>
+          </div>
+          <table>
+            <thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th>Laps</th><th>Payout</th></tr></thead>
+            <tbody>
+              ${cls.feature.results.map(r => `
+                <tr>
+                  <td class="${posCls(r.position)}">${r.position ?? r.status.toUpperCase()}</td>
+                  <td class="${posCls(r.position)}">${r.name}</td>
+                  <td style="color:var(--muted);font-family:monospace">${r.number ?? '—'}</td>
+                  <td style="color:var(--muted)">${r.laps}</td>
+                  <td style="color:#4ade80;font-weight:700">${r.payout ? '$' + r.payout : '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`
+      }
+
+      if (cls.heats?.length > 0) {
+        for (const heat of cls.heats) {
+          html += `<div class="card">
+            <div class="card-header"><span>${cls.class} — Heat ${heat.number}</span></div>
+            <table>
+              <thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th>Laps</th></tr></thead>
+              <tbody>
+                ${heat.results.map(r => `
+                  <tr>
+                    <td>${r.position ?? r.status.toUpperCase()}</td>
+                    <td>${r.name}</td>
+                    <td style="color:var(--muted);font-family:monospace">${r.number ?? '—'}</td>
+                    <td style="color:var(--muted)">${r.laps}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`
+        }
+      }
+    }
+
+    document.getElementById('results-content').innerHTML = html
+  }
+
+  // ─── Standings ──────────────────────────────────────────────────────────────
+  async function loadStandings() {
+    const res = await fetch(`${API}/standings`)
+    const data = await res.json()
+
+    const tabsEl = document.getElementById('standings-tabs')
+    const contentEl = document.getElementById('standings-content')
+
+    if (!data.classes?.length) {
+      contentEl.innerHTML = '<p style="color:var(--muted)">No standings yet — season hasn\'t started.</p>'
+      showSection('standings')
+      return
+    }
+
+    tabsEl.innerHTML = data.classes.map((cls, i) =>
+      `<button class="tab ${i === 0 ? 'active' : ''}" onclick="switchTab(${i})">${cls.class}</button>`
+    ).join('')
+
+    contentEl.innerHTML = data.classes.map((cls, i) => `
+      <div class="card standings-class" data-idx="${i}" style="${i > 0 ? 'display:none' : ''}">
+        <table>
+          <thead><tr><th>#</th><th>Driver</th><th>Car</th><th>Pts</th><th>Wins</th><th>Starts</th></tr></thead>
+          <tbody>
+            ${cls.standings.map(s => `
+              <tr>
+                <td class="${posCls(s.position)}">${s.position}</td>
+                <td class="${posCls(s.position)}" style="font-weight:600">${s.name}</td>
+                <td style="color:var(--muted);font-family:monospace">${s.number ?? '—'}</td>
+                <td style="font-weight:700">${s.points}</td>
+                <td style="color:var(--muted)">${s.wins}</td>
+                <td style="color:var(--muted)">${s.starts}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `).join('')
+
+    showSection('standings')
+  }
+
+  function switchTab(idx) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx))
+    document.querySelectorAll('.standings-class').forEach((el, i) => {
+      el.style.display = i === idx ? '' : 'none'
+    })
+  }
+
+  // ─── Drivers ────────────────────────────────────────────────────────────────
+  async function loadDrivers() {
+    const res = await fetch(`${API}/drivers`)
+    const data = await res.json()
+    document.getElementById('drivers-body').innerHTML = data.drivers.map(d => `
+      <tr>
+        <td style="font-family:monospace;color:var(--muted)">${d.number}</td>
+        <td style="font-weight:600">${d.display_name}</td>
+        <td style="color:var(--muted)">${d.class ?? '—'}</td>
+      </tr>
+    `).join('')
+    showSection('drivers')
+  }
+
+  // ─── Init ───────────────────────────────────────────────────────────────────
+  loadSchedule()
+  loadStandings()
+  loadDrivers()
+</script>
+</body>
+</html>

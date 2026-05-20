@@ -50,7 +50,8 @@ export async function proxy(request: NextRequest) {
       !pathname.startsWith('/classes') &&
       !pathname.startsWith('/points') &&
       !pathname.startsWith('/financials') &&
-      !pathname.startsWith('/settings'))
+      !pathname.startsWith('/settings') &&
+      !pathname.startsWith('/race-night'))
 
   if (!user && !isPublicRoute) {
     return NextResponse.redirect(new URL('/login', request.url))

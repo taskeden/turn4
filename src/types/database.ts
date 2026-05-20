@@ -405,6 +405,31 @@ export interface Sponsor {
 
 export type SponsorInsert = Omit<Sponsor, 'id' | 'created_at' | 'updated_at'>
 
+export interface TenantConfigValues {
+  primary_color: string
+  secondary_color: string
+  track_nickname: string
+  race_director: string | null
+  race_format: 'heat_bmain_feature' | 'heat_feature' | 'feature_only'
+  points_enabled: boolean
+  financials_enabled: boolean
+  active_class_ids: string[]
+  throwaway_rounds: number
+  track_length_desc: string | null
+  tenant_slug: string
+}
+
+export interface TenantConfig {
+  id: string
+  tenant_id: string
+  config: TenantConfigValues
+  created_at: string
+  updated_at: string
+}
+
+export type TenantConfigInsert = Omit<TenantConfig, 'id' | 'created_at' | 'updated_at'>
+export type TenantConfigUpdate = Partial<Omit<TenantConfig, 'id' | 'tenant_id' | 'created_at' | 'updated_at'>>
+
 // ─── Supabase Database shape (for createClient generic) ──────────────────────
 
 type NoRelationships = { Relationships: [] }
@@ -435,6 +460,7 @@ export interface Database {
       points_standings: { Row: PointsStanding; Insert: PointsStandingInsert; Update: PointsStandingUpdate } & NoRelationships
       event_financials: { Row: EventFinancials; Insert: EventFinancialsInsert; Update: EventFinancialsUpdate } & NoRelationships
       sponsors: { Row: Sponsor; Insert: SponsorInsert; Update: SponsorInsert } & NoRelationships
+      tenant_config: { Row: TenantConfig; Insert: TenantConfigInsert; Update: TenantConfigUpdate } & NoRelationships
     }
     Views: Record<never, never>
     Functions: Record<never, never>

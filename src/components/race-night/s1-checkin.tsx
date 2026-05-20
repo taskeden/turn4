@@ -1,0 +1,184 @@
+'use client'
+
+import { useTransition, useState } from 'react'
+import { checkInEntry, lockPillDraw } from '@/app/actions/race-night'
+import type { RaceNightData } from './types'
+
+interface Props {
+  data: RaceNightData
+}
+
+export function Stage1Checkin({ data }: Props) {
+  const { event, entries, eventClasses, meta } = data
+  const [pending, startTransition] = useTransition()
+  const [search, setSearch] = useState('')
+
+  const confirmedIds = new Set(entries.filter(e => e.status === 'confirmed').map(e => e.id))
+
+  // Group entries by event_class_id
+  const byClass = new Map<string, typeof entries>()
+  for (const ec of eventClasses) {
+    byClass.set(ec.id, entries.filter(e => e.event_class_id === ec.id))
+  }
+
+  const filtered = search.trim()
+    ? entries.filter(e => {
+        const name = e.drivers ? `${e.drivers.first_name} ${e.drivers.last_name}`.toLowerCase() : ''
+        const car = (e.car_number ?? '').toLowerCase()
+        const q = search.toLowerCase()
+        return name.includes(q) || car.includes(q)
+      })
+    : null
+
+  function toggleCheckin(entryId: string, currentlyChecked: boolean) {
+    startTransition(() => checkInEntry(event.id, entryId, !currentlyChecked))
+  }
+
+  function drawPills(classId: string, ecId: string) {
+    const classEntries = byClass.get(ecId) ?? []
+    const checkedIn = classEntries.filter(e => confirmedIds.has(e.id)).map(e => e.id)
+    if (checkedIn.length === 0) return
+    startTransition(() => lockPillDraw(event.id, classId, checkedIn))
+  }
+
+  const totalConfirmed = confirmedIds.size
+  const totalEntries = entries.length
+
+  return (
+    <div className="p-6 max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-xl font-black text-white">Gate Check-In</h1>
+          <p className="text-sm text-zinc-500 mt-0.5">
+            {totalConfirmed} of {totalEntries} checked in
+          </p>
+        </div>
+        {/* Search */}
+        <input
+          type="text"
+          placeholder="Search driver or car #..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E03A2F]/50 w-56"
+        />
+      </div>
+
+      {/* Quick search results */}
+      {filtered ? (
+        <div className="bg-zinc-900/60 border border-white/[0.06] rounded-xl overflow-hidden mb-6">
+          <div className="px-4 py-2 border-b border-white/[0.06] text-xs text-zinc-500 font-semibold">
+            {filtered.length} result{filtered.length !== 1 ? 's' : ''}
+          </div>
+          {filtered.length === 0 ? (
+            <div className="px-4 py-6 text-center text-zinc-600 text-sm">No drivers found.</div>
+          ) : (
+            <div className="divide-y divide-white/[0.04]">
+              {filtered.map(entry => {
+                const checked = confirmedIds.has(entry.id)
+                return (
+                  <div key={entry.id} className="flex items-center justify-between px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-zinc-500 font-mono text-sm w-8">{entry.car_number ?? '—'}</span>
+                      <span className="text-white font-semibold text-sm">
+                        {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => toggleCheckin(entry.id, checked)}
+                      disabled={pending}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        checked
+                          ? 'bg-green-900/60 text-green-400 border border-green-900/40'
+                          : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
+                      }`}
+                    >
+                      {checked ? '✓ Checked In' : 'Check In'}
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {/* Per-class sections */}
+      {!filtered && (
+        <div className="space-y-4">
+          {eventClasses
+            .sort((a, b) => (a.classes?.sort_order ?? 0) - (b.classes?.sort_order ?? 0))
+            .map(ec => {
+              const classEntries = byClass.get(ec.id) ?? []
+              const checkedCount = classEntries.filter(e => confirmedIds.has(e.id)).length
+              const pillLocked = meta.pillDrawLocked[ec.class_id]
+              const className = ec.classes?.name ?? 'Unknown Class'
+
+              return (
+                <div key={ec.id} className="bg-zinc-900/50 border border-white/[0.06] rounded-xl overflow-hidden">
+                  <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-sm font-bold text-white">{className}</h2>
+                      <span className="text-xs text-zinc-600">{checkedCount}/{classEntries.length}</span>
+                    </div>
+                    <button
+                      onClick={() => drawPills(ec.class_id, ec.id)}
+                      disabled={pending || pillLocked || checkedCount === 0}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
+                        pillLocked
+                          ? 'bg-zinc-800 text-zinc-500 cursor-default'
+                          : checkedCount === 0
+                          ? 'bg-zinc-800/50 text-zinc-700 cursor-not-allowed'
+                          : 'bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25'
+                      }`}
+                    >
+                      {pillLocked ? '🎱 Pills Drawn' : 'Draw Pills'}
+                    </button>
+                  </div>
+
+                  {classEntries.length === 0 ? (
+                    <div className="px-5 py-6 text-center text-zinc-600 text-sm">No entries in this class.</div>
+                  ) : (
+                    <div className="divide-y divide-white/[0.03]">
+                      {classEntries.map(entry => {
+                        const checked = confirmedIds.has(entry.id)
+                        const pill = meta.pillDraw[entry.id]
+                        return (
+                          <div key={entry.id} className="flex items-center justify-between px-5 py-3">
+                            <div className="flex items-center gap-3">
+                              <span className="text-zinc-600 font-mono text-xs w-7">{entry.car_number ?? '—'}</span>
+                              <span className={`text-sm font-semibold ${checked ? 'text-white' : 'text-zinc-500'}`}>
+                                {entry.drivers
+                                  ? `${entry.drivers.first_name} ${entry.drivers.last_name}`
+                                  : 'Unknown'}
+                              </span>
+                              {pill && (
+                                <span className="text-xs bg-zinc-800 text-zinc-400 rounded px-1.5 py-0.5 font-mono">
+                                  #{pill}
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              onClick={() => toggleCheckin(entry.id, checked)}
+                              disabled={pending}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                checked
+                                  ? 'bg-green-900/60 text-green-400 border border-green-900/40'
+                                  : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
+                              }`}
+                            >
+                              {checked ? '✓ In' : 'Check In'}
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+        </div>
+      )}
+    </div>
+  )
+}
