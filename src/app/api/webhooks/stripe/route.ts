@@ -1,7 +1,10 @@
 import { getStripe } from '@/lib/stripe'
 import { createClient } from '@/lib/supabase/server'
 import { type NextRequest, NextResponse } from 'next/server'
-import Stripe from 'stripe'
+// `import type` — erased at compile time, no runtime require of the stripe package.
+// A value import here would load the Stripe SDK at module-eval time and break
+// the build when STRIPE_SECRET_KEY is absent. See src/lib/stripe.ts for details.
+import type Stripe from 'stripe'
 
 export async function POST(request: NextRequest) {
   if (!process.env.STRIPE_SECRET_KEY) {
