@@ -17,6 +17,13 @@ export interface TechStatusMap {
   [entryId: string]: 'pending' | 'passed' | 'failed'
 }
 
+export interface WeighInResult {
+  driverId: string
+  weight: number | null
+  result: 'pass' | 'fail' | 'pending'
+  action?: 'dq' | 'protest' | null
+}
+
 export interface RaceNightMeta {
   stage: RaceNightStage
   pillDraw: PillDrawMap
@@ -24,6 +31,7 @@ export interface RaceNightMeta {
   techStatus: TechStatusMap
   hotLaps: { condition: string; notes: string }
   featureFlag: 'green' | 'yellow' | 'red' | null
+  weighIn: { [raceId: string]: WeighInResult[] }
 }
 
 export interface EntryWithDriver extends Entry {
@@ -31,7 +39,7 @@ export interface EntryWithDriver extends Entry {
 }
 
 export interface EventClassWithClass extends EventClass {
-  classes: Pick<Class, 'id' | 'name' | 'sort_order'> | null
+  classes: Pick<Class, 'id' | 'name' | 'sort_order' | 'min_weight'> | null
 }
 
 export interface RaceWithLineupAndResults extends Race {
@@ -75,4 +83,5 @@ export const DEFAULT_META: RaceNightMeta = {
   techStatus: {},
   hotLaps: { condition: '', notes: '' },
   featureFlag: null,
+  weighIn: {},
 }

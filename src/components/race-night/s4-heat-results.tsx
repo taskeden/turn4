@@ -1,8 +1,9 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { startRace, setRaceFlag, saveResults } from '@/app/actions/race-night'
-import type { RaceNightData, RaceWithLineupAndResults } from './types'
+import { startRace, setRaceFlag, saveResults, saveWeighIn } from '@/app/actions/race-night'
+import { WeighIn } from './weigh-in'
+import type { RaceNightData, RaceWithLineupAndResults, WeighInResult } from './types'
 
 interface Props {
   data: RaceNightData
@@ -16,7 +17,7 @@ interface DraftResult {
 }
 
 export function Stage4HeatResults({ data }: Props) {
-  const { event, races } = data
+  const { event, races, meta } = data
   const [pending, startTransition] = useTransition()
   const [activeRaceId, setActiveRaceId] = useState<string | null>(null)
   const [draftResults, setDraftResults] = useState<Record<string, DraftResult[]>>({})
@@ -54,6 +55,23 @@ export function Stage4HeatResults({ data }: Props) {
     startTransition(() => saveResults(event.id, raceId, results).then(() => setActiveRaceId(null)))
   }
 
+  function buildWeighInDrivers(race: RaceWithLineupAndResults) {
+    const classMinWeight = race.event_classes?.classes?.min_weight ?? null
+    return [...(race.results ?? [])]
+      .filter(r => r.finishing_position != null)
+      .sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
+      .map(r => {
+        const lineup = race.lineups?.find(l => l.driver_id === r.driver_id)
+        return {
+          driverId: r.driver_id,
+          name: r.drivers ? `${r.drivers.first_name} ${r.drivers.last_name}` : 'Unknown',
+          carNumber: lineup?.car_number ?? null,
+          finishingPosition: r.finishing_position!,
+          classMinWeight,
+        }
+      })
+  }
+
   return (
     <div className="p-6 max-w-4xl">
       <div className="mb-6">
@@ -70,6 +88,7 @@ export function Stage4HeatResults({ data }: Props) {
           const results = [...(race.results ?? [])].sort(
             (a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99)
           )
+          const savedWeighIn = meta.weighIn?.[race.id]
 
           return (
             <div
@@ -202,6 +221,18 @@ export function Stage4HeatResults({ data }: Props) {
                       <span className="text-zinc-600 text-xs ml-auto">{result.laps_completed} laps</span>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* Weigh-in panel — shown for completed heats */}
+              {isCompleted && !isActive && (
+                <div className="px-5 pb-4">
+                  <WeighIn
+                    raceType="heat"
+                    drivers={buildWeighInDrivers(race)}
+                    savedResults={savedWeighIn}
+                    onSave={(results: WeighInResult[]) => saveWeighIn(event.id, race.id, results)}
+                  />
                 </div>
               )}
 

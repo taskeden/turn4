@@ -1,9 +1,13 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { startRace, setRaceFlag, saveResults, setTechStatus } from '@/app/actions/race-night'
+import { startRace, setRaceFlag, saveResults, setTechStatus, saveWeighIn } from '@/app/actions/race-night'
 import { getPositionSuffix } from '@/lib/utils'
-import type { RaceNightData } from './types'
+import { TechChecklist } from './tech-checklist'
+import { WeighIn } from './weigh-in'
+import { TECH_CHECKLIST } from '@/lib/constants/dirt-oval'
+import type { TechCheckItemId } from '@/lib/constants/dirt-oval'
+import type { RaceNightData, WeighInResult } from './types'
 
 interface Props {
   data: RaceNightData
@@ -22,17 +26,13 @@ export function Stage6Feature({ data }: Props) {
     .filter(r => r.race_type === 'feature')
     .sort((a, b) => (a.event_classes?.classes?.sort_order ?? 0) - (b.event_classes?.classes?.sort_order ?? 0))
 
-  // Tech check entries — only confirmed entries
   const confirmedEntries = entries.filter(e => e.status === 'confirmed')
 
   function initDraft(race: RaceNightData['races'][0]) {
     if (draftResults[race.id]) { setActiveRaceId(race.id); return }
     const lineups = [...(race.lineups ?? [])].sort((a, b) => a.starting_position - b.starting_position)
     const ecPurse = race.event_classes?.purse ?? 0
-
-    // Simple payout distribution: 40/20/12/8/5/3/2/1... of purse
     const payoutPcts = [0.40, 0.20, 0.12, 0.08, 0.05, 0.03, 0.02, 0.01]
-
     setDraftResults(prev => ({
       ...prev,
       [race.id]: lineups.map((l, idx) => ({
@@ -57,6 +57,13 @@ export function Stage6Feature({ data }: Props) {
     startTransition(() => saveResults(event.id, raceId, draftResults[raceId] ?? []).then(() => setActiveRaceId(null)))
   }
 
+  async function handleTechSave(entryId: string, state: Record<string, 'pass' | 'fail' | null>) {
+    const passed = TECH_CHECKLIST.filter(i => state[i.id] === 'pass').length
+    const failed = TECH_CHECKLIST.filter(i => state[i.id] === 'fail').length
+    const summary = passed === TECH_CHECKLIST.length ? 'passed' : failed > 0 ? 'failed' : 'pending'
+    await setTechStatus(event.id, entryId, summary)
+  }
+
   if (features.length === 0) {
     return (
       <div className="p-6 max-w-4xl">
@@ -73,43 +80,33 @@ export function Stage6Feature({ data }: Props) {
         <p className="text-sm text-zinc-500 mt-0.5">The main event</p>
       </div>
 
-      {/* Tech check */}
+      {/* Tech inspection — per driver */}
       <div className="bg-zinc-900/50 border border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="px-5 py-3 border-b border-white/[0.06]">
-          <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Tech Inspection</h2>
+        <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
+          <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Pre-Feature Tech Inspection</h2>
+          <span className="text-xs text-zinc-600">{confirmedEntries.length} drivers</span>
         </div>
-        <div className="divide-y divide-white/[0.03]">
-          {confirmedEntries.slice(0, 10).map(entry => {
-            const tech = meta.techStatus[entry.id] ?? 'pending'
-            return (
-              <div key={entry.id} className="flex items-center justify-between px-5 py-2.5">
-                <div className="flex items-center gap-3">
-                  <span className="text-zinc-600 font-mono text-xs w-7">{entry.car_number ?? '—'}</span>
-                  <span className="text-sm text-white">
-                    {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
-                  </span>
-                </div>
-                <div className="flex gap-1.5">
-                  {(['passed', 'failed', 'pending'] as const).map(s => (
-                    <button
-                      key={s}
-                      onClick={() => startTransition(() => setTechStatus(event.id, entry.id, s))}
-                      disabled={pending}
-                      className={`text-xs font-bold px-2.5 py-1 rounded capitalize transition-all ${
-                        tech === s
-                          ? s === 'passed' ? 'bg-green-900/60 text-green-400 border border-green-900/40'
-                          : s === 'failed' ? 'bg-red-900/60 text-red-400 border border-red-900/40'
-                          : 'bg-zinc-700 text-zinc-300'
-                          : 'bg-zinc-800/50 text-zinc-600 hover:bg-zinc-700 hover:text-zinc-300'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )
-          })}
+        <div className="p-4 space-y-3">
+          {confirmedEntries.length === 0 ? (
+            <p className="text-sm text-zinc-600 text-center py-4">No confirmed entries.</p>
+          ) : (
+            confirmedEntries.map(entry => {
+              const currentStatus = meta.techStatus[entry.id] ?? 'pending'
+              const initialState = currentStatus === 'passed'
+                ? Object.fromEntries(TECH_CHECKLIST.map(i => [i.id as TechCheckItemId, 'pass' as const]))
+                : {}
+              return (
+                <TechChecklist
+                  key={entry.id}
+                  entryId={entry.id}
+                  driverName={entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
+                  carNumber={entry.car_number}
+                  initialState={initialState}
+                  onSave={handleTechSave}
+                />
+              )
+            })
+          )}
         </div>
       </div>
 
@@ -123,6 +120,21 @@ export function Stage6Feature({ data }: Props) {
         const results = [...(race.results ?? [])].sort(
           (a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99)
         )
+        const savedWeighIn = meta.weighIn?.[race.id]
+        const classMinWeight = race.event_classes?.classes?.min_weight ?? null
+
+        const weighInDrivers = results
+          .filter(r => r.finishing_position != null)
+          .map(r => {
+            const lineup = race.lineups?.find(l => l.driver_id === r.driver_id)
+            return {
+              driverId: r.driver_id,
+              name: r.drivers ? `${r.drivers.first_name} ${r.drivers.last_name}` : 'Unknown',
+              carNumber: lineup?.car_number ?? null,
+              finishingPosition: r.finishing_position!,
+              classMinWeight,
+            }
+          })
 
         return (
           <div
@@ -294,6 +306,18 @@ export function Stage6Feature({ data }: Props) {
                     </div>
                   )
                 })}
+              </div>
+            )}
+
+            {/* Weigh-in after feature */}
+            {isCompleted && !isActive && (
+              <div className="px-5 pb-4">
+                <WeighIn
+                  raceType="feature"
+                  drivers={weighInDrivers}
+                  savedResults={savedWeighIn}
+                  onSave={(results: WeighInResult[]) => saveWeighIn(event.id, race.id, results)}
+                />
               </div>
             )}
 

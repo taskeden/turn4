@@ -121,7 +121,11 @@ export default async function DashboardPage() {
           <h1 className="text-3xl font-black text-white tracking-tight">
             {isSaturday ? 'Race night.' : `${greeting}.`}
           </h1>
-          <p className="text-zinc-500 text-sm mt-1">Here&apos;s your race brief.</p>
+          <p className="text-zinc-500 text-sm mt-1">
+            {isSaturday
+              ? "Pill draw time. Let's run a clean race night."
+              : 'Welcome to Turn4 — Built for Dirt Oval Kart Racing.'}
+          </p>
         </div>
       </div>
 

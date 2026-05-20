@@ -31,11 +31,11 @@ export default async function RaceNightPage({
       .order('car_number'),
     supabase
       .from('event_classes')
-      .select('*, classes(id, name, sort_order)')
+      .select('*, classes(id, name, sort_order, min_weight)')
       .eq('event_id', eventId),
     supabase
       .from('races')
-      .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order))')
+      .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight))')
       .eq('event_id', eventId)
       .order('created_at'),
   ])

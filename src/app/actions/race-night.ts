@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import type { RaceNightMeta, RaceNightStage } from '@/components/race-night/types'
+import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
 
 async function getEvent(eventId: string) {
@@ -29,6 +29,7 @@ function defaultMeta(): RaceNightMeta {
     techStatus: {},
     hotLaps: { condition: '', notes: '' },
     featureFlag: null,
+    weighIn: {},
   }
 }
 
@@ -178,6 +179,15 @@ export async function saveResults(
     .update({ race_status: 'completed', completed_at: new Date().toISOString() })
     .eq('id', raceId)
 
+  revalidatePath(`/race-night/${eventId}`)
+}
+
+export async function saveWeighIn(eventId: string, raceId: string, results: WeighInResult[]) {
+  const event = await getEvent(eventId)
+  const meta = parseMeta(event?.notes ?? null)
+  if (!meta.weighIn) meta.weighIn = {}
+  meta.weighIn[raceId] = results
+  await saveMeta(eventId, meta, event?.notes ?? null)
   revalidatePath(`/race-night/${eventId}`)
 }
 
