@@ -1,21 +1,25 @@
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import { createClient } from '@/lib/supabase/server'
-import { type NextRequest } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 
 export async function POST(request: NextRequest) {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return NextResponse.json({ error: 'Stripe not configured' }, { status: 503 })
+  }
+
   const body = await request.text()
   const sig = request.headers.get('stripe-signature')
 
   if (!sig) {
-    return Response.json({ error: 'No signature' }, { status: 400 })
+    return NextResponse.json({ error: 'No signature' }, { status: 400 })
   }
 
   let event: Stripe.Event
   try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!)
+    event = getStripe().webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!)
   } catch {
-    return Response.json({ error: 'Invalid signature' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
   const supabase = await createClient()
@@ -23,7 +27,6 @@ export async function POST(request: NextRequest) {
   switch (event.type) {
     case 'payment_intent.succeeded': {
       const pi = event.data.object as Stripe.PaymentIntent
-      // Update entry payment status
       if (pi.metadata?.entry_id) {
         await supabase
           .from('entries')
@@ -55,5 +58,5 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return Response.json({ received: true })
+  return NextResponse.json({ received: true })
 }
