@@ -11,49 +11,72 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
+  console.log('=== LAYOUT RUNNING ===')
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
 
-  const admin = createAdminClient()
+  console.log('=== LAYOUT DEBUG ===')
+  console.log('user:', user?.id, user?.email)
+  console.log('SUPABASE_SERVICE_ROLE_KEY set:', !!process.env.SUPABASE_SERVICE_ROLE_KEY)
+  console.log('NEXT_PUBLIC_SUPABASE_URL set:', !!process.env.NEXT_PUBLIC_SUPABASE_URL)
 
-  // ── Step 1: get the user's profile ──────────────────────────────────────────
+  if (!user) {
+    console.log('=== NO USER — REDIRECTING ===')
+    redirect('/login')
+  }
+
+  // Admin client — service role key, bypasses RLS
+  let admin: ReturnType<typeof createAdminClient>
+  try {
+    admin = createAdminClient()
+    console.log('admin client created OK')
+  } catch (e) {
+    console.error('=== ADMIN CLIENT FAILED:', e)
+    // Fall back to anon client so the layout doesn't crash
+    admin = supabase as unknown as ReturnType<typeof createAdminClient>
+  }
+
+  // ── Profile ──────────────────────────────────────────────────────────────────
   const { data: profile, error: profileErr } = await admin
     .from('profiles')
     .select('id, tenant_id, role')
     .eq('id', user.id)
     .single()
 
-  console.log('[layout] user.id:', user.id)
-  console.log('[layout] profile:', JSON.stringify(profile), '| err:', profileErr?.code, profileErr?.message)
+  console.log('profile:', JSON.stringify(profile))
+  console.log('profileErr:', profileErr?.code, profileErr?.message)
 
-  // ── Step 2: resolve tenantIds ────────────────────────────────────────────────
-  // Path A — profile.tenant_id (track admins; always try this first)
-  const tenantIdsSet = new Set<string>()
-  if (profile?.tenant_id) tenantIdsSet.add(profile.tenant_id)
-
-  // Path B — tenant_memberships (actual table name confirmed by user)
+  // ── tenant_memberships ───────────────────────────────────────────────────────
   const { data: tmRows, error: tmErr } = await admin
     .from('tenant_memberships')
-    .select('tenant_id')
+    .select('*')
     .eq('profile_id', user.id)
-    .eq('status', 'active')
-  console.log('[layout] tenant_memberships:', JSON.stringify(tmRows), '| err:', tmErr?.code, tmErr?.message)
-  tmRows?.forEach(r => r.tenant_id && tenantIdsSet.add(r.tenant_id))
 
-  // Path C — memberships (fallback in case table name differs)
+  console.log('tenant_memberships (all statuses):', JSON.stringify(tmRows))
+  console.log('tenant_memberships error:', tmErr?.code, tmErr?.message)
+
+  // ── memberships (alternate table name) ───────────────────────────────────────
   const { data: mRows, error: mErr } = await admin
     .from('memberships')
-    .select('tenant_id')
+    .select('*')
     .eq('profile_id', user.id)
-    .eq('status', 'active')
-  console.log('[layout] memberships:', JSON.stringify(mRows), '| err:', mErr?.code, mErr?.message)
+
+  console.log('memberships (all statuses):', JSON.stringify(mRows))
+  console.log('memberships error:', mErr?.code, mErr?.message)
+
+  console.log('=== END DEBUG ===')
+
+  // ── Resolve tenant IDs from all sources ──────────────────────────────────────
+  const tenantIdsSet = new Set<string>()
+  if (profile?.tenant_id) tenantIdsSet.add(profile.tenant_id)
+  tmRows?.forEach(r => r.tenant_id && tenantIdsSet.add(r.tenant_id))
   mRows?.forEach(r => r.tenant_id && tenantIdsSet.add(r.tenant_id))
 
   const tenantIds = Array.from(tenantIdsSet)
-  console.log('[layout] tenantIds:', tenantIds)
+  console.log('tenantIds:', tenantIds)
 
-  // ── Step 3: fetch tenant rows + configs ──────────────────────────────────────
+  // ── Fetch tenants + configs ───────────────────────────────────────────────────
   let tracks: TrackOption[] = []
 
   if (tenantIds.length > 0) {
@@ -61,8 +84,8 @@ export default async function DashboardLayout({
       admin.from('tenants').select('id, name, track_type').in('id', tenantIds),
       admin.from('tenant_config').select('tenant_id, config').in('tenant_id', tenantIds),
     ])
-    console.log('[layout] tenants:', JSON.stringify(tenants), '| err:', tErr?.code, tErr?.message)
-    console.log('[layout] configs:', JSON.stringify(configs), '| err:', cErr?.code, cErr?.message)
+    console.log('tenants:', JSON.stringify(tenants), '| err:', tErr?.message)
+    console.log('configs:', JSON.stringify(configs), '| err:', cErr?.message)
 
     const configMap = Object.fromEntries(
       (configs ?? []).map(c => [c.tenant_id, (c.config as { primary_color?: string } | null)?.primary_color ?? '#E03A2F'])
@@ -76,7 +99,7 @@ export default async function DashboardLayout({
     }))
   }
 
-  console.log('[layout] final tracks:', JSON.stringify(tracks))
+  console.log('final tracks:', JSON.stringify(tracks))
 
   const cookieStore = await cookies()
   const cookieTenantId = cookieStore.get('active_tenant_id')?.value ?? null
@@ -103,9 +126,7 @@ export default async function DashboardLayout({
             </div>
           </div>
         </div>
-
         <NavLinks />
-
         <div className="border-t border-white/[0.05] p-3 space-y-1">
           <div className="flex items-center gap-3 px-3 py-2">
             <div className="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700/50 flex items-center justify-center flex-shrink-0">
