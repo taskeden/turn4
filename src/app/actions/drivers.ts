@@ -48,7 +48,7 @@ export async function createDriver(
   const { error: historyError } = await supabase.from('driver_track_history').insert({
     driver_id: driver.id,
     tenant_id: THE_HANDLE_TENANT_ID,
-    events_started: 0,
+    starts: 0,
     wins: 0,
   })
   if (historyError) return { error: `Driver created but failed to link to track: ${historyError.message}` }

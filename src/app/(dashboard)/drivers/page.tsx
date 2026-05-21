@@ -1,69 +1,64 @@
 import { createAdminClient } from '@/lib/supabase/server'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { AddDriverForm } from './add-driver-form'
 import { DriversGrid } from './drivers-grid'
-import type { DriverSummary } from './drivers-grid'
 
 export default async function DriversPage() {
   const supabase = createAdminClient()
 
-  const { data: rows, error } = await supabase
+  const { data: trackHistory, error } = await supabase
     .from('driver_track_history')
-    .select(`
-      driver_id,
-      events_started,
-      wins,
-      drivers (
-        id,
-        first_name,
-        last_name,
-        avatar_url,
-        city,
-        state,
-        cars (
-          car_number,
-          is_primary
-        )
-      )
-    `)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
-    .order('wins', { ascending: false })
+    .select('driver_id, starts, wins, top5s, top10s')
+    .eq('tenant_id', 'b2000000-0000-0000-0000-000000000001')
 
-  if (error) {
-    console.error('[drivers] query failed:', error.message)
-  }
+  if (error) console.error('track history error:', error)
 
-  const drivers: DriverSummary[] = (rows ?? []).flatMap((row) => {
-    const d = Array.isArray(row.drivers) ? row.drivers[0] : row.drivers
-    if (!d) return []
+  const driverIds = trackHistory?.map((h) => h.driver_id) ?? []
 
-    const cars = (d.cars as { car_number: string; is_primary: boolean }[] | null) ?? []
-    const primaryCar = cars.find((c) => c.is_primary) ?? cars[0] ?? null
+  const { data: drivers, error: driversError } = await supabase
+    .from('drivers')
+    .select('id, first_name, last_name, city, state, avatar_url, bio, is_active')
+    .in('id', driverIds)
+    .eq('is_active', true)
+    .order('last_name', { ascending: true })
 
-    return [{
-      id: d.id as string,
-      firstName: d.first_name as string,
-      lastName: d.last_name as string,
-      avatarUrl: d.avatar_url as string | null,
-      city: d.city as string | null,
-      state: d.state as string | null,
-      carNumber: primaryCar?.car_number ?? null,
-      eventsStarted: (row.events_started as number) ?? 0,
-      wins: (row.wins as number) ?? 0,
-    }]
-  })
+  if (driversError) console.error('drivers error:', driversError)
+
+  const { data: cars } = await supabase
+    .from('cars')
+    .select('driver_id, car_number, color')
+    .in('driver_id', driverIds)
+    .eq('is_primary', true)
+
+  const driversWithData = drivers?.map((driver) => {
+    const history = trackHistory?.find((h) => h.driver_id === driver.id)
+    const car = cars?.find((c) => c.driver_id === driver.id)
+    return {
+      id: driver.id as string,
+      first_name: driver.first_name as string,
+      last_name: driver.last_name as string,
+      city: driver.city as string | null,
+      state: driver.state as string | null,
+      avatar_url: driver.avatar_url as string | null,
+      car_number: (car?.car_number as string | null) ?? '?',
+      car_color: (car?.color as string | null) ?? '#666666',
+      starts: (history?.starts as number) ?? 0,
+      wins: (history?.wins as number) ?? 0,
+      top5s: (history?.top5s as number) ?? 0,
+      top10s: (history?.top10s as number) ?? 0,
+    }
+  }) ?? []
 
   return (
     <div className="p-8 max-w-5xl">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-black text-white">Drivers</h1>
-          <p className="text-zinc-500 text-sm mt-1">{drivers.length} registered at The Handle</p>
+          <p className="text-zinc-500 text-sm mt-1">{driversWithData.length} Drivers at The Handle</p>
         </div>
         <AddDriverForm />
       </div>
 
-      <DriversGrid drivers={drivers} />
+      <DriversGrid drivers={driversWithData} />
     </div>
   )
 }
