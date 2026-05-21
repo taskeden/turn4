@@ -22,11 +22,14 @@ interface RecentEvent {
 }
 
 interface StandingRow {
-  id: string
+  driverId: string
   position: number
-  points: number
+  pointsTotal: number
+  eventsStarted: number
   wins: number
-  starts: number
+  top5s: number
+  pointsBehind: number | null
+  positionChange: number | null
   driverName: string
   carNumber: string | null
 }
@@ -164,6 +167,30 @@ function RecentResults({ events }: { events: RecentEvent[] }) {
   )
 }
 
+function PositionChangeIcon({ change }: { change: number | null }) {
+  if (change === null || change === 0) {
+    return <span className="text-zinc-700 text-xs font-bold">—</span>
+  }
+  if (change > 0) {
+    return (
+      <span className="flex items-center gap-0.5 text-green-400 text-xs font-bold">
+        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+        </svg>
+        {change}
+      </span>
+    )
+  }
+  return (
+    <span className="flex items-center gap-0.5 text-red-400 text-xs font-bold">
+      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+      </svg>
+      {Math.abs(change)}
+    </span>
+  )
+}
+
 function PointsLeaders({ standings }: { standings: StandingRow[] }) {
   if (standings.length === 0) {
     return (
@@ -189,33 +216,53 @@ function PointsLeaders({ standings }: { standings: StandingRow[] }) {
           Full standings →
         </a>
       </div>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-white/[0.04]">
-            <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider w-12">Pos</th>
-            <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Driver</th>
-            <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Pts</th>
-            <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Wins</th>
-            <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Starts</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/[0.03]">
-          {standings.map((s, i) => (
-            <tr key={s.id} className={i === 0 ? 'bg-yellow-950/20' : ''}>
-              <td className="px-6 py-3 text-zinc-400 font-medium">{s.position}</td>
-              <td className="px-6 py-3">
-                <span className="font-semibold text-white">{s.driverName}</span>
-                {s.carNumber && (
-                  <span className="ml-2 text-xs text-zinc-600 font-mono">#{s.carNumber}</span>
-                )}
-              </td>
-              <td className="px-6 py-3 text-right font-black text-white">{s.points}</td>
-              <td className="px-6 py-3 text-right text-zinc-400">{s.wins}</td>
-              <td className="px-6 py-3 text-right text-zinc-400">{s.starts}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="divide-y divide-white/[0.03]">
+        {standings.map((s, i) => (
+          <div
+            key={s.driverId}
+            className={`flex items-center gap-4 px-6 py-3.5 ${i === 0 ? 'bg-yellow-950/20' : ''}`}
+          >
+            {/* Position */}
+            <div className="w-6 text-center flex-shrink-0">
+              <span className={`text-sm font-black ${i === 0 ? 'text-yellow-400' : 'text-zinc-500'}`}>
+                {s.position}
+              </span>
+            </div>
+
+            {/* Car number */}
+            {s.carNumber && (
+              <div className="w-10 text-center flex-shrink-0">
+                <span className="text-lg font-black text-white font-mono leading-none">
+                  {s.carNumber}
+                </span>
+              </div>
+            )}
+
+            {/* Driver name */}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-white truncate">{s.driverName}</p>
+              <p className="text-[10px] text-zinc-600">
+                {s.wins}W · {s.top5s} top-5 · {s.eventsStarted} starts
+              </p>
+            </div>
+
+            {/* Points + behind */}
+            <div className="text-right flex-shrink-0">
+              <p className="text-base font-black text-white tabular-nums">{s.pointsTotal}</p>
+              {s.pointsBehind !== null && s.pointsBehind > 0 ? (
+                <p className="text-[10px] text-zinc-600 tabular-nums">-{s.pointsBehind}</p>
+              ) : (
+                <p className="text-[10px] text-yellow-600 font-bold">Leader</p>
+              )}
+            </div>
+
+            {/* Position change */}
+            <div className="w-8 text-right flex-shrink-0">
+              <PositionChangeIcon change={s.positionChange} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -273,10 +320,10 @@ export default async function DashboardPage() {
       .order('start_date', { ascending: false })
       .limit(3),
 
-    // 6. Top 5 points standings with driver and car
+    // 6. Top 5 points standings with driver
     supabase
       .from('points_standings')
-      .select('id, position, points, wins, starts, drivers(first_name, last_name, cars(number))')
+      .select('position, points_total, events_started, wins, top5s, points_behind_leader, position_change, driver_id, drivers(first_name, last_name, avatar_url)')
       .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .order('position', { ascending: true })
       .limit(5),
@@ -297,10 +344,6 @@ export default async function DashboardPage() {
   if (recentEventsResult.error) {
     console.error('[dashboard] recent events:', recentEventsResult.error.message)
   }
-  if (standingsResult.error) {
-    console.error('[dashboard] points_standings:', standingsResult.error.message)
-  }
-
   // ── Stat values ──────────────────────────────────────────────────────────────
 
   const driverCount = driverCountResult.count ?? 0
@@ -359,26 +402,48 @@ export default async function DashboardPage() {
     winner: winnerByEventId[e.id as string] ?? null,
   }))
 
-  // ── Points standings ─────────────────────────────────────────────────────────
+  // ── Points standings — fetch primary car numbers separately ─────────────────
 
-  const standings: StandingRow[] = (standingsResult.data ?? []).map((s, i) => {
-    type DriverWithCars = {
-      first_name: string
-      last_name: string
-      cars: { number: string }[] | null
+  if (standingsResult.error) {
+    console.error('[dashboard] points_standings:', standingsResult.error.message)
+  }
+
+  const standingsRaw = standingsResult.data ?? []
+  const driverIds = standingsRaw.map((s) => s.driver_id as string).filter(Boolean)
+
+  const carByDriverId: Record<string, string> = {}
+  if (driverIds.length > 0) {
+    const { data: carsData, error: carsError } = await supabase
+      .from('cars')
+      .select('driver_id, car_number')
+      .in('driver_id', driverIds)
+      .eq('is_primary', true)
+    if (carsError) {
+      console.error('[dashboard] cars:', carsError.message)
     }
-    const driversRaw = s.drivers as DriverWithCars | DriverWithCars[] | null
+    for (const car of carsData ?? []) {
+      if (car.driver_id) carByDriverId[car.driver_id as string] = car.car_number as string
+    }
+  }
+
+  type DriverShape = { first_name: string; last_name: string; avatar_url: string | null }
+
+  const standings: StandingRow[] = standingsRaw.map((s, i) => {
+    const driversRaw = s.drivers as DriverShape | DriverShape[] | null
     const driver = Array.isArray(driversRaw) ? (driversRaw[0] ?? null) : driversRaw
-    const cars = Array.isArray(driver?.cars) ? driver!.cars : []
+    const driverId = s.driver_id as string
 
     return {
-      id: s.id as string,
+      driverId,
       position: (s.position as number | null) ?? i + 1,
-      points: (s.points as number | null) ?? 0,
+      pointsTotal: (s.points_total as number | null) ?? 0,
+      eventsStarted: (s.events_started as number | null) ?? 0,
       wins: (s.wins as number | null) ?? 0,
-      starts: (s.starts as number | null) ?? 0,
+      top5s: (s.top5s as number | null) ?? 0,
+      pointsBehind: (s.points_behind_leader as number | null) ?? null,
+      positionChange: (s.position_change as number | null) ?? null,
       driverName: driver ? `${driver.first_name} ${driver.last_name}` : 'Unknown',
-      carNumber: cars[0]?.number ?? null,
+      carNumber: carByDriverId[driverId] ?? null,
     }
   })
 
