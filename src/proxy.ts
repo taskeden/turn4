@@ -1,10 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-// Supabase requires that any response we return from middleware carries the
-// same Set-Cookie headers that its internal `setAll` wrote to `supabaseResponse`.
-// Returning a plain NextResponse.redirect() would silently drop those cookies,
-// causing the session to disappear on the very next request.
 function makeRedirect(url: URL, supabaseResponse: NextResponse): NextResponse {
   const res = NextResponse.redirect(url)
   supabaseResponse.cookies.getAll().forEach(cookie => {
@@ -16,21 +12,25 @@ function makeRedirect(url: URL, supabaseResponse: NextResponse): NextResponse {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // This must be reassigned inside setAll — do not destructure early.
+  // ── Env var check ────────────────────────────────────────────────────────────
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!supabaseUrl || !supabaseKey) {
+    console.error('[proxy] MISSING ENV VARS — NEXT_PUBLIC_SUPABASE_URL:', !!supabaseUrl, 'NEXT_PUBLIC_SUPABASE_ANON_KEY:', !!supabaseKey)
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl!,
+    supabaseKey!,
     {
       cookies: {
         getAll() {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          // Write to the request so downstream server components see updated values.
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          // Rebuild supabaseResponse with the refreshed request, then stamp cookies.
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
@@ -40,21 +40,20 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // IMPORTANT: getUser() must be called here (not getSession()) — it validates
-  // the JWT against Supabase and triggers a silent token refresh when needed,
-  // writing the new tokens into supabaseResponse via setAll above.
-  // Do not put any logic between createServerClient and getUser().
-  const { data: { user } } = await supabase.auth.getUser()
+  // Log which Supabase auth cookies are present in this request
+  const allCookieNames = request.cookies.getAll().map(c => c.name)
+  const sbCookieNames = allCookieNames.filter(n => n.startsWith('sb-') || n.includes('supabase'))
+  console.log('[proxy]', pathname, '| sb cookies:', sbCookieNames.length ? sbCookieNames : 'NONE')
+
+  const { data: { user }, error: getUserError } = await supabase.auth.getUser()
+  console.log('[proxy] getUser →', user?.id ?? null, '| error:', getUserError?.message ?? null)
 
   const isAuthPage = pathname === '/login' || pathname === '/signup'
 
-  // Authenticated user hitting an auth page → send to dashboard
   if (user && isAuthPage) {
     return makeRedirect(new URL('/', request.url), supabaseResponse)
   }
 
-  // Everything that isn't a dashboard route is public.
-  // '/' IS a dashboard route (the main dashboard page).
   const isDashboardRoute =
     pathname === '/' ||
     pathname.startsWith('/events') ||
@@ -65,13 +64,10 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/settings') ||
     pathname.startsWith('/race-night')
 
-  // Unauthenticated user hitting a protected route → login
   if (!user && isDashboardRoute) {
     return makeRedirect(new URL('/login', request.url), supabaseResponse)
   }
 
-  // Must return supabaseResponse (not a new NextResponse) so the refreshed
-  // session cookies are forwarded to the browser.
   return supabaseResponse
 }
 

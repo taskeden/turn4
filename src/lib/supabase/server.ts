@@ -20,11 +20,9 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch (err) {
-            // Only log if we're NOT in a Server Component render (where read-only is expected).
-            // Server Actions can legitimately set cookies, so a failure here is a real problem.
-            if (process.env.NODE_ENV !== 'production') {
-              console.warn('[supabase/server] setAll failed — likely a Server Component render:', err)
-            }
+            // Fires in Server Component renders (read-only) — expected and harmless.
+            // If this fires during a Server Action, the session won't persist.
+            console.warn('[supabase/server] setAll failed:', err)
           }
         },
       },
