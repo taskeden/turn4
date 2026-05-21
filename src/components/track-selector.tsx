@@ -45,7 +45,7 @@ export default function TrackSelector({
     return (
       <div className="flex items-center gap-2 bg-zinc-900 border border-white/[0.07] rounded-lg px-3 py-2">
         <span className="text-sm text-zinc-500">No tracks found</span>
-        <a href="/onboarding" className="text-xs text-[#E03A2F] hover:underline ml-2">
+        <a href="/settings" className="text-xs text-[#E03A2F] hover:underline ml-2">
           Set up a track →
         </a>
       </div>

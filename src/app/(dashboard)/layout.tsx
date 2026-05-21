@@ -15,62 +15,69 @@ export default async function DashboardLayout({
 
   if (!user) redirect('/login')
 
-  // Get the user's profile
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, tenant_id, role')
-    .eq('id', user.id)
-    .single()
+  // Query profile and memberships in parallel, using user.id directly for both.
+  // Memberships are NOT gated on the profile query succeeding — user.id IS the profile_id.
+  const [profileResult, membershipsResult] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('id, tenant_id, role')
+      .eq('id', user.id)
+      .single(),
+    supabase
+      .from('memberships')
+      .select('tenant_id')
+      .eq('profile_id', user.id)
+      .eq('status', 'active'),
+  ])
 
-  // Collect all tenant IDs this user is associated with:
-  // 1. Their profile's home tenant
-  // 2. Any active memberships at other tracks
-  const profileTenantId = profile?.tenant_id ?? null
-  const { data: memberships } = profile
-    ? await supabase
-        .from('memberships')
-        .select('tenant_id')
-        .eq('profile_id', profile.id)
-        .eq('status', 'active')
-    : { data: [] }
+  const profile = profileResult.data
+  const memberships = membershipsResult.data
 
+  console.log('[dashboard/layout] user.id:', user.id)
+  console.log('[dashboard/layout] profile:', profile, '| profileError:', profileResult.error?.message)
+  console.log('[dashboard/layout] memberships:', memberships, '| membershipsError:', membershipsResult.error?.message)
+
+  // Collect unique tenant IDs from profile home tenant + active memberships
   const tenantIds = Array.from(
     new Set(
-      [profileTenantId, ...(memberships?.map(m => m.tenant_id) ?? [])].filter(
-        (id): id is string => !!id,
-      ),
+      [
+        profile?.tenant_id,
+        ...(memberships?.map(m => m.tenant_id) ?? []),
+      ].filter((id): id is string => !!id),
     ),
   )
 
-  // Fetch tenants + their configs for primary_color
-  const [{ data: tenants }, { data: tenantConfigs }] = await Promise.all([
-    tenantIds.length > 0
-      ? supabase
+  console.log('[dashboard/layout] tenantIds:', tenantIds)
+
+  // Fetch tenant names and their primary_color from tenant_config
+  const [tenantsResult, configsResult] = tenantIds.length > 0
+    ? await Promise.all([
+        supabase
           .from('tenants')
           .select('id, name, track_type, slug')
-          .in('id', tenantIds)
-      : Promise.resolve({ data: [] as { id: string; name: string; track_type: string; slug: string }[] }),
-    tenantIds.length > 0
-      ? supabase
+          .in('id', tenantIds),
+        supabase
           .from('tenant_config')
           .select('tenant_id, config')
-          .in('tenant_id', tenantIds)
-      : Promise.resolve({ data: [] as { tenant_id: string; config: { primary_color?: string } }[] }),
-  ])
+          .in('tenant_id', tenantIds),
+      ])
+    : [{ data: null, error: null }, { data: null, error: null }]
+
+  console.log('[dashboard/layout] tenants:', tenantsResult.data, '| error:', tenantsResult.error?.message)
+  console.log('[dashboard/layout] configs:', configsResult.data, '| error:', configsResult.error?.message)
 
   const configByTenant = Object.fromEntries(
-    (tenantConfigs ?? []).map(tc => [tc.tenant_id, tc.config]),
+    (configsResult.data ?? []).map(tc => [tc.tenant_id, tc.config as { primary_color?: string }]),
   )
 
-  const tracks: TrackOption[] = (tenants ?? []).map(t => ({
+  const tracks: TrackOption[] = (tenantsResult.data ?? []).map(t => ({
     id: t.id,
     name: t.name,
     track_type: t.track_type,
-    primary_color:
-      (configByTenant[t.id] as { primary_color?: string } | undefined)?.primary_color ?? '#E03A2F',
+    primary_color: configByTenant[t.id]?.primary_color ?? '#E03A2F',
   }))
 
-  // Determine active tenant from cookie, fall back to first
+  // Determine active tenant from cookie, fall back to first available
   const cookieStore = await cookies()
   const cookieTenantId = cookieStore.get('active_tenant_id')?.value ?? null
   const activeTenantId =
