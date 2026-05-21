@@ -1,7 +1,7 @@
 'use client'
 
-import { useTransition, useState } from 'react'
-import { checkInEntry, lockPillDraw, setTechStatus, addWalkUpEntry } from '@/app/actions/race-night'
+import { useTransition, useState, useCallback } from 'react'
+import { checkInDriver, undoCheckIn, lockPillDraw, setTechStatus, addWalkUpEntry } from '@/app/actions/race-night'
 import { TechChecklist } from './tech-checklist'
 import { TECH_CHECKLIST } from '@/lib/constants/dirt-oval'
 import type { RaceNightData } from './types'
@@ -20,11 +20,36 @@ interface WalkUpForm {
   classId: string
 }
 
+interface LocalStatus {
+  isCheckedIn: boolean
+  checkedInAt: string | null
+}
+
+interface Toast {
+  type: 'success' | 'error'
+  message: string
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+}
+
 export function Stage1Checkin({ data }: Props) {
   const { event, entries, eventClasses, meta } = data
-  const [pending, startTransition] = useTransition()
+
+  // Per-entry optimistic state
+  const [localStatuses, setLocalStatuses] = useState<Map<string, LocalStatus>>(new Map())
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set())
+
+  // Pill draw still uses a single transition
+  const [pillPending, startPillTransition] = useTransition()
+
+  // UI state
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<Tab>('checkin')
+  const [toast, setToast] = useState<Toast | null>(null)
+
+  // Walk-up form state
   const [showWalkUp, setShowWalkUp] = useState(false)
   const [walkUpForm, setWalkUpForm] = useState<WalkUpForm>({
     firstName: '',
@@ -33,35 +58,74 @@ export function Stage1Checkin({ data }: Props) {
     classId: (eventClasses[0]?.class_id as string | null) ?? '',
   })
   const [walkUpError, setWalkUpError] = useState<string | null>(null)
-  const [walkUpSuccess, setWalkUpSuccess] = useState(false)
   const [walkUpPending, startWalkUpTransition] = useTransition()
 
-  const confirmedIds = new Set(entries.filter(e => e.status === 'confirmed').map(e => e.id))
-  const confirmedEntries = entries.filter(e => confirmedIds.has(e.id))
+  // ── Helpers ──────────────────────────────────────────────────────────
 
-  const byClass = new Map<string, typeof entries>()
-  for (const ec of eventClasses) {
-    byClass.set(ec.id, entries.filter(e => e.event_class_id === ec.id))
+  function showToast(type: Toast['type'], message: string) {
+    setToast({ type, message })
+    setTimeout(() => setToast(null), 3000)
   }
 
-  const filtered = search.trim()
-    ? entries.filter(e => {
-        const name = e.drivers ? `${e.drivers.first_name} ${e.drivers.last_name}`.toLowerCase() : ''
-        const car = (e.car_number ?? '').toLowerCase()
-        const q = search.toLowerCase()
-        return name.includes(q) || car.includes(q)
-      })
-    : null
-
-  function toggleCheckin(entryId: string, currentlyChecked: boolean) {
-    startTransition(() => checkInEntry(event.id, entryId, !currentlyChecked))
+  function isCheckedIn(entryId: string): boolean {
+    if (localStatuses.has(entryId)) return localStatuses.get(entryId)!.isCheckedIn
+    const entry = entries.find(e => e.id === entryId)
+    return entry?.status === 'checked_in' || entry?.status === 'confirmed'
   }
+
+  function getCheckedInAt(entryId: string): string | null {
+    if (localStatuses.has(entryId)) return localStatuses.get(entryId)!.checkedInAt
+    const entry = entries.find(e => e.id === entryId)
+    return (entry as { checked_in_at?: string | null }).checked_in_at ?? null
+  }
+
+  function addPending(id: string) {
+    setPendingIds(prev => new Set(prev).add(id))
+  }
+  function removePending(id: string) {
+    setPendingIds(prev => { const n = new Set(prev); n.delete(id); return n })
+  }
+  function setLocal(id: string, val: LocalStatus) {
+    setLocalStatuses(prev => new Map(prev).set(id, val))
+  }
+  function clearLocal(id: string) {
+    setLocalStatuses(prev => { const n = new Map(prev); n.delete(id); return n })
+  }
+
+  // ── Actions ───────────────────────────────────────────────────────────
+
+  const handleCheckIn = useCallback(async (entryId: string) => {
+    const now = new Date().toISOString()
+    setLocal(entryId, { isCheckedIn: true, checkedInAt: now })
+    addPending(entryId)
+    const result = await checkInDriver(entryId, event.id)
+    removePending(entryId)
+    if (result.error) {
+      clearLocal(entryId)
+      showToast('error', 'Check-in failed: ' + result.error)
+    } else {
+      showToast('success', 'Driver checked in!')
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id])
+
+  const handleUndoCheckIn = useCallback(async (entryId: string) => {
+    setLocal(entryId, { isCheckedIn: false, checkedInAt: null })
+    addPending(entryId)
+    const result = await undoCheckIn(entryId, event.id)
+    removePending(entryId)
+    if (result.error) {
+      clearLocal(entryId)
+      showToast('error', 'Undo failed: ' + result.error)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id])
 
   function drawPills(classId: string, ecId: string) {
     const classEntries = byClass.get(ecId) ?? []
-    const checkedIn = classEntries.filter(e => confirmedIds.has(e.id)).map(e => e.id)
+    const checkedIn = classEntries.filter(e => isCheckedIn(e.id)).map(e => e.id)
     if (checkedIn.length === 0) return
-    startTransition(() => lockPillDraw(event.id, classId, checkedIn))
+    startPillTransition(() => lockPillDraw(event.id, classId, checkedIn))
   }
 
   async function handleTechSave(entryId: string, state: Record<string, 'pass' | 'fail' | null>) {
@@ -80,10 +144,7 @@ export function Stage1Checkin({ data }: Props) {
       setWalkUpError('Select a class.')
       return
     }
-    // Resolve class_id → event_class_id (event_classes.id)
-    const selectedEventClass = eventClasses.find(
-      (ec) => (ec.class_id as string) === walkUpForm.classId,
-    )
+    const selectedEventClass = eventClasses.find(ec => (ec.class_id as string) === walkUpForm.classId)
     if (!selectedEventClass) {
       setWalkUpError('Invalid class selected.')
       return
@@ -101,8 +162,7 @@ export function Stage1Checkin({ data }: Props) {
         setWalkUpError(result.error)
       } else {
         setShowWalkUp(false)
-        setWalkUpSuccess(true)
-        setTimeout(() => setWalkUpSuccess(false), 3000)
+        showToast('success', 'Walk-up entry added!')
         setWalkUpForm({
           firstName: '',
           lastName: '',
@@ -113,17 +173,41 @@ export function Stage1Checkin({ data }: Props) {
     })
   }
 
-  const totalConfirmed = confirmedIds.size
+  // ── Derived state ─────────────────────────────────────────────────────
+
+  const byClass = new Map<string, typeof entries>()
+  for (const ec of eventClasses) {
+    byClass.set(ec.id, entries.filter(e => e.event_class_id === ec.id))
+  }
+
+  const checkedInCount = entries.filter(e => isCheckedIn(e.id)).length
   const totalEntries = entries.length
-  const techPassed = confirmedEntries.filter(e => meta.techStatus[e.id] === 'passed').length
-  const techFailed = confirmedEntries.filter(e => meta.techStatus[e.id] === 'failed').length
+
+  const checkedInEntries = entries.filter(e => isCheckedIn(e.id))
+  const techPassed = checkedInEntries.filter(e => meta.techStatus[e.id] === 'passed').length
+  const techFailed = checkedInEntries.filter(e => meta.techStatus[e.id] === 'failed').length
+
+  const filtered = search.trim()
+    ? entries.filter(e => {
+        const name = e.drivers ? `${e.drivers.first_name} ${e.drivers.last_name}`.toLowerCase() : ''
+        const car = (e.car_number ?? '').toLowerCase()
+        const q = search.toLowerCase()
+        return name.includes(q) || car.includes(q)
+      })
+    : null
+
+  // ── Render ────────────────────────────────────────────────────────────
 
   return (
     <div className="p-6 max-w-4xl">
-      {/* Success toast */}
-      {walkUpSuccess && (
-        <div className="fixed top-4 right-4 z-50 bg-green-900/90 border border-green-700/50 text-green-300 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
-          ✓ Walk-up entry added
+      {/* Toast */}
+      {toast && (
+        <div className={`fixed top-4 right-4 z-50 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg border transition-all ${
+          toast.type === 'success'
+            ? 'bg-green-900/90 border-green-700/50 text-green-300'
+            : 'bg-red-900/90 border-red-700/50 text-red-300'
+        }`}>
+          {toast.type === 'success' ? '✓ ' : '✕ '}{toast.message}
         </div>
       )}
 
@@ -132,7 +216,10 @@ export function Stage1Checkin({ data }: Props) {
         <div>
           <h1 className="text-xl font-black text-white">Gate Check-In</h1>
           <p className="text-sm text-zinc-500 mt-0.5">
-            {totalConfirmed} of {totalEntries} checked in
+            <span className={checkedInCount > 0 ? 'text-green-400 font-bold' : ''}>{checkedInCount}</span>
+            {' of '}
+            <span className="text-zinc-400">{totalEntries}</span>
+            {' drivers checked in'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -210,9 +297,7 @@ export function Stage1Checkin({ data }: Props) {
               )}
             </div>
           </div>
-          {walkUpError && (
-            <p className="text-xs text-red-400 mb-3">{walkUpError}</p>
-          )}
+          {walkUpError && <p className="text-xs text-red-400 mb-3">{walkUpError}</p>}
           <div className="flex gap-2">
             <button
               onClick={submitWalkUp}
@@ -222,7 +307,7 @@ export function Stage1Checkin({ data }: Props) {
               {walkUpPending ? 'Adding…' : 'Add Entry'}
             </button>
             <button
-              onClick={() => { setShowWalkUp(false); setWalkUpError(null); setWalkUpSuccess(false) }}
+              onClick={() => { setShowWalkUp(false); setWalkUpError(null) }}
               className="bg-zinc-800 text-zinc-400 hover:text-white font-semibold px-4 py-2 rounded-lg text-sm"
             >
               Cancel
@@ -236,24 +321,20 @@ export function Stage1Checkin({ data }: Props) {
         <button
           onClick={() => setActiveTab('checkin')}
           className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-            activeTab === 'checkin'
-              ? 'bg-zinc-800 text-white'
-              : 'text-zinc-500 hover:text-zinc-300'
+            activeTab === 'checkin' ? 'bg-zinc-800 text-white' : 'text-zinc-500 hover:text-zinc-300'
           }`}
         >
           Check-In
-          {totalConfirmed > 0 && (
-            <span className="ml-2 text-xs bg-[#E03A2F]/20 text-[#E03A2F] px-1.5 py-0.5 rounded">
-              {totalConfirmed}
+          {checkedInCount > 0 && (
+            <span className="ml-2 text-xs bg-green-900/40 text-green-400 px-1.5 py-0.5 rounded">
+              {checkedInCount}
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab('tech')}
           className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-            activeTab === 'tech'
-              ? 'bg-zinc-800 text-white'
-              : 'text-zinc-500 hover:text-zinc-300'
+            activeTab === 'tech' ? 'bg-zinc-800 text-white' : 'text-zinc-500 hover:text-zinc-300'
           }`}
         >
           Tech Inspection
@@ -264,7 +345,7 @@ export function Stage1Checkin({ data }: Props) {
           )}
           {techFailed === 0 && techPassed > 0 && (
             <span className="ml-2 text-xs bg-green-900/30 text-green-400 px-1.5 py-0.5 rounded">
-              {techPassed}/{totalConfirmed}
+              {techPassed}/{checkedInCount}
             </span>
           )}
         </button>
@@ -273,7 +354,8 @@ export function Stage1Checkin({ data }: Props) {
       {/* Check-In Tab */}
       {activeTab === 'checkin' && (
         <>
-          {filtered ? (
+          {/* Search results */}
+          {filtered && (
             <div className="bg-zinc-900/60 border border-white/[0.06] rounded-xl overflow-hidden mb-6">
               <div className="px-4 py-2 border-b border-white/[0.06] text-xs text-zinc-500 font-semibold">
                 {filtered.length} result{filtered.length !== 1 ? 's' : ''}
@@ -282,42 +364,31 @@ export function Stage1Checkin({ data }: Props) {
                 <div className="px-4 py-6 text-center text-zinc-600 text-sm">No drivers found.</div>
               ) : (
                 <div className="divide-y divide-white/[0.04]">
-                  {filtered.map(entry => {
-                    const checked = confirmedIds.has(entry.id)
-                    return (
-                      <div key={entry.id} className="flex items-center justify-between px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <span className="text-zinc-500 font-mono text-sm w-8">{entry.car_number ?? '—'}</span>
-                          <span className="text-white font-semibold text-sm">
-                            {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
-                          </span>
-                        </div>
-                        <button
-                          onClick={() => toggleCheckin(entry.id, checked)}
-                          disabled={pending}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                            checked
-                              ? 'bg-green-900/60 text-green-400 border border-green-900/40'
-                              : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
-                          }`}
-                        >
-                          {checked ? '✓ Checked In' : 'Check In'}
-                        </button>
-                      </div>
-                    )
-                  })}
+                  {filtered.map(entry => (
+                    <EntryRow
+                      key={entry.id}
+                      entry={entry}
+                      checked={isCheckedIn(entry.id)}
+                      checkedInAt={getCheckedInAt(entry.id)}
+                      isPending={pendingIds.has(entry.id)}
+                      pill={meta.pillDraw[entry.id] ?? null}
+                      onCheckIn={handleCheckIn}
+                      onUndo={handleUndoCheckIn}
+                    />
+                  ))}
                 </div>
               )}
             </div>
-          ) : null}
+          )}
 
+          {/* Grouped by class */}
           {!filtered && (
             <div className="space-y-4">
               {eventClasses
                 .sort((a, b) => (a.classes?.sort_order ?? 0) - (b.classes?.sort_order ?? 0))
                 .map(ec => {
                   const classEntries = byClass.get(ec.id) ?? []
-                  const checkedCount = classEntries.filter(e => confirmedIds.has(e.id)).length
+                  const checkedCount = classEntries.filter(e => isCheckedIn(e.id)).length
                   const pillLocked = meta.pillDrawLocked[ec.class_id]
                   const className = ec.classes?.name ?? 'Unknown Class'
 
@@ -326,11 +397,14 @@ export function Stage1Checkin({ data }: Props) {
                       <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <h2 className="text-sm font-bold text-white">{className}</h2>
-                          <span className="text-xs text-zinc-600">{checkedCount}/{classEntries.length}</span>
+                          <span className="text-xs text-zinc-600">
+                            <span className={checkedCount > 0 ? 'text-green-400 font-semibold' : ''}>{checkedCount}</span>
+                            /{classEntries.length}
+                          </span>
                         </div>
                         <button
-                          onClick={() => drawPills(ec.class_id, ec.id)}
-                          disabled={pending || pillLocked || checkedCount === 0}
+                          onClick={() => drawPills(ec.class_id as string, ec.id)}
+                          disabled={pillPending || pillLocked || checkedCount === 0}
                           className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
                             pillLocked
                               ? 'bg-zinc-800 text-zinc-500 cursor-default'
@@ -350,38 +424,18 @@ export function Stage1Checkin({ data }: Props) {
                         </div>
                       ) : (
                         <div className="divide-y divide-white/[0.03]">
-                          {classEntries.map(entry => {
-                            const checked = confirmedIds.has(entry.id)
-                            const pill = meta.pillDraw[entry.id]
-                            return (
-                              <div key={entry.id} className="flex items-center justify-between px-5 py-3">
-                                <div className="flex items-center gap-3">
-                                  <span className="text-zinc-600 font-mono text-xs w-7">{entry.car_number ?? '—'}</span>
-                                  <span className={`text-sm font-semibold ${checked ? 'text-white' : 'text-zinc-500'}`}>
-                                    {entry.drivers
-                                      ? `${entry.drivers.first_name} ${entry.drivers.last_name}`
-                                      : 'Unknown'}
-                                  </span>
-                                  {pill && (
-                                    <span className="text-xs bg-zinc-800 text-zinc-400 rounded px-1.5 py-0.5 font-mono">
-                                      #{pill}
-                                    </span>
-                                  )}
-                                </div>
-                                <button
-                                  onClick={() => toggleCheckin(entry.id, checked)}
-                                  disabled={pending}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                                    checked
-                                      ? 'bg-green-900/60 text-green-400 border border-green-900/40'
-                                      : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
-                                  }`}
-                                >
-                                  {checked ? '✓ In' : 'Check In'}
-                                </button>
-                              </div>
-                            )
-                          })}
+                          {classEntries.map(entry => (
+                            <EntryRow
+                              key={entry.id}
+                              entry={entry}
+                              checked={isCheckedIn(entry.id)}
+                              checkedInAt={getCheckedInAt(entry.id)}
+                              isPending={pendingIds.has(entry.id)}
+                              pill={meta.pillDraw[entry.id] ?? null}
+                              onCheckIn={handleCheckIn}
+                              onUndo={handleUndoCheckIn}
+                            />
+                          ))}
                         </div>
                       )}
                     </div>
@@ -395,12 +449,12 @@ export function Stage1Checkin({ data }: Props) {
       {/* Tech Inspection Tab */}
       {activeTab === 'tech' && (
         <div className="space-y-3">
-          {confirmedEntries.length === 0 ? (
+          {checkedInEntries.length === 0 ? (
             <div className="bg-zinc-900/50 border border-white/[0.06] rounded-xl px-5 py-12 text-center">
               <p className="text-zinc-600 text-sm">No drivers checked in yet.</p>
             </div>
           ) : (
-            confirmedEntries.map(entry => {
+            checkedInEntries.map(entry => {
               const currentStatus = meta.techStatus[entry.id] ?? 'pending'
               const initialState = currentStatus !== 'pending'
                 ? Object.fromEntries(
@@ -421,6 +475,94 @@ export function Stage1Checkin({ data }: Props) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// ── Entry row ──────────────────────────────────────────────────────────────────
+
+interface EntryRowProps {
+  entry: {
+    id: string
+    car_number: string | null
+    drivers: { first_name: string; last_name: string } | null
+  }
+  checked: boolean
+  checkedInAt: string | null
+  isPending: boolean
+  pill: number | null
+  onCheckIn: (id: string) => void
+  onUndo: (id: string) => void
+}
+
+function EntryRow({ entry, checked, checkedInAt, isPending, pill, onCheckIn, onUndo }: EntryRowProps) {
+  return (
+    <div className={`flex items-center justify-between px-5 py-3 transition-colors ${checked ? 'bg-green-950/10' : ''}`}>
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="text-zinc-600 font-mono text-xs w-7 flex-shrink-0">{entry.car_number ?? '—'}</span>
+        <div className="min-w-0">
+          <span className={`text-sm font-semibold ${checked ? 'text-white' : 'text-zinc-400'}`}>
+            {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
+          </span>
+          {checked && checkedInAt && (
+            <p className="text-[10px] text-zinc-600 leading-tight mt-0.5">{formatTime(checkedInAt)}</p>
+          )}
+        </div>
+        {checked && (
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-900/40 text-green-400 border border-green-900/30 flex-shrink-0">
+            Checked In
+          </span>
+        )}
+        {pill != null && (
+          <span className="text-xs bg-zinc-800 text-zinc-400 rounded px-1.5 py-0.5 font-mono flex-shrink-0">
+            #{pill}
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+        {checked ? (
+          <>
+            <span className="text-green-400 flex-shrink-0">
+              {isPending ? (
+                <svg className="w-4 h-4 animate-spin text-zinc-500" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+              )}
+            </span>
+            <button
+              onClick={() => onUndo(entry.id)}
+              disabled={isPending}
+              className="text-[10px] font-semibold text-zinc-600 hover:text-zinc-300 transition-colors disabled:opacity-40 px-2 py-1 rounded hover:bg-zinc-800"
+            >
+              Undo
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => onCheckIn(entry.id)}
+            disabled={isPending}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-all disabled:opacity-50"
+          >
+            {isPending ? (
+              <>
+                <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Checking in…
+              </>
+            ) : (
+              'Check In'
+            )}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

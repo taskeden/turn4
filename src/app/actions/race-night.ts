@@ -412,6 +412,36 @@ export async function addWalkUpEntry(
   return {}
 }
 
+export async function checkInDriver(entryId: string, eventId: string): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+  const { error } = await supabase
+    .from('entries')
+    .update({
+      status: 'checked_in',
+      checked_in_at: new Date().toISOString(),
+      tech_passed: true,
+    })
+    .eq('id', entryId)
+  if (error) return { error: error.message }
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
+}
+
+export async function undoCheckIn(entryId: string, eventId: string): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+  const { error } = await supabase
+    .from('entries')
+    .update({
+      status: 'approved',
+      checked_in_at: null,
+      tech_passed: false,
+    })
+    .eq('id', entryId)
+  if (error) return { error: error.message }
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
+}
+
 export async function startRace(eventId: string, raceId: string) {
   await getSupabase()
     .from('races')
