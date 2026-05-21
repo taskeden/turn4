@@ -8,7 +8,6 @@ export function AddDriverForm() {
   const [state, action, isPending] = useActionState(createDriver, undefined)
 
   if (state && !state.error && open) {
-    // Success — close modal
     setOpen(false)
   }
 
@@ -16,16 +15,18 @@ export function AddDriverForm() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="rounded-xl text-white font-bold px-4 py-2 text-sm transition-colors"
-        style={{ background: '#E03A2F' }}
+        className="flex items-center gap-2 rounded-xl bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 text-sm transition-colors"
       >
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
         Add Driver
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <div className="relative bg-zinc-900 border border-white/[0.08] rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="relative bg-zinc-900 border border-white/[0.08] rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <h2 className="text-lg font-black text-white mb-5">Add Driver</h2>
             <form action={action} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
@@ -61,9 +62,9 @@ export function AddDriverForm() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-zinc-400 font-semibold mb-1">Hometown</label>
+                  <label className="block text-xs text-zinc-400 font-semibold mb-1">City</label>
                   <input
-                    name="hometown"
+                    name="city"
                     type="text"
                     className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
                     placeholder="City"
@@ -79,15 +80,6 @@ export function AddDriverForm() {
                     placeholder="OH"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400 font-semibold mb-1">Bio</label>
-                <textarea
-                  name="bio"
-                  rows={2}
-                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50 resize-none"
-                  placeholder="Optional..."
-                />
               </div>
               {state?.error && (
                 <p className="text-xs text-red-400 bg-red-950/30 border border-red-900/40 rounded-lg px-3 py-2">

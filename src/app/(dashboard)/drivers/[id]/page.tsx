@@ -1,10 +1,13 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
-import { formatDateShort, formatLapTime } from '@/lib/utils'
-import type { Driver, Car, Result } from '@/types/database'
+import { formatDateShort, formatCurrency, getPositionSuffix } from '@/lib/utils'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
-type ResultWithRace = Result & {
-  races: { race_type: string; race_status: string; events: { name: string; event_date: string } | null } | null
+const RACE_TYPE_LABEL: Record<string, string> = {
+  heat: 'Heat Race',
+  feature: 'Feature',
+  qualifier: 'B-Main',
+  practice: 'Practice / Hot Laps',
 }
 
 export default async function DriverProfilePage({
@@ -15,104 +18,162 @@ export default async function DriverProfilePage({
   const { id } = await params
   const supabase = createAdminClient()
 
-  const [driverRes, carsRes, resultsRes] = await Promise.all([
-    supabase.from('drivers').select('*').eq('id', id).single(),
-    supabase.from('cars').select('*').eq('driver_id', id).eq('is_active', true),
+  const [driverRes, historyRes, carsRes, resultsRes] = await Promise.all([
+    supabase.from('drivers').select('id, first_name, last_name, avatar_url, city, state, date_of_birth, is_claimed').eq('id', id).single(),
+    supabase.from('driver_track_history').select('events_started, wins, top5s, purse_paid_out').eq('driver_id', id).eq('tenant_id', THE_HANDLE_TENANT_ID).single(),
+    supabase.from('cars').select('car_number, is_primary, is_active').eq('driver_id', id).eq('is_active', true),
     supabase
       .from('results')
-      .select('*, races(race_type, race_status, events(name, event_date))')
+      .select(`
+        id,
+        finishing_position,
+        laps_complete,
+        payout_amount,
+        status,
+        is_official,
+        races (
+          race_type,
+          events (
+            name,
+            start_date
+          )
+        )
+      `)
       .eq('driver_id', id)
+      .eq('is_official', true)
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(30),
   ])
 
   if (!driverRes.data) notFound()
 
-  const driver = driverRes.data as Driver
-  const cars = (carsRes.data as Car[] | null) ?? []
-  const results = (resultsRes.data as ResultWithRace[] | null) ?? []
+  const driver = driverRes.data
+  const history = historyRes.data
+  const cars = carsRes.data ?? []
+  const results = resultsRes.data ?? []
 
-  const wins = results.filter(r => r.finishing_position === 1).length
-  const top5s = results.filter(r => r.finishing_position != null && r.finishing_position <= 5).length
+  const primaryCar = cars.find((c) => c.is_primary) ?? cars[0] ?? null
+  const initials = `${driver.first_name[0] ?? ''}${driver.last_name[0] ?? ''}`
+  const location = [driver.city, driver.state].filter(Boolean).join(', ')
+
+  const eventsStarted = (history?.events_started as number) ?? results.length
+  const wins = (history?.wins as number) ?? results.filter((r) => r.finishing_position === 1).length
+  const top5s = (history?.top5s as number) ?? results.filter((r) => r.finishing_position != null && r.finishing_position <= 5).length
+  const pursePaidOut = (history?.purse_paid_out as number) ?? null
 
   return (
-    <div className="p-8 max-w-5xl">
-      <div className="mb-6">
-        <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 mb-2 inline-block">
-          &larr; Back to Drivers
-        </a>
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-            <span className="text-xl font-bold text-zinc-300">
-              {driver.first_name[0]}{driver.last_name[0]}
-            </span>
+    <div className="p-8 max-w-4xl">
+      {/* Back */}
+      <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 mb-5 inline-block">
+        ← Back to Drivers
+      </a>
+
+      {/* Header */}
+      <div className="flex items-center gap-5 mb-8">
+        {/* Car number badge */}
+        {primaryCar && (
+          <div className="text-center flex-shrink-0">
+            <p className="text-[10px] font-bold text-zinc-700 uppercase tracking-widest">#</p>
+            <p className="text-5xl font-black text-white leading-none">{primaryCar.car_number}</p>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">
-              {driver.first_name} {driver.last_name}
-            </h1>
-            {driver.hometown && (
-              <p className="text-zinc-400 mt-0.5">
-                {driver.hometown}{driver.state ? `, ${driver.state}` : ''}
-              </p>
-            )}
-          </div>
+        )}
+
+        {/* Avatar */}
+        <div className="w-16 h-16 rounded-full bg-zinc-800 border border-white/[0.08] flex items-center justify-center flex-shrink-0">
+          {driver.avatar_url ? (
+            <img src={driver.avatar_url as string} alt={initials} className="w-full h-full rounded-full object-cover" />
+          ) : (
+            <span className="text-2xl font-bold text-zinc-300">{initials}</span>
+          )}
+        </div>
+
+        {/* Info */}
+        <div>
+          <h1 className="text-2xl font-black text-white">
+            {driver.first_name} {driver.last_name}
+          </h1>
+          {location && <p className="text-zinc-500 mt-0.5">{location}</p>}
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <p className="text-sm text-zinc-400">Total Starts</p>
-          <p className="text-3xl font-bold text-white mt-1">{results.length}</p>
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+        <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Starts</p>
+          <p className="text-3xl font-black text-white mt-1">{eventsStarted}</p>
         </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <p className="text-sm text-zinc-400">Wins</p>
-          <p className="text-3xl font-bold text-yellow-400 mt-1">{wins}</p>
+        <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Wins</p>
+          <p className="text-3xl font-black text-yellow-400 mt-1">{wins}</p>
         </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <p className="text-sm text-zinc-400">Top 5s</p>
-          <p className="text-3xl font-bold text-zinc-300 mt-1">{top5s}</p>
+        <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Top 5s</p>
+          <p className="text-3xl font-black text-white mt-1">{top5s}</p>
+        </div>
+        <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Earned</p>
+          <p className="text-3xl font-black text-green-400 mt-1">
+            {pursePaidOut != null ? formatCurrency(pursePaidOut) : '—'}
+          </p>
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-800">
-          <h2 className="text-base font-semibold text-white">Recent Results</h2>
+      {/* Results table */}
+      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/[0.06]">
+          <h2 className="text-sm font-bold text-white">Race History</h2>
         </div>
         {results.length === 0 ? (
-          <div className="px-6 py-10 text-center text-zinc-500 text-sm">No results yet.</div>
+          <div className="px-6 py-12 text-center text-zinc-600 text-sm">No official results yet.</div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-800">
-                <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Event</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Finish</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Best Lap</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Laps</th>
+              <tr className="border-b border-white/[0.04]">
+                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Event</th>
+                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider w-24">Race</th>
+                <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider w-16">Pos</th>
+                <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider w-16">Laps</th>
+                <th className="text-right px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider w-20">Payout</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
-              {results.map((result) => (
-                <tr key={result.id}>
-                  <td className="px-6 py-3">
-                    <p className="text-white font-medium">{result.races?.events?.name ?? '—'}</p>
-                    <p className="text-xs text-zinc-500">
-                      {result.races?.events?.event_date
-                        ? formatDateShort(result.races.events.event_date)
-                        : ''}
-                    </p>
-                  </td>
-                  <td className="px-6 py-3">
-                    <span className={`font-bold ${result.finishing_position === 1 ? 'text-yellow-400' : 'text-zinc-300'}`}>
-                      {result.finishing_position ?? result.status.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="px-6 py-3 text-zinc-300 font-mono">
-                    {result.best_lap ? formatLapTime(Number(result.best_lap)) : '—'}
-                  </td>
-                  <td className="px-6 py-3 text-zinc-400">{result.laps_completed}</td>
-                </tr>
-              ))}
+            <tbody className="divide-y divide-white/[0.03]">
+              {results.map((result) => {
+                const rawRace = result.races as
+                  | { race_type: string; events: { name: string; start_date: string } | { name: string; start_date: string }[] | null }
+                  | { race_type: string; events: { name: string; start_date: string } | { name: string; start_date: string }[] | null }[]
+                  | null
+                const race = Array.isArray(rawRace) ? rawRace[0] ?? null : rawRace
+                const rawEvent = race?.events ?? null
+                const event = Array.isArray(rawEvent) ? rawEvent[0] ?? null : rawEvent
+                const isWin = result.finishing_position === 1
+
+                return (
+                  <tr key={result.id} className={isWin ? 'bg-yellow-950/10' : ''}>
+                    <td className="px-6 py-3">
+                      <p className="text-white font-semibold">{event?.name ?? '—'}</p>
+                      <p className="text-xs text-zinc-600 mt-0.5">
+                        {event?.start_date ? formatDateShort(event.start_date) : ''}
+                      </p>
+                    </td>
+                    <td className="px-6 py-3 text-zinc-500 text-xs">
+                      {race ? (RACE_TYPE_LABEL[race.race_type] ?? race.race_type) : '—'}
+                    </td>
+                    <td className="px-6 py-3 text-right">
+                      <span className={`font-bold ${isWin ? 'text-yellow-400' : result.finishing_position && result.finishing_position <= 3 ? 'text-white' : 'text-zinc-500'}`}>
+                        {result.finishing_position
+                          ? getPositionSuffix(result.finishing_position)
+                          : (result.status as string).toUpperCase()}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3 text-right text-zinc-500">
+                      {(result.laps_complete as number) ?? '—'}
+                    </td>
+                    <td className="px-6 py-3 text-right text-green-400 font-semibold">
+                      {result.payout_amount != null ? `$${Number(result.payout_amount).toFixed(0)}` : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}

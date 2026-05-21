@@ -1,68 +1,69 @@
 import { createAdminClient } from '@/lib/supabase/server'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { AddDriverForm } from './add-driver-form'
+import { DriversGrid } from './drivers-grid'
+import type { DriverSummary } from './drivers-grid'
 
 export default async function DriversPage() {
   const supabase = createAdminClient()
 
-  const { data } = await supabase
-    .from('drivers')
-    .select('*, cars(number)')
-    .eq('is_active', true)
-    .order('last_name')
+  const { data: rows, error } = await supabase
+    .from('driver_track_history')
+    .select(`
+      driver_id,
+      events_started,
+      wins,
+      drivers (
+        id,
+        first_name,
+        last_name,
+        avatar_url,
+        city,
+        state,
+        cars (
+          car_number,
+          is_primary
+        )
+      )
+    `)
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+    .order('wins', { ascending: false })
 
-  const allDrivers = data ?? []
+  if (error) {
+    console.error('[drivers] query failed:', error.message)
+  }
+
+  const drivers: DriverSummary[] = (rows ?? []).flatMap((row) => {
+    const d = Array.isArray(row.drivers) ? row.drivers[0] : row.drivers
+    if (!d) return []
+
+    const cars = (d.cars as { car_number: string; is_primary: boolean }[] | null) ?? []
+    const primaryCar = cars.find((c) => c.is_primary) ?? cars[0] ?? null
+
+    return [{
+      id: d.id as string,
+      firstName: d.first_name as string,
+      lastName: d.last_name as string,
+      avatarUrl: d.avatar_url as string | null,
+      city: d.city as string | null,
+      state: d.state as string | null,
+      carNumber: primaryCar?.car_number ?? null,
+      eventsStarted: (row.events_started as number) ?? 0,
+      wins: (row.wins as number) ?? 0,
+    }]
+  })
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-8 max-w-5xl">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-black text-white">Driver Registry</h1>
-          <p className="text-zinc-400 mt-1">All drivers registered at this track</p>
+          <h1 className="text-2xl font-black text-white">Drivers</h1>
+          <p className="text-zinc-500 text-sm mt-1">{drivers.length} registered at The Handle</p>
         </div>
         <AddDriverForm />
       </div>
 
-      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
-        {allDrivers.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <p className="text-zinc-500 text-sm">No drivers registered yet.</p>
-            <p className="text-zinc-600 text-xs mt-2">Add drivers manually or they&apos;ll be created automatically from walk-up entries during race night.</p>
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/[0.06]">
-                <th className="text-left px-6 py-3 text-xs font-bold text-zinc-600 uppercase tracking-widest w-16">Car #</th>
-                <th className="text-left px-6 py-3 text-xs font-bold text-zinc-600 uppercase tracking-widest">Driver</th>
-                <th className="text-left px-6 py-3 text-xs font-bold text-zinc-600 uppercase tracking-widest">Hometown</th>
-                <th className="text-left px-6 py-3 text-xs font-bold text-zinc-600 uppercase tracking-widest">License #</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.04]">
-              {allDrivers.map((driver) => {
-                // @ts-ignore — joined relation
-                const carNumbers = (driver.cars ?? []).map((c: { number: string }) => c.number).join(', ')
-                return (
-                  <tr key={driver.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 text-zinc-400 font-mono text-sm">{carNumbers || '—'}</td>
-                    <td className="px-6 py-4">
-                      <a href={`/drivers/${driver.id}`} className="text-white hover:text-[#E03A2F] font-semibold transition-colors">
-                        {driver.first_name} {driver.last_name}
-                      </a>
-                    </td>
-                    <td className="px-6 py-4 text-zinc-500">
-                      {driver.hometown ?? '—'}{driver.state ? `, ${driver.state}` : ''}
-                    </td>
-                    <td className="px-6 py-4 text-zinc-500 font-mono text-xs">
-                      {driver.license_number ?? '—'}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DriversGrid drivers={drivers} />
     </div>
   )
 }

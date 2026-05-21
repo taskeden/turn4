@@ -11,9 +11,8 @@ export async function createDriver(
   const firstName = (formData.get('first_name') as string)?.trim()
   const lastName = (formData.get('last_name') as string)?.trim()
   const carNumber = (formData.get('car_number') as string)?.trim()
-  const hometown = (formData.get('hometown') as string)?.trim()
+  const city = (formData.get('city') as string)?.trim()
   const state = (formData.get('state') as string)?.trim()
-  const bio = (formData.get('bio') as string)?.trim()
 
   if (!firstName || !lastName) return { error: 'First and last name are required.' }
 
@@ -24,33 +23,35 @@ export async function createDriver(
     .insert({
       first_name: firstName,
       last_name: lastName,
-      is_active: true,
-      profile_id: null,
-      hometown: hometown || null,
+      city: city || null,
       state: state || null,
-      birthdate: null,
-      license_number: null,
-      photo_url: null,
-      bio: bio || null,
+      is_active: true,
+      is_claimed: false,
+      avatar_url: null,
+      date_of_birth: null,
     })
     .select('id')
     .single()
 
   if (driverError || !driver) return { error: `Failed to create driver: ${driverError?.message}` }
 
-  // Create car record if car number provided
   if (carNumber) {
-    await supabase.from('cars').insert({
+    const { error: carError } = await supabase.from('cars').insert({
       driver_id: driver.id,
-      number: carNumber,
-      make: null,
-      model: null,
-      year: null,
-      color: null,
-      notes: null,
+      car_number: carNumber,
+      is_primary: true,
       is_active: true,
     })
+    if (carError) return { error: `Driver created but failed to add car: ${carError.message}` }
   }
+
+  const { error: historyError } = await supabase.from('driver_track_history').insert({
+    driver_id: driver.id,
+    tenant_id: THE_HANDLE_TENANT_ID,
+    events_started: 0,
+    wins: 0,
+  })
+  if (historyError) return { error: `Driver created but failed to link to track: ${historyError.message}` }
 
   revalidatePath('/drivers')
   return {}

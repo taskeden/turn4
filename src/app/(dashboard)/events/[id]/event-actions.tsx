@@ -6,9 +6,9 @@ import { DeleteEventButton } from '../delete-event-button'
 
 const STATUS_FLOW: Record<string, { next: string; label: string; color: string }> = {
   draft: { next: 'published', label: 'Publish', color: 'bg-zinc-700 text-zinc-200 hover:bg-zinc-600' },
-  published: { next: 'open', label: 'Open Registration', color: 'bg-blue-900/60 text-blue-300 hover:bg-blue-900' },
-  open: { next: 'in_progress', label: 'Start Race Night', color: 'bg-yellow-900/60 text-yellow-300 hover:bg-yellow-900' },
-  in_progress: { next: 'completed', label: 'Complete Event', color: 'bg-green-900/60 text-green-300 hover:bg-green-900' },
+  published: { next: 'registration_open', label: 'Open Registration', color: 'bg-blue-900/60 text-blue-300 hover:bg-blue-900' },
+  registration_open: { next: 'in_progress', label: 'Start Race Night', color: 'bg-yellow-900/60 text-yellow-300 hover:bg-yellow-900' },
+  in_progress: { next: 'complete', label: 'Complete Event', color: 'bg-green-900/60 text-green-300 hover:bg-green-900' },
 }
 
 interface Props {

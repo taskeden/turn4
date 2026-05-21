@@ -152,13 +152,11 @@ export async function addEventEntry(
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       is_active: true,
-      profile_id: null,
-      hometown: null,
+      is_claimed: false,
+      city: null,
       state: null,
-      birthdate: null,
-      license_number: null,
-      photo_url: null,
-      bio: null,
+      avatar_url: null,
+      date_of_birth: null,
     })
     .select('id')
     .single()
