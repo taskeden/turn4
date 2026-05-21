@@ -13,3 +13,6 @@ export function createServiceClient() {
     auth: { persistSession: false },
   })
 }
+
+// Alias used by dashboard/admin code — same client, clearer name at the call site.
+export const createAdminClient = createServiceClient

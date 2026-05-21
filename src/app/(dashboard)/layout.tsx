@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/service'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import NavLinks from '@/components/nav-links'
@@ -10,34 +11,43 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
+  // Anon client — needed for auth.getUser() which reads the session cookie
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+
+  console.log('[layout] auth user:', user?.id ?? null, '| authError:', authError?.message ?? null)
 
   if (!user) redirect('/login')
 
-  // Query profile and memberships in parallel, using user.id directly for both.
-  // Memberships are NOT gated on the profile query succeeding — user.id IS the profile_id.
+  // Admin client — service role key, bypasses RLS entirely.
+  // The anon client (above) would be blocked by RLS on profiles/memberships
+  // for any policy that doesn't explicitly allow SELECT for the authenticated role.
+  const admin = createAdminClient()
+
+  // Fetch profile and memberships in parallel using user.id directly.
+  // In Supabase, auth.users.id === profiles.id === memberships.profile_id.
   const [profileResult, membershipsResult] = await Promise.all([
-    supabase
+    admin
       .from('profiles')
       .select('id, tenant_id, role')
       .eq('id', user.id)
       .single(),
-    supabase
+    admin
       .from('memberships')
       .select('tenant_id')
       .eq('profile_id', user.id)
       .eq('status', 'active'),
   ])
 
+  console.log('[layout] profile data:', JSON.stringify(profileResult.data))
+  console.log('[layout] profile error:', profileResult.error?.code, profileResult.error?.message, profileResult.error?.details)
+  console.log('[layout] memberships data:', JSON.stringify(membershipsResult.data))
+  console.log('[layout] memberships error:', membershipsResult.error?.code, membershipsResult.error?.message, membershipsResult.error?.details)
+
   const profile = profileResult.data
   const memberships = membershipsResult.data
 
-  console.log('[dashboard/layout] user.id:', user.id)
-  console.log('[dashboard/layout] profile:', profile, '| profileError:', profileResult.error?.message)
-  console.log('[dashboard/layout] memberships:', memberships, '| membershipsError:', membershipsResult.error?.message)
-
-  // Collect unique tenant IDs from profile home tenant + active memberships
+  // Collect unique tenant IDs: profile home tenant + active memberships
   const tenantIds = Array.from(
     new Set(
       [
@@ -47,24 +57,26 @@ export default async function DashboardLayout({
     ),
   )
 
-  console.log('[dashboard/layout] tenantIds:', tenantIds)
+  console.log('[layout] tenantIds:', tenantIds)
 
-  // Fetch tenant names and their primary_color from tenant_config
+  // Fetch tenant names and primary_color from tenant_config
   const [tenantsResult, configsResult] = tenantIds.length > 0
     ? await Promise.all([
-        supabase
+        admin
           .from('tenants')
           .select('id, name, track_type, slug')
           .in('id', tenantIds),
-        supabase
+        admin
           .from('tenant_config')
           .select('tenant_id, config')
           .in('tenant_id', tenantIds),
       ])
     : [{ data: null, error: null }, { data: null, error: null }]
 
-  console.log('[dashboard/layout] tenants:', tenantsResult.data, '| error:', tenantsResult.error?.message)
-  console.log('[dashboard/layout] configs:', configsResult.data, '| error:', configsResult.error?.message)
+  console.log('[layout] tenants data:', JSON.stringify(tenantsResult.data))
+  console.log('[layout] tenants error:', tenantsResult.error?.code, tenantsResult.error?.message)
+  console.log('[layout] configs data:', JSON.stringify(configsResult.data))
+  console.log('[layout] configs error:', configsResult.error?.code, configsResult.error?.message)
 
   const configByTenant = Object.fromEntries(
     (configsResult.data ?? []).map(tc => [tc.tenant_id, tc.config as { primary_color?: string }]),
@@ -76,6 +88,8 @@ export default async function DashboardLayout({
     track_type: t.track_type,
     primary_color: configByTenant[t.id]?.primary_color ?? '#E03A2F',
   }))
+
+  console.log('[layout] tracks:', JSON.stringify(tracks))
 
   // Determine active tenant from cookie, fall back to first available
   const cookieStore = await cookies()
