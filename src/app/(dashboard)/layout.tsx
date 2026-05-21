@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import NavLinks from '@/components/nav-links'
 import SignOutButton from '@/components/sign-out-button'
 import TrackSelector, { type TrackOption } from '@/components/track-selector'
+import { FALLBACK_TENANT } from '@/lib/constants/tenant'
 
 export default async function DashboardLayout({
   children,
@@ -57,6 +58,13 @@ export default async function DashboardLayout({
     }]
   })
 
+  // Fallback — if membership query returns nothing, hardcode The Handle
+  // so development can continue while the query issue is investigated.
+  if (tracks.length === 0) {
+    console.log('=== USING FALLBACK TENANT (memberships empty) ===')
+    tracks.push({ ...FALLBACK_TENANT })
+  }
+
   console.log('final tracks:', JSON.stringify(tracks))
 
   const cookieStore = await cookies()
@@ -64,7 +72,7 @@ export default async function DashboardLayout({
   const activeTenantId =
     cookieTenantId && tracks.some(t => t.id === cookieTenantId)
       ? cookieTenantId
-      : (tracks[0]?.id ?? null)
+      : (tracks[0]?.id ?? FALLBACK_TENANT.id)
 
   return (
     <div className="min-h-screen bg-[#080808] flex">

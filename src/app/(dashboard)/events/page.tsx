@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { formatDateShort } from '@/lib/utils'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export default async function EventsPage() {
   const supabase = await createClient()
@@ -7,6 +8,7 @@ export default async function EventsPage() {
   const { data: events } = await supabase
     .from('events')
     .select('*')
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
     .order('event_date', { ascending: false })
     .limit(50)
 

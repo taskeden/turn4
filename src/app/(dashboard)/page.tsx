@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { formatCurrency, formatDateShort } from '@/lib/utils'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import Link from 'next/link'
 
 type EventRow = {
@@ -64,21 +65,25 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
     supabase.from('events').select('*', { count: 'exact', head: true })
+      .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .gte('event_date', yearStart)
       .eq('status', 'completed'),
     supabase.from('event_financials').select('total_entries, total_purse, net_revenue'),
     supabase.from('events')
       .select('id, name, event_date, event_type, status, entries(id)')
+      .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .gte('event_date', today)
       .order('event_date', { ascending: true })
       .limit(3),
     supabase.from('events')
       .select('id, name, event_date, event_type, status, event_financials(total_entries, total_purse, net_revenue)')
+      .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .eq('status', 'completed')
       .order('event_date', { ascending: false })
       .limit(3),
     supabase.from('series')
       .select('points_programs(id, name, classes(name), points_standings(id, points, wins, starts, drivers(first_name, last_name)))')
+      .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .eq('is_active', true)
       .order('year', { ascending: false })
       .limit(1),
