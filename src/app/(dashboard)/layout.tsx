@@ -1,5 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/service'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import NavLinks from '@/components/nav-links'
@@ -13,91 +12,50 @@ export default async function DashboardLayout({
 }) {
   console.log('=== LAYOUT RUNNING ===')
 
+  // Anon client — only used for session auth check
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  console.log('=== LAYOUT DEBUG ===')
-  console.log('user:', user?.id, user?.email)
-  console.log('SUPABASE_SERVICE_ROLE_KEY set:', !!process.env.SUPABASE_SERVICE_ROLE_KEY)
-  console.log('NEXT_PUBLIC_SUPABASE_URL set:', !!process.env.NEXT_PUBLIC_SUPABASE_URL)
+  if (!user) redirect('/login')
 
-  if (!user) {
-    console.log('=== NO USER — REDIRECTING ===')
-    redirect('/login')
-  }
+  console.log('user:', user.id, user.email)
 
-  // Admin client — service role key, bypasses RLS
-  let admin: ReturnType<typeof createAdminClient>
-  try {
-    admin = createAdminClient()
-    console.log('admin client created OK')
-  } catch (e) {
-    console.error('=== ADMIN CLIENT FAILED:', e)
-    // Fall back to anon client so the layout doesn't crash
-    admin = supabase as unknown as ReturnType<typeof createAdminClient>
-  }
+  // Service-role client — bypasses RLS for all data queries
+  const adminClient = createAdminClient()
 
-  // ── Profile ──────────────────────────────────────────────────────────────────
-  const { data: profile, error: profileErr } = await admin
-    .from('profiles')
-    .select('id, tenant_id, role')
-    .eq('id', user.id)
-    .single()
-
-  console.log('profile:', JSON.stringify(profile))
-  console.log('profileErr:', profileErr?.code, profileErr?.message)
-
-  // ── tenant_memberships ───────────────────────────────────────────────────────
-  const { data: tmRows, error: tmErr } = await admin
+  // Exact query confirmed working via /api/debug/memberships:
+  // tenant_memberships joined to tenants, filtered by profile_id + active status
+  const { data: memberships, error: membershipsError } = await adminClient
     .from('tenant_memberships')
-    .select('*')
+    .select('*, tenants(*, tenant_config(*))')
     .eq('profile_id', user.id)
+    .eq('status', 'active')
 
-  console.log('tenant_memberships (all statuses):', JSON.stringify(tmRows))
-  console.log('tenant_memberships error:', tmErr?.code, tmErr?.message)
-
-  // ── memberships (alternate table name) ───────────────────────────────────────
-  const { data: mRows, error: mErr } = await admin
-    .from('memberships')
-    .select('*')
-    .eq('profile_id', user.id)
-
-  console.log('memberships (all statuses):', JSON.stringify(mRows))
-  console.log('memberships error:', mErr?.code, mErr?.message)
-
+  console.log('=== LAYOUT DEBUG ===')
+  console.log('memberships raw:', JSON.stringify(memberships))
+  console.log('memberships error:', membershipsError?.code, membershipsError?.message)
   console.log('=== END DEBUG ===')
 
-  // ── Resolve tenant IDs from all sources ──────────────────────────────────────
-  const tenantIdsSet = new Set<string>()
-  if (profile?.tenant_id) tenantIdsSet.add(profile.tenant_id)
-  tmRows?.forEach(r => r.tenant_id && tenantIdsSet.add(r.tenant_id))
-  mRows?.forEach(r => r.tenant_id && tenantIdsSet.add(r.tenant_id))
+  // Build TrackOption list from the joined membership rows
+  const tracks: TrackOption[] = (memberships ?? []).flatMap(m => {
+    const t = m.tenants as {
+      id: string
+      name: string
+      track_type: string
+      slug: string
+      tenant_config: { config: { primary_color?: string } }[] | null
+    } | null
+    if (!t) return []
 
-  const tenantIds = Array.from(tenantIdsSet)
-  console.log('tenantIds:', tenantIds)
+    const cfg = Array.isArray(t.tenant_config) ? t.tenant_config[0]?.config : null
 
-  // ── Fetch tenants + configs ───────────────────────────────────────────────────
-  let tracks: TrackOption[] = []
-
-  if (tenantIds.length > 0) {
-    const [{ data: tenants, error: tErr }, { data: configs, error: cErr }] = await Promise.all([
-      admin.from('tenants').select('id, name, track_type').in('id', tenantIds),
-      admin.from('tenant_config').select('tenant_id, config').in('tenant_id', tenantIds),
-    ])
-    console.log('tenants:', JSON.stringify(tenants), '| err:', tErr?.message)
-    console.log('configs:', JSON.stringify(configs), '| err:', cErr?.message)
-
-    const configMap = Object.fromEntries(
-      (configs ?? []).map(c => [c.tenant_id, (c.config as { primary_color?: string } | null)?.primary_color ?? '#E03A2F'])
-    )
-
-    tracks = (tenants ?? []).map(t => ({
+    return [{
       id: t.id,
       name: t.name,
       track_type: t.track_type,
-      primary_color: configMap[t.id] ?? '#E03A2F',
-    }))
-  }
+      primary_color: cfg?.primary_color ?? '#E03A2F',
+    }]
+  })
 
   console.log('final tracks:', JSON.stringify(tracks))
 
