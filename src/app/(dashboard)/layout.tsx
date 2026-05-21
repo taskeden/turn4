@@ -11,21 +11,20 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Anon client — needed for auth.getUser() which reads the session cookie
+  // Anon client — only used for auth.getUser() (reads the session cookie)
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-  console.log('[layout] auth user:', user?.id ?? null, '| authError:', authError?.message ?? null)
+  if (!user) {
+    console.log('[layout] no user, authError:', authError?.message)
+    redirect('/login')
+  }
 
-  if (!user) redirect('/login')
-
-  // Admin client — service role key, bypasses RLS entirely.
-  // The anon client (above) would be blocked by RLS on profiles/memberships
-  // for any policy that doesn't explicitly allow SELECT for the authenticated role.
+  // Admin (service role) client — bypasses RLS for server-side data reads
   const admin = createAdminClient()
 
-  // Fetch profile and memberships in parallel using user.id directly.
-  // In Supabase, auth.users.id === profiles.id === memberships.profile_id.
+  // Fetch profile + memberships in parallel.
+  // Memberships join to tenants and tenant_config in one round-trip.
   const [profileResult, membershipsResult] = await Promise.all([
     admin
       .from('profiles')
@@ -33,65 +32,68 @@ export default async function DashboardLayout({
       .eq('id', user.id)
       .single(),
     admin
-      .from('memberships')
-      .select('tenant_id')
+      .from('tenant_memberships')
+      .select('tenant_id, tenants(id, name, track_type, slug, tenant_config(config))')
       .eq('profile_id', user.id)
       .eq('status', 'active'),
   ])
 
-  console.log('[layout] profile data:', JSON.stringify(profileResult.data))
-  console.log('[layout] profile error:', profileResult.error?.code, profileResult.error?.message, profileResult.error?.details)
-  console.log('[layout] memberships data:', JSON.stringify(membershipsResult.data))
-  console.log('[layout] memberships error:', membershipsResult.error?.code, membershipsResult.error?.message, membershipsResult.error?.details)
+  console.log('[layout] user.id:', user.id)
+  console.log('[layout] profile:', JSON.stringify(profileResult.data), '| err:', profileResult.error?.message)
+  console.log('[layout] memberships:', JSON.stringify(membershipsResult.data), '| err:', membershipsResult.error?.message)
 
-  const profile = profileResult.data
-  const memberships = membershipsResult.data
+  // Build the track list from memberships (primary source)
+  type TenantJoin = {
+    id: string
+    name: string
+    track_type: string
+    slug: string
+    tenant_config: { config: { primary_color?: string } }[] | { config: { primary_color?: string } } | null
+  }
 
-  // Collect unique tenant IDs: profile home tenant + active memberships
-  const tenantIds = Array.from(
-    new Set(
-      [
-        profile?.tenant_id,
-        ...(memberships?.map(m => m.tenant_id) ?? []),
-      ].filter((id): id is string => !!id),
-    ),
-  )
+  const membershipTracks: TrackOption[] = (membershipsResult.data ?? []).flatMap(m => {
+    // Supabase may return the joined tenant as an object (many-to-one) or array depending on FK direction
+    const raw = (m as unknown as { tenants: TenantJoin | TenantJoin[] | null }).tenants
+    const t: TenantJoin | null = Array.isArray(raw) ? (raw[0] ?? null) : raw
+    if (!t) return []
 
-  console.log('[layout] tenantIds:', tenantIds)
+    // tenant_config is a one-to-many join so it comes back as an array
+    const cfg = Array.isArray(t.tenant_config)
+      ? t.tenant_config[0]?.config
+      : t.tenant_config?.config
 
-  // Fetch tenant names and primary_color from tenant_config
-  const [tenantsResult, configsResult] = tenantIds.length > 0
-    ? await Promise.all([
-        admin
-          .from('tenants')
-          .select('id, name, track_type, slug')
-          .in('id', tenantIds),
-        admin
-          .from('tenant_config')
-          .select('tenant_id, config')
-          .in('tenant_id', tenantIds),
-      ])
-    : [{ data: null, error: null }, { data: null, error: null }]
+    return [{
+      id: t.id,
+      name: t.name,
+      track_type: t.track_type,
+      primary_color: cfg?.primary_color ?? '#E03A2F',
+    }]
+  })
 
-  console.log('[layout] tenants data:', JSON.stringify(tenantsResult.data))
-  console.log('[layout] tenants error:', tenantsResult.error?.code, tenantsResult.error?.message)
-  console.log('[layout] configs data:', JSON.stringify(configsResult.data))
-  console.log('[layout] configs error:', configsResult.error?.code, configsResult.error?.message)
+  // Fallback: if the user has no memberships but their profile has a tenant_id,
+  // load that tenant directly so the dashboard isn't empty for admins.
+  let tracks = membershipTracks
+  if (tracks.length === 0 && profileResult.data?.tenant_id) {
+    const profileTenantId = profileResult.data.tenant_id
+    const [tenantResult, configResult] = await Promise.all([
+      admin.from('tenants').select('id, name, track_type, slug').eq('id', profileTenantId).single(),
+      admin.from('tenant_config').select('config').eq('tenant_id', profileTenantId).single(),
+    ])
+    console.log('[layout] fallback tenant:', JSON.stringify(tenantResult.data), '| err:', tenantResult.error?.message)
+    if (tenantResult.data) {
+      const cfg = configResult.data?.config as { primary_color?: string } | null
+      tracks = [{
+        id: tenantResult.data.id,
+        name: tenantResult.data.name,
+        track_type: tenantResult.data.track_type,
+        primary_color: cfg?.primary_color ?? '#E03A2F',
+      }]
+    }
+  }
 
-  const configByTenant = Object.fromEntries(
-    (configsResult.data ?? []).map(tc => [tc.tenant_id, tc.config as { primary_color?: string }]),
-  )
+  console.log('[layout] final tracks:', JSON.stringify(tracks))
 
-  const tracks: TrackOption[] = (tenantsResult.data ?? []).map(t => ({
-    id: t.id,
-    name: t.name,
-    track_type: t.track_type,
-    primary_color: configByTenant[t.id]?.primary_color ?? '#E03A2F',
-  }))
-
-  console.log('[layout] tracks:', JSON.stringify(tracks))
-
-  // Determine active tenant from cookie, fall back to first available
+  // Active tenant: prefer cookie, fall back to first track
   const cookieStore = await cookies()
   const cookieTenantId = cookieStore.get('active_tenant_id')?.value ?? null
   const activeTenantId =
@@ -124,7 +126,6 @@ export default async function DashboardLayout({
           </div>
         </div>
 
-        {/* Navigation — client component for active state */}
         <NavLinks />
 
         {/* User profile + sign out */}
@@ -143,19 +144,15 @@ export default async function DashboardLayout({
 
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0">
-
-        {/* Top header bar */}
         <header className="h-14 flex items-center justify-between px-8 border-b border-white/[0.05] bg-zinc-950/60 flex-shrink-0">
           <TrackSelector tracks={tracks} activeTenantId={activeTenantId} />
 
-          {/* Right: live status indicator */}
           <div className="flex items-center gap-2 text-xs text-zinc-600">
             <div className="w-1.5 h-1.5 rounded-full bg-zinc-700" />
             No active session
           </div>
         </header>
 
-        {/* Page content */}
         <main className="flex-1 overflow-auto">
           {children}
         </main>

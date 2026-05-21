@@ -440,6 +440,7 @@ export interface Database {
       tenants: { Row: Tenant; Insert: TenantInsert; Update: TenantUpdate } & NoRelationships
       profiles: { Row: Profile; Insert: ProfileInsert; Update: ProfileUpdate } & NoRelationships
       memberships: { Row: Membership; Insert: MembershipInsert; Update: MembershipUpdate } & NoRelationships
+      tenant_memberships: { Row: Membership; Insert: MembershipInsert; Update: MembershipUpdate } & NoRelationships
       drivers: { Row: Driver; Insert: DriverInsert; Update: DriverUpdate } & NoRelationships
       cars: { Row: Car; Insert: CarInsert; Update: CarUpdate } & NoRelationships
       transponders: { Row: Transponder; Insert: TransponderInsert; Update: TransponderUpdate } & NoRelationships
