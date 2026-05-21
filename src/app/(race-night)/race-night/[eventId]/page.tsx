@@ -31,8 +31,19 @@ export default async function RaceNightPage({
       .order('car_number'),
     supabase
       .from('event_classes')
-      .select('*, classes(id, name, sort_order, min_weight)')
-      .eq('event_id', eventId),
+      .select(`
+        id,
+        class_id,
+        entry_fee,
+        classes (
+          id,
+          name,
+          short_name,
+          color
+        )
+      `)
+      .eq('event_id', eventId)
+      .eq('tenant_id', 'b2000000-0000-0000-0000-000000000001'),
     supabase
       .from('races')
       .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight))')
@@ -45,7 +56,7 @@ export default async function RaceNightPage({
   const data: RaceNightData = {
     event: eventResult.data,
     entries: (entriesResult.data ?? []) as RaceNightData['entries'],
-    eventClasses: (eventClassesResult.data ?? []) as RaceNightData['eventClasses'],
+    eventClasses: (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses'],
     races: (racesResult.data ?? []) as unknown as RaceNightData['races'],
     meta: parseMeta(eventResult.data.notes),
   }

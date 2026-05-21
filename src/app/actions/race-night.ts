@@ -349,27 +349,32 @@ export async function addWalkUpEntry(
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
 
-  // Create driver record
   const { data: driver, error: driverError } = await supabase
     .from('drivers')
     .insert({
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       is_active: true,
-      profile_id: null,
-      hometown: null,
+      is_claimed: false,
+      city: null,
       state: null,
-      birthdate: null,
-      license_number: null,
-      photo_url: null,
-      bio: null,
+      avatar_url: null,
+      date_of_birth: null,
     })
     .select('id')
     .single()
 
   if (driverError || !driver) return { error: `Failed to create driver: ${driverError?.message}` }
 
-  // Create entry record
+  if (carNumber.trim()) {
+    await supabase.from('cars').insert({
+      driver_id: driver.id,
+      car_number: carNumber.trim(),
+      is_primary: true,
+      is_active: true,
+    })
+  }
+
   const { error: entryError } = await supabase
     .from('entries')
     .insert({
@@ -377,13 +382,8 @@ export async function addWalkUpEntry(
       event_class_id: eventClassId,
       driver_id: driver.id,
       car_number: carNumber.trim() || null,
-      status: 'pending',
-      car_id: null,
-      transponder_number: null,
-      entry_fee_paid: null,
-      stripe_pi_id: null,
-      waiver_signed: false,
-      notes: null,
+      status: 'approved',
+      tech_passed: false,
     })
 
   if (entryError) return { error: `Failed to create entry: ${entryError.message}` }

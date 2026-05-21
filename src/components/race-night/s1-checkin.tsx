@@ -17,7 +17,7 @@ interface WalkUpForm {
   firstName: string
   lastName: string
   carNumber: string
-  eventClassId: string
+  classId: string
 }
 
 export function Stage1Checkin({ data }: Props) {
@@ -30,9 +30,10 @@ export function Stage1Checkin({ data }: Props) {
     firstName: '',
     lastName: '',
     carNumber: '',
-    eventClassId: eventClasses[0]?.id ?? '',
+    classId: (eventClasses[0]?.class_id as string | null) ?? '',
   })
   const [walkUpError, setWalkUpError] = useState<string | null>(null)
+  const [walkUpSuccess, setWalkUpSuccess] = useState(false)
   const [walkUpPending, startWalkUpTransition] = useTransition()
 
   const confirmedIds = new Set(entries.filter(e => e.status === 'confirmed').map(e => e.id))
@@ -75,15 +76,23 @@ export function Stage1Checkin({ data }: Props) {
       setWalkUpError('First and last name are required.')
       return
     }
-    if (!walkUpForm.eventClassId) {
+    if (!walkUpForm.classId) {
       setWalkUpError('Select a class.')
+      return
+    }
+    // Resolve class_id → event_class_id (event_classes.id)
+    const selectedEventClass = eventClasses.find(
+      (ec) => (ec.class_id as string) === walkUpForm.classId,
+    )
+    if (!selectedEventClass) {
+      setWalkUpError('Invalid class selected.')
       return
     }
     setWalkUpError(null)
     startWalkUpTransition(async () => {
       const result = await addWalkUpEntry(
         event.id,
-        walkUpForm.eventClassId,
+        selectedEventClass.id,
         walkUpForm.firstName,
         walkUpForm.lastName,
         walkUpForm.carNumber,
@@ -92,7 +101,14 @@ export function Stage1Checkin({ data }: Props) {
         setWalkUpError(result.error)
       } else {
         setShowWalkUp(false)
-        setWalkUpForm({ firstName: '', lastName: '', carNumber: '', eventClassId: eventClasses[0]?.id ?? '' })
+        setWalkUpSuccess(true)
+        setTimeout(() => setWalkUpSuccess(false), 3000)
+        setWalkUpForm({
+          firstName: '',
+          lastName: '',
+          carNumber: '',
+          classId: (eventClasses[0]?.class_id as string | null) ?? '',
+        })
       }
     })
   }
@@ -104,6 +120,13 @@ export function Stage1Checkin({ data }: Props) {
 
   return (
     <div className="p-6 max-w-4xl">
+      {/* Success toast */}
+      {walkUpSuccess && (
+        <div className="fixed top-4 right-4 z-50 bg-green-900/90 border border-green-700/50 text-green-300 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+          ✓ Walk-up entry added
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
@@ -168,15 +191,23 @@ export function Stage1Checkin({ data }: Props) {
             </div>
             <div>
               <label className="block text-xs text-zinc-400 font-semibold mb-1">Class</label>
-              <select
-                value={walkUpForm.eventClassId}
-                onChange={e => setWalkUpForm(f => ({ ...f, eventClassId: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
-              >
-                {eventClasses.map(ec => (
-                  <option key={ec.id} value={ec.id}>{ec.classes?.name ?? ec.id}</option>
-                ))}
-              </select>
+              {eventClasses.length > 0 ? (
+                <select
+                  value={walkUpForm.classId}
+                  onChange={e => setWalkUpForm(f => ({ ...f, classId: e.target.value }))}
+                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
+                >
+                  {eventClasses.map(ec => (
+                    <option key={ec.class_id as string} value={ec.class_id as string}>
+                      {(ec.classes as { name: string } | null)?.name ?? 'Unknown'}{ec.entry_fee != null ? ` — $${ec.entry_fee}` : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="w-full bg-zinc-800/50 border border-white/[0.04] rounded-lg px-3 py-2 text-sm text-zinc-600">
+                  No classes configured
+                </div>
+              )}
             </div>
           </div>
           {walkUpError && (
@@ -191,7 +222,7 @@ export function Stage1Checkin({ data }: Props) {
               {walkUpPending ? 'Adding…' : 'Add Entry'}
             </button>
             <button
-              onClick={() => { setShowWalkUp(false); setWalkUpError(null) }}
+              onClick={() => { setShowWalkUp(false); setWalkUpError(null); setWalkUpSuccess(false) }}
               className="bg-zinc-800 text-zinc-400 hover:text-white font-semibold px-4 py-2 rounded-lg text-sm"
             >
               Cancel
