@@ -70,7 +70,8 @@ export function Stage1Checkin({ data }: Props) {
   function isCheckedIn(entryId: string): boolean {
     if (localStatuses.has(entryId)) return localStatuses.get(entryId)!.isCheckedIn
     const entry = entries.find(e => e.id === entryId)
-    return entry?.status === 'checked_in' || entry?.status === 'confirmed'
+    const s = entry?.status as string | undefined
+    return s === 'checked_in' || s === 'confirmed'
   }
 
   function getCheckedInAt(entryId: string): string | null {
