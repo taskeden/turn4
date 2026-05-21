@@ -1,9 +1,22 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+// Supabase requires that any response we return from middleware carries the
+// same Set-Cookie headers that its internal `setAll` wrote to `supabaseResponse`.
+// Returning a plain NextResponse.redirect() would silently drop those cookies,
+// causing the session to disappear on the very next request.
+function makeRedirect(url: URL, supabaseResponse: NextResponse): NextResponse {
+  const res = NextResponse.redirect(url)
+  supabaseResponse.cookies.getAll().forEach(cookie => {
+    res.cookies.set(cookie.name, cookie.value)
+  })
+  return res
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // This must be reassigned inside setAll — do not destructure early.
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -15,9 +28,9 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          )
+          // Write to the request so downstream server components see updated values.
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          // Rebuild supabaseResponse with the refreshed request, then stamp cookies.
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
@@ -27,36 +40,38 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // Refresh the session — must happen before any redirect checks
+  // IMPORTANT: getUser() must be called here (not getSession()) — it validates
+  // the JWT against Supabase and triggers a silent token refresh when needed,
+  // writing the new tokens into supabaseResponse via setAll above.
+  // Do not put any logic between createServerClient and getUser().
   const { data: { user } } = await supabase.auth.getUser()
 
   const isAuthPage = pathname === '/login' || pathname === '/signup'
 
-  // Authenticated user hitting auth pages → send to dashboard
+  // Authenticated user hitting an auth page → send to dashboard
   if (user && isAuthPage) {
-    return NextResponse.redirect(new URL('/', request.url))
+    return makeRedirect(new URL('/', request.url), supabaseResponse)
   }
 
-  // Unauthenticated user hitting a protected route → send to login
-  // Public routes: auth pages, public track pages (/{slug}/*), api routes
-  const isPublicRoute =
-    isAuthPage ||
-    pathname.startsWith('/api/') ||
-    // Public track pages are any /{slug}/... where slug isn't a dashboard route
-    (pathname !== '/' &&
-      !pathname.startsWith('/events') &&
-      !pathname.startsWith('/karts') &&
-      !pathname.startsWith('/drivers') &&
-      !pathname.startsWith('/classes') &&
-      !pathname.startsWith('/points') &&
-      !pathname.startsWith('/financials') &&
-      !pathname.startsWith('/settings') &&
-      !pathname.startsWith('/race-night'))
+  // Everything that isn't a dashboard route is public.
+  // '/' IS a dashboard route (the main dashboard page).
+  const isDashboardRoute =
+    pathname === '/' ||
+    pathname.startsWith('/events') ||
+    pathname.startsWith('/drivers') ||
+    pathname.startsWith('/classes') ||
+    pathname.startsWith('/points') ||
+    pathname.startsWith('/financials') ||
+    pathname.startsWith('/settings') ||
+    pathname.startsWith('/race-night')
 
-  if (!user && !isPublicRoute) {
-    return NextResponse.redirect(new URL('/login', request.url))
+  // Unauthenticated user hitting a protected route → login
+  if (!user && isDashboardRoute) {
+    return makeRedirect(new URL('/login', request.url), supabaseResponse)
   }
 
+  // Must return supabaseResponse (not a new NextResponse) so the refreshed
+  // session cookies are forwarded to the browser.
   return supabaseResponse
 }
 
