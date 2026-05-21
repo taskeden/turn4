@@ -1,8 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export default async function SettingsPage() {
-  const supabase = await createClient()
-  const { data: tenant } = await supabase.from('tenants').select('*').single()
+  const supabase = createAdminClient()
+  const { data: tenant } = await supabase.from('tenants').select('*').eq('id', THE_HANDLE_TENANT_ID).single()
 
   return (
     <div className="p-8 max-w-3xl">

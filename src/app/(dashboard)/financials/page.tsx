@@ -1,12 +1,14 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { formatCurrency, formatDateShort } from '@/lib/utils'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export default async function FinancialsPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const { data: financials } = await supabase
     .from('event_financials')
-    .select('*, events(name, event_date, event_type)')
+    .select('*, events!inner(name, event_date, event_type, tenant_id)')
+    .eq('events.tenant_id', THE_HANDLE_TENANT_ID)
     .order('created_at', { ascending: false })
     .limit(20)
 

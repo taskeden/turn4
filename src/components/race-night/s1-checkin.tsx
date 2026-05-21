@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { checkInEntry, lockPillDraw, setTechStatus } from '@/app/actions/race-night'
+import { checkInEntry, lockPillDraw, setTechStatus, addWalkUpEntry } from '@/app/actions/race-night'
 import { TechChecklist } from './tech-checklist'
 import { TECH_CHECKLIST } from '@/lib/constants/dirt-oval'
 import type { RaceNightData } from './types'
@@ -13,16 +13,31 @@ interface Props {
 
 type Tab = 'checkin' | 'tech'
 
+interface WalkUpForm {
+  firstName: string
+  lastName: string
+  carNumber: string
+  eventClassId: string
+}
+
 export function Stage1Checkin({ data }: Props) {
   const { event, entries, eventClasses, meta } = data
   const [pending, startTransition] = useTransition()
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<Tab>('checkin')
+  const [showWalkUp, setShowWalkUp] = useState(false)
+  const [walkUpForm, setWalkUpForm] = useState<WalkUpForm>({
+    firstName: '',
+    lastName: '',
+    carNumber: '',
+    eventClassId: eventClasses[0]?.id ?? '',
+  })
+  const [walkUpError, setWalkUpError] = useState<string | null>(null)
+  const [walkUpPending, startWalkUpTransition] = useTransition()
 
   const confirmedIds = new Set(entries.filter(e => e.status === 'confirmed').map(e => e.id))
   const confirmedEntries = entries.filter(e => confirmedIds.has(e.id))
 
-  // Group entries by event_class_id
   const byClass = new Map<string, typeof entries>()
   for (const ec of eventClasses) {
     byClass.set(ec.id, entries.filter(e => e.event_class_id === ec.id))
@@ -55,9 +70,35 @@ export function Stage1Checkin({ data }: Props) {
     await setTechStatus(event.id, entryId, summary)
   }
 
+  function submitWalkUp() {
+    if (!walkUpForm.firstName.trim() || !walkUpForm.lastName.trim()) {
+      setWalkUpError('First and last name are required.')
+      return
+    }
+    if (!walkUpForm.eventClassId) {
+      setWalkUpError('Select a class.')
+      return
+    }
+    setWalkUpError(null)
+    startWalkUpTransition(async () => {
+      const result = await addWalkUpEntry(
+        event.id,
+        walkUpForm.eventClassId,
+        walkUpForm.firstName,
+        walkUpForm.lastName,
+        walkUpForm.carNumber,
+      )
+      if (result.error) {
+        setWalkUpError(result.error)
+      } else {
+        setShowWalkUp(false)
+        setWalkUpForm({ firstName: '', lastName: '', carNumber: '', eventClassId: eventClasses[0]?.id ?? '' })
+      }
+    })
+  }
+
   const totalConfirmed = confirmedIds.size
   const totalEntries = entries.length
-
   const techPassed = confirmedEntries.filter(e => meta.techStatus[e.id] === 'passed').length
   const techFailed = confirmedEntries.filter(e => meta.techStatus[e.id] === 'failed').length
 
@@ -71,16 +112,93 @@ export function Stage1Checkin({ data }: Props) {
             {totalConfirmed} of {totalEntries} checked in
           </p>
         </div>
-        {activeTab === 'checkin' && (
-          <input
-            type="text"
-            placeholder="Search driver or car #..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E03A2F]/50 w-56"
-          />
-        )}
+        <div className="flex items-center gap-2">
+          {activeTab === 'checkin' && (
+            <input
+              type="text"
+              placeholder="Search driver or car #..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E03A2F]/50 w-56"
+            />
+          )}
+          <button
+            onClick={() => setShowWalkUp(v => !v)}
+            className="text-xs font-bold px-3 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-all"
+          >
+            + Walk-Up
+          </button>
+        </div>
       </div>
+
+      {/* Walk-Up Entry Form */}
+      {showWalkUp && (
+        <div className="mb-5 bg-zinc-900/80 border border-[#E03A2F]/30 rounded-xl p-5">
+          <h2 className="text-sm font-bold text-white mb-4">Add Walk-Up Entry</h2>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">First Name</label>
+              <input
+                type="text"
+                value={walkUpForm.firstName}
+                onChange={e => setWalkUpForm(f => ({ ...f, firstName: e.target.value }))}
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
+                placeholder="First"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">Last Name</label>
+              <input
+                type="text"
+                value={walkUpForm.lastName}
+                onChange={e => setWalkUpForm(f => ({ ...f, lastName: e.target.value }))}
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
+                placeholder="Last"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">Car Number</label>
+              <input
+                type="text"
+                value={walkUpForm.carNumber}
+                onChange={e => setWalkUpForm(f => ({ ...f, carNumber: e.target.value }))}
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
+                placeholder="e.g. 7"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">Class</label>
+              <select
+                value={walkUpForm.eventClassId}
+                onChange={e => setWalkUpForm(f => ({ ...f, eventClassId: e.target.value }))}
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E03A2F]/50"
+              >
+                {eventClasses.map(ec => (
+                  <option key={ec.id} value={ec.id}>{ec.classes?.name ?? ec.id}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {walkUpError && (
+            <p className="text-xs text-red-400 mb-3">{walkUpError}</p>
+          )}
+          <div className="flex gap-2">
+            <button
+              onClick={submitWalkUp}
+              disabled={walkUpPending}
+              className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50"
+            >
+              {walkUpPending ? 'Adding…' : 'Add Entry'}
+            </button>
+            <button
+              onClick={() => { setShowWalkUp(false); setWalkUpError(null) }}
+              className="bg-zinc-800 text-zinc-400 hover:text-white font-semibold px-4 py-2 rounded-lg text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 mb-5 bg-zinc-900/60 rounded-xl p-1 w-fit">
@@ -124,7 +242,6 @@ export function Stage1Checkin({ data }: Props) {
       {/* Check-In Tab */}
       {activeTab === 'checkin' && (
         <>
-          {/* Quick search results */}
           {filtered ? (
             <div className="bg-zinc-900/60 border border-white/[0.06] rounded-xl overflow-hidden mb-6">
               <div className="px-4 py-2 border-b border-white/[0.06] text-xs text-zinc-500 font-semibold">
@@ -163,7 +280,6 @@ export function Stage1Checkin({ data }: Props) {
             </div>
           ) : null}
 
-          {/* Per-class sections */}
           {!filtered && (
             <div className="space-y-4">
               {eventClasses
@@ -197,7 +313,10 @@ export function Stage1Checkin({ data }: Props) {
                       </div>
 
                       {classEntries.length === 0 ? (
-                        <div className="px-5 py-6 text-center text-zinc-600 text-sm">No entries in this class.</div>
+                        <div className="px-5 py-6 text-center text-zinc-600 text-sm">
+                          No entries in this class.
+                          <p className="text-[10px] text-zinc-700 mt-1">Use + Walk-Up to add drivers.</p>
+                        </div>
                       ) : (
                         <div className="divide-y divide-white/[0.03]">
                           {classEntries.map(entry => {

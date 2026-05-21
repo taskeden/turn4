@@ -1,11 +1,13 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export default async function PointsPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const { data: series } = await supabase
     .from('series')
     .select('*, points_programs(*, classes(name), points_standings(*, drivers(first_name, last_name)))')
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
     .eq('is_active', true)
     .order('year', { ascending: false })
 

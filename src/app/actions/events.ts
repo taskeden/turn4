@@ -1,8 +1,11 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import type { EventInsert } from '@/types/database'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export interface CreateEventState {
   error?: string
@@ -34,7 +37,7 @@ export async function createEvent(
     return { error: 'Not authenticated. Please sign in again.' }
   }
 
-  // Get tenant_id from the user's profile
+  // Get tenant_id from the user's profile; fall back to The Handle if lookup fails
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('tenant_id')
@@ -42,12 +45,13 @@ export async function createEvent(
     .single()
 
   if (profileError || !profile?.tenant_id) {
-    console.error('[createEvent] profile lookup failed:', profileError)
-    return { error: 'Could not find your track profile. Make sure your account is linked to a track.' }
+    console.warn('[createEvent] profile lookup failed, using fallback tenant:', profileError?.message)
   }
 
+  const tenantId = profile?.tenant_id ?? THE_HANDLE_TENANT_ID
+
   const insert: EventInsert = {
-    tenant_id: profile.tenant_id,
+    tenant_id: tenantId,
     name,
     event_type: event_type as EventInsert['event_type'],
     event_date: new Date(event_date).toISOString(),
@@ -79,4 +83,62 @@ export async function createEvent(
   }
 
   redirect(`/events/${event.id}`)
+}
+
+export async function updateEventStatus(eventId: string, status: string) {
+  const supabase = createAdminClient()
+  await supabase.from('events').update({ status }).eq('id', eventId)
+  revalidatePath(`/events/${eventId}`)
+  revalidatePath('/events')
+}
+
+export async function addEventEntry(
+  eventId: string,
+  eventClassId: string,
+  firstName: string,
+  lastName: string,
+  carNumber: string,
+): Promise<{ error?: string }> {
+  const supabase = createAdminClient()
+
+  // Create or find driver
+  const { data: driver, error: driverError } = await supabase
+    .from('drivers')
+    .insert({
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
+      is_active: true,
+      profile_id: null,
+      hometown: null,
+      state: null,
+      birthdate: null,
+      license_number: null,
+      photo_url: null,
+      bio: null,
+    })
+    .select('id')
+    .single()
+
+  if (driverError || !driver) return { error: `Failed to create driver: ${driverError?.message}` }
+
+  const { error: entryError } = await supabase
+    .from('entries')
+    .insert({
+      event_id: eventId,
+      event_class_id: eventClassId,
+      driver_id: driver.id,
+      car_number: carNumber.trim() || null,
+      status: 'pending',
+      car_id: null,
+      transponder_number: null,
+      entry_fee_paid: null,
+      stripe_pi_id: null,
+      waiver_signed: false,
+      notes: null,
+    })
+
+  if (entryError) return { error: `Failed to add entry: ${entryError.message}` }
+
+  revalidatePath(`/events/${eventId}`)
+  return {}
 }

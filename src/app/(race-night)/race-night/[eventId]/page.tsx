@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { RaceNightClient } from './client'
 import type { RaceNightData, RaceNightMeta } from '@/components/race-night/types'
@@ -20,7 +20,7 @@ export default async function RaceNightPage({
   params: Promise<{ eventId: string }>
 }) {
   const { eventId } = await params
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const [eventResult, entriesResult, eventClassesResult, racesResult] = await Promise.all([
     supabase.from('events').select('*').eq('id', eventId).single(),

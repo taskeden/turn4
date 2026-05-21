@@ -1,12 +1,14 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import type { Class } from '@/types/database'
 
 export default async function ClassesPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const { data } = await supabase
     .from('classes')
     .select('*')
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
     .order('sort_order')
     .order('name')
 

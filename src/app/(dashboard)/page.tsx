@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { formatCurrency, formatDateShort } from '@/lib/utils'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import Link from 'next/link'
@@ -49,7 +49,7 @@ const EVENT_TYPE_LABEL: Record<string, string> = {
 }
 
 export default async function DashboardPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const currentYear = new Date().getFullYear()
   const yearStart = `${currentYear}-01-01T00:00:00`
@@ -68,7 +68,7 @@ export default async function DashboardPage() {
       .eq('tenant_id', THE_HANDLE_TENANT_ID)
       .gte('event_date', yearStart)
       .eq('status', 'completed'),
-    supabase.from('event_financials').select('total_entries, total_purse, net_revenue'),
+    supabase.from('event_financials').select('total_entries, total_purse, net_revenue').eq('tenant_id', THE_HANDLE_TENANT_ID),
     supabase.from('events')
       .select('id, name, event_date, event_type, status, entries(id)')
       .eq('tenant_id', THE_HANDLE_TENANT_ID)

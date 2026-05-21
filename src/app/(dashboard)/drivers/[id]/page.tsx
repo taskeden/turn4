@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { formatDateShort, formatLapTime } from '@/lib/utils'
 import type { Driver, Car, Result } from '@/types/database'
@@ -13,7 +13,7 @@ export default async function DriverProfilePage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const [driverRes, carsRes, resultsRes] = await Promise.all([
     supabase.from('drivers').select('*').eq('id', id).single(),
@@ -38,7 +38,7 @@ export default async function DriverProfilePage({
   return (
     <div className="p-8 max-w-5xl">
       <div className="mb-6">
-        <a href="/dashboard/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 mb-2 inline-block">
+        <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 mb-2 inline-block">
           &larr; Back to Drivers
         </a>
         <div className="flex items-center gap-4">
