@@ -1,8 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/server'
-// Using admin client throughout — bypasses RLS for server-side reads
 import { notFound } from 'next/navigation'
 import { formatDateShort, getPositionSuffix } from '@/lib/utils'
 import { EventActions } from './event-actions'
+import { RegistrationPanel } from './registration-panel'
+import { THE_HANDLE_TENANT } from '@/lib/constants/tenant'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
   heat: 'Heat Race',
@@ -31,9 +32,9 @@ export default async function EventDetailPage({
     supabase.from('events').select('*').eq('id', id).single(),
     supabase
       .from('entries')
-      .select('*, drivers(first_name, last_name)')
+      .select('*, drivers(first_name, last_name), event_classes(entry_fee, classes(name))')
       .eq('event_id', id)
-      .order('car_number'),
+      .order('created_at'),
     supabase
       .from('races')
       .select('*, results(*, drivers(first_name, last_name))')
@@ -82,7 +83,8 @@ export default async function EventDetailPage({
           <div>
             <h1 className="text-2xl font-black text-white">{event.name}</h1>
             <p className="text-zinc-500 mt-1">
-              {formatDateShort(event.event_date)}
+              {/* events table uses start_date */}
+              {formatDateShort((event as { start_date?: string }).start_date ?? null)}
               <span className="mx-2">·</span>
               {EVENT_TYPE_LABEL[event.event_type] ?? event.event_type.replace(/_/g, ' ')}
               {entries.length > 0 && (
@@ -98,11 +100,22 @@ export default async function EventDetailPage({
         </div>
       </div>
 
-      {/* Action bar — client component for mutations */}
+      {/* Action bar */}
       <EventActions
         eventId={event.id}
         currentStatus={event.status}
         eventClasses={eventClasses as { id: string; classes: { id: string; name: string } | null }[]}
+      />
+
+      {/* Registration panel — link, QR, entries with approve/remove */}
+      <RegistrationPanel
+        eventId={event.id}
+        eventSlug={(event as { slug?: string }).slug ?? null}
+        trackSlug={THE_HANDLE_TENANT.slug}
+        eventStatus={event.status}
+        eventName={event.name}
+        entries={entries as Parameters<typeof RegistrationPanel>[0]['entries']}
+        onStatusChange={() => {}}
       />
 
       {/* Races */}
@@ -176,7 +189,6 @@ export default async function EventDetailPage({
                             </td>
                             <td className="px-6 py-3">
                               <span className={`font-semibold ${isWinner ? 'text-yellow-300' : 'text-white'}`}>
-                                {/* @ts-ignore */}
                                 {result.drivers ? `${result.drivers.first_name} ${result.drivers.last_name}` : 'Unknown'}
                               </span>
                             </td>
@@ -197,58 +209,6 @@ export default async function EventDetailPage({
           })}
         </div>
       )}
-
-      {/* Entries */}
-      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
-          <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Entries</h2>
-          <span className="text-xs text-zinc-600">{entries.length} registered</span>
-        </div>
-
-        {entries.length === 0 ? (
-          <div className="px-6 py-10 text-center text-zinc-600 text-sm">
-            No entries yet.
-            <p className="text-zinc-700 text-xs mt-1">Use the Add Entry button above, or add walk-ups from Race Night.</p>
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/[0.04]">
-                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Driver</th>
-                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Car #</th>
-                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Status</th>
-                <th className="text-left px-6 py-2.5 text-xs font-medium text-zinc-600 uppercase tracking-wider">Waiver</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.03]">
-              {entries.map((entry) => (
-                <tr key={entry.id}>
-                  <td className="px-6 py-3 text-white font-semibold">
-                    {/* @ts-ignore */}
-                    {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
-                  </td>
-                  <td className="px-6 py-3 text-zinc-400 font-mono">{entry.car_number ?? '—'}</td>
-                  <td className="px-6 py-3">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
-                      entry.status === 'confirmed' ? 'bg-green-950/60 text-green-400 border border-green-900/40' :
-                      entry.status === 'pending' ? 'bg-zinc-800 text-zinc-400' :
-                      'bg-red-950/60 text-red-400 border border-red-900/40'
-                    }`}>
-                      {entry.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-3">
-                    {entry.waiver_signed
-                      ? <span className="text-green-400 text-xs font-medium">Signed</span>
-                      : <span className="text-yellow-500 text-xs font-medium">Pending</span>
-                    }
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
     </div>
   )
 }
