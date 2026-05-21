@@ -28,7 +28,7 @@ export default async function DashboardLayout({
   // tenant_memberships joined to tenants, filtered by profile_id + active status
   const { data: memberships, error: membershipsError } = await adminClient
     .from('tenant_memberships')
-    .select('*, tenants(*, tenant_config(*))')
+    .select('*, tenants(*)')
     .eq('profile_id', user.id)
     .eq('status', 'active')
 
@@ -44,17 +44,14 @@ export default async function DashboardLayout({
       name: string
       track_type: string
       slug: string
-      tenant_config: { config: { primary_color?: string } }[] | null
     } | null
     if (!t) return []
-
-    const cfg = Array.isArray(t.tenant_config) ? t.tenant_config[0]?.config : null
 
     return [{
       id: t.id,
       name: t.name,
       track_type: t.track_type,
-      primary_color: cfg?.primary_color ?? '#E03A2F',
+      primary_color: '#E03A2F',
     }]
   })
 
