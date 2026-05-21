@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export interface RegistrationState {
   success?: boolean
@@ -52,7 +53,7 @@ export async function registerForEvent(
     if (city || state) {
       await supabase
         .from('drivers')
-        .update({ hometown: city, state })
+        .update({ city, state })
         .eq('id', driverId)
     }
   } else {
@@ -61,14 +62,12 @@ export async function registerForEvent(
       .insert({
         first_name: firstName,
         last_name: lastName,
-        hometown: city,
+        city,
         state,
         is_active: true,
-        profile_id: null,
-        birthdate: null,
-        license_number: null,
-        photo_url: null,
-        bio: null,
+        is_claimed: false,
+        avatar_url: null,
+        date_of_birth: null,
       })
       .select('id')
       .single()
@@ -98,13 +97,9 @@ export async function registerForEvent(
     .from('cars')
     .insert({
       driver_id: driverId,
-      number: carNumber,
+      car_number: carNumber,
+      is_primary: true,
       is_active: true,
-      make: null,
-      model: null,
-      year: null,
-      color: null,
-      notes: null,
     })
     .select('id')
     .single()
@@ -123,16 +118,15 @@ export async function registerForEvent(
   const { error: entryError } = await supabase.from('entries').insert({
     event_id: eventId,
     event_class_id: eventClassId,
+    tenant_id: THE_HANDLE_TENANT_ID,
     driver_id: driverId,
     car_id: carId,
     car_number: carNumber,
     status: 'pending',
-    waiver_signed: waiverAgreed,
+    tech_passed: false,
+    entry_fee_paid: false,
     notes,
-    transponder_number: null,
-    entry_fee_paid: null,
-    stripe_pi_id: null,
-  })
+  } as object)
 
   if (entryError) {
     return { error: `Registration failed: ${entryError.message}` }

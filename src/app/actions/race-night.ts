@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
 
@@ -107,28 +108,34 @@ export async function createHeats(
     const heatEntries = sorted.filter((_, i) => i % numHeats === h)
     if (heatEntries.length === 0) continue
 
-    const raceInsert: RaceInsert = {
-      event_id: eventId,
-      event_class_id: eventClassId,
-      race_type: 'heat',
-      race_status: 'scheduled',
-      race_number: h + 1,
-      scheduled_laps: scheduledLaps,
-      laps_completed: 0,
-      started_at: null,
-      completed_at: null,
-      notes: null,
-    }
-    const { data: race } = await supabase.from('races').insert(raceInsert).select('id').single()
+    const { data: race } = await supabase
+      .from('races')
+      .insert({
+        event_id: eventId,
+        event_class_id: eventClassId,
+        tenant_id: THE_HANDLE_TENANT_ID,
+        race_type: 'heat',
+        race_status: 'scheduled',
+        race_number: h + 1,
+        scheduled_laps: scheduledLaps,
+        laps_completed: 0,
+        started_at: null,
+        completed_at: null,
+        notes: null,
+      } as unknown as RaceInsert)
+      .select('id')
+      .single()
+
     if (!race) continue
 
-    const lineups: LineupInsert[] = heatEntries.map((e, pos) => ({
+    const lineups = heatEntries.map((e, pos) => ({
       race_id: race.id,
+      tenant_id: THE_HANDLE_TENANT_ID,
       driver_id: e.driverId,
       starting_position: pos + 1,
       car_number: e.carNumber,
     }))
-    await supabase.from('lineups').insert(lineups)
+    await supabase.from('lineups').insert(lineups as unknown as LineupInsert[])
   }
 
   revalidatePath(`/race-night/${eventId}`)
@@ -143,7 +150,6 @@ export async function buildBMainAndFeature(
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
 
-  // Get completed heats with results + lineups
   const { data: heats } = await supabase
     .from('races')
     .select('id, race_number, results(driver_id, finishing_position, status), lineups(driver_id, car_number)')
@@ -155,7 +161,6 @@ export async function buildBMainAndFeature(
 
   if (!heats || heats.length === 0) return { error: 'No completed heats found. Complete all heat races first.' }
 
-  // Build car number map from lineups
   const carByDriver = new Map<string, string | null>()
   for (const heat of heats) {
     for (const l of (heat.lineups ?? [])) {
@@ -163,7 +168,6 @@ export async function buildBMainAndFeature(
     }
   }
 
-  // Split each heat's results into transfers and non-transfers
   const featureTransfers: { driverId: string; heatNum: number; heatPos: number }[] = []
   const bMainDrivers: { driverId: string; heatPos: number }[] = []
 
@@ -181,7 +185,6 @@ export async function buildBMainAndFeature(
     })
   }
 
-  // Create B-Main if there are non-transfers
   if (bMainDrivers.length > 0) {
     const { data: existingBMain } = await supabase
       .from('races')
@@ -197,6 +200,7 @@ export async function buildBMainAndFeature(
         .insert({
           event_id: eventId,
           event_class_id: eventClassId,
+          tenant_id: THE_HANDLE_TENANT_ID,
           race_type: 'qualifier',
           race_status: 'scheduled',
           race_number: 1,
@@ -205,23 +209,23 @@ export async function buildBMainAndFeature(
           started_at: null,
           completed_at: null,
           notes: null,
-        } as RaceInsert)
+        } as unknown as RaceInsert)
         .select('id')
         .single()
 
       if (bMainRace) {
-        const bMainLineups: LineupInsert[] = bMainDrivers.map((e, idx) => ({
+        const bMainLineups = bMainDrivers.map((e, idx) => ({
           race_id: bMainRace.id,
+          tenant_id: THE_HANDLE_TENANT_ID,
           driver_id: e.driverId,
           starting_position: idx + 1,
           car_number: carByDriver.get(e.driverId) ?? null,
         }))
-        await supabase.from('lineups').insert(bMainLineups)
+        await supabase.from('lineups').insert(bMainLineups as unknown as LineupInsert[])
       }
     }
   }
 
-  // Build interleaved feature lineup: 1st from H1, 1st from H2, 2nd from H1, 2nd from H2, etc.
   const byHeat = new Map<number, string[]>()
   for (const t of featureTransfers) {
     if (!byHeat.has(t.heatNum)) byHeat.set(t.heatNum, [])
@@ -252,6 +256,7 @@ export async function buildBMainAndFeature(
         .insert({
           event_id: eventId,
           event_class_id: eventClassId,
+          tenant_id: THE_HANDLE_TENANT_ID,
           race_type: 'feature',
           race_status: 'scheduled',
           race_number: 1,
@@ -260,18 +265,19 @@ export async function buildBMainAndFeature(
           started_at: null,
           completed_at: null,
           notes: null,
-        } as RaceInsert)
+        } as unknown as RaceInsert)
         .select('id')
         .single()
 
       if (featureRace) {
-        const featureLineupInserts: LineupInsert[] = featureLineup.map((driverId, idx) => ({
+        const featureLineupInserts = featureLineup.map((driverId, idx) => ({
           race_id: featureRace.id,
+          tenant_id: THE_HANDLE_TENANT_ID,
           driver_id: driverId,
           starting_position: idx + 1,
           car_number: carByDriver.get(driverId) ?? null,
         }))
-        await supabase.from('lineups').insert(featureLineupInserts)
+        await supabase.from('lineups').insert(featureLineupInserts as unknown as LineupInsert[])
       }
     }
   }
@@ -287,7 +293,6 @@ export async function addBMainTransfers(
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
 
-  // Get completed B-Main for this class
   const { data: bMain } = await supabase
     .from('races')
     .select('id, results(driver_id, finishing_position), lineups(driver_id, car_number)')
@@ -299,7 +304,6 @@ export async function addBMainTransfers(
 
   if (!bMain) return { error: 'No completed B-Main found.' }
 
-  // Get top N finishers
   const bMainTransfers = [...(bMain.results ?? [])]
     .filter(r => r.finishing_position != null)
     .sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
@@ -307,7 +311,6 @@ export async function addBMainTransfers(
 
   if (bMainTransfers.length === 0) return { error: 'No B-Main results found.' }
 
-  // Find the feature race
   const { data: feature } = await supabase
     .from('races')
     .select('id, lineups(driver_id, starting_position)')
@@ -318,24 +321,23 @@ export async function addBMainTransfers(
 
   if (!feature) return { error: 'No feature race found. Build feature first.' }
 
-  // Find next starting position
   const maxPos = Math.max(0, ...(feature.lineups ?? []).map(l => l.starting_position ?? 0))
   const carByDriver = new Map(bMain.lineups?.map(l => [l.driver_id, l.car_number]) ?? [])
 
-  // Check if already added
   const existingDriverIds = new Set(feature.lineups?.map(l => l.driver_id) ?? [])
   const newTransfers = bMainTransfers.filter(r => !existingDriverIds.has(r.driver_id))
 
   if (newTransfers.length === 0) return {}
 
-  const newLineups: LineupInsert[] = newTransfers.map((r, idx) => ({
+  const newLineups = newTransfers.map((r, idx) => ({
     race_id: feature.id,
+    tenant_id: THE_HANDLE_TENANT_ID,
     driver_id: r.driver_id,
     starting_position: maxPos + idx + 1,
     car_number: carByDriver.get(r.driver_id) ?? null,
   }))
 
-  await supabase.from('lineups').insert(newLineups)
+  await supabase.from('lineups').insert(newLineups as unknown as LineupInsert[])
   revalidatePath(`/race-night/${eventId}`)
   return {}
 }
@@ -366,25 +368,43 @@ export async function addWalkUpEntry(
 
   if (driverError || !driver) return { error: `Failed to create driver: ${driverError?.message}` }
 
+  let carId: string | null = null
   if (carNumber.trim()) {
-    await supabase.from('cars').insert({
-      driver_id: driver.id,
-      car_number: carNumber.trim(),
-      is_primary: true,
-      is_active: true,
-    })
+    const { data: car } = await supabase
+      .from('cars')
+      .insert({
+        driver_id: driver.id,
+        car_number: carNumber.trim(),
+        is_primary: true,
+        is_active: true,
+      })
+      .select('id')
+      .single()
+    carId = car?.id ?? null
   }
+
+  const { data: eventClass } = await supabase
+    .from('event_classes')
+    .select('entry_fee')
+    .eq('id', eventClassId)
+    .single()
+  const entryFee = (eventClass?.entry_fee as number | null) ?? null
 
   const { error: entryError } = await supabase
     .from('entries')
     .insert({
       event_id: eventId,
       event_class_id: eventClassId,
+      tenant_id: THE_HANDLE_TENANT_ID,
       driver_id: driver.id,
+      car_id: carId,
       car_number: carNumber.trim() || null,
       status: 'approved',
       tech_passed: false,
-    })
+      entry_fee_paid: false,
+      entry_fee_amount: entryFee,
+      payment_method: 'cash',
+    } as object)
 
   if (entryError) return { error: `Failed to create entry: ${entryError.message}` }
 
@@ -415,8 +435,9 @@ export async function saveResults(
 
   await supabase.from('results').delete().eq('race_id', raceId)
 
-  const inserts: ResultInsert[] = results.map((r) => ({
+  const inserts = results.map((r) => ({
     race_id: raceId,
+    tenant_id: THE_HANDLE_TENANT_ID,
     driver_id: r.driverId,
     finishing_position: r.position,
     starting_position: null,
@@ -428,7 +449,7 @@ export async function saveResults(
     payout: r.payout ?? null,
   }))
 
-  await supabase.from('results').insert(inserts)
+  await supabase.from('results').insert(inserts as unknown as ResultInsert[])
   await supabase
     .from('races')
     .update({ race_status: 'completed', completed_at: new Date().toISOString() })

@@ -168,16 +168,14 @@ export async function addEventEntry(
     .insert({
       event_id: eventId,
       event_class_id: eventClassId,
+      tenant_id: THE_HANDLE_TENANT_ID,
       driver_id: driver.id,
+      car_id: null,
       car_number: carNumber.trim() || null,
       status: 'pending',
-      car_id: null,
-      transponder_number: null,
-      entry_fee_paid: null,
-      stripe_pi_id: null,
-      waiver_signed: false,
-      notes: null,
-    })
+      tech_passed: false,
+      entry_fee_paid: false,
+    } as object)
 
   if (entryError) return { error: `Failed to add entry: ${entryError.message}` }
 
