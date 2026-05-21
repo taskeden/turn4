@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { formatCurrency } from '@/lib/utils'
+import { DeleteEventButton } from './delete-event-button'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -155,6 +156,7 @@ function EventCard({ event, isPast }: { event: EventRow; isPast: boolean }) {
           >
             View Event
           </a>
+          <DeleteEventButton eventId={event.id} eventName={event.name} />
         </div>
       </div>
     </div>

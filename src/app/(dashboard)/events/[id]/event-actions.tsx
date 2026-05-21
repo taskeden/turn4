@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { updateEventStatus, addEventEntry } from '@/app/actions/events'
+import { DeleteEventButton } from '../delete-event-button'
 
 const STATUS_FLOW: Record<string, { next: string; label: string; color: string }> = {
   draft: { next: 'published', label: 'Publish', color: 'bg-zinc-700 text-zinc-200 hover:bg-zinc-600' },
@@ -12,11 +13,12 @@ const STATUS_FLOW: Record<string, { next: string; label: string; color: string }
 
 interface Props {
   eventId: string
+  eventName: string
   currentStatus: string
   eventClasses: { id: string; classes: { id: string; name: string } | null }[]
 }
 
-export function EventActions({ eventId, currentStatus, eventClasses }: Props) {
+export function EventActions({ eventId, eventName, currentStatus, eventClasses }: Props) {
   const [pending, startTransition] = useTransition()
   const [showAddEntry, setShowAddEntry] = useState(false)
   const [entryForm, setEntryForm] = useState({
@@ -93,16 +95,10 @@ export function EventActions({ eventId, currentStatus, eventClasses }: Props) {
           </button>
         )}
 
-        {/* Cancel event */}
-        {currentStatus !== 'completed' && currentStatus !== 'cancelled' && (
-          <button
-            onClick={() => startTransition(() => updateEventStatus(eventId, 'cancelled'))}
-            disabled={pending}
-            className="text-xs text-zinc-600 hover:text-red-400 transition-colors ml-auto"
-          >
-            Cancel Event
-          </button>
-        )}
+        {/* Delete event */}
+        <div className="ml-auto">
+          <DeleteEventButton eventId={eventId} eventName={eventName} variant="menu" />
+        </div>
       </div>
 
       {/* Add Entry form */}

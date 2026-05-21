@@ -103,6 +103,7 @@ export default async function EventDetailPage({
       {/* Action bar */}
       <EventActions
         eventId={event.id}
+        eventName={event.name}
         currentStatus={event.status}
         eventClasses={eventClasses as { id: string; classes: { id: string; name: string } | null }[]}
       />

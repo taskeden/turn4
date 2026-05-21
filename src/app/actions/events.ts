@@ -87,6 +87,48 @@ export async function createEvent(
   redirect(`/events/${event.id}`)
 }
 
+export async function deleteEvent(eventId: string): Promise<{ error?: string }> {
+  const supabase = createAdminClient()
+
+  // Fetch race IDs first — lineups FK references races, not events
+  const { data: races } = await supabase
+    .from('races')
+    .select('id')
+    .eq('event_id', eventId)
+
+  const raceIds = (races ?? []).map((r) => r.id as string)
+
+  // Delete in FK dependency order
+  const { error: resultsError } = await supabase.from('results').delete().eq('event_id', eventId)
+  if (resultsError) console.error('[deleteEvent] results:', resultsError.message)
+
+  if (raceIds.length > 0) {
+    const { error: lineupsError } = await supabase.from('lineups').delete().in('race_id', raceIds)
+    if (lineupsError) console.error('[deleteEvent] lineups:', lineupsError.message)
+  }
+
+  const { error: racesError } = await supabase.from('races').delete().eq('event_id', eventId)
+  if (racesError) console.error('[deleteEvent] races:', racesError.message)
+
+  const { error: entriesError } = await supabase.from('entries').delete().eq('event_id', eventId)
+  if (entriesError) console.error('[deleteEvent] entries:', entriesError.message)
+
+  const { error: classesError } = await supabase.from('event_classes').delete().eq('event_id', eventId)
+  if (classesError) console.error('[deleteEvent] event_classes:', classesError.message)
+
+  const { error: financialsError } = await supabase.from('event_financials').delete().eq('event_id', eventId)
+  if (financialsError) console.error('[deleteEvent] event_financials:', financialsError.message)
+
+  const { error: eventError } = await supabase.from('events').delete().eq('id', eventId)
+  if (eventError) {
+    console.error('[deleteEvent] events:', eventError.message)
+    return { error: eventError.message }
+  }
+
+  revalidatePath('/events')
+  redirect('/events')
+}
+
 export async function updateEventStatus(eventId: string, status: string) {
   const supabase = createAdminClient()
   await supabase.from('events').update({ status }).eq('id', eventId)
