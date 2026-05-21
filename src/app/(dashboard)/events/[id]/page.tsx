@@ -115,7 +115,6 @@ export default async function EventDetailPage({
         eventStatus={event.status}
         eventName={event.name}
         entries={entries as Parameters<typeof RegistrationPanel>[0]['entries']}
-        onStatusChange={() => {}}
       />
 
       {/* Races */}

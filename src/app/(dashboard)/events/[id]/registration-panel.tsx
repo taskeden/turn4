@@ -21,7 +21,6 @@ interface Props {
   eventStatus: string
   eventName: string
   entries: EntryRow[]
-  onStatusChange: (status: string) => void
 }
 
 export function RegistrationPanel({
