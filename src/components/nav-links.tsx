@@ -47,18 +47,30 @@ const NAV_ITEMS = [
   },
 ]
 
-export default function NavLinks() {
+interface NavLinksProps {
+  variant?: 'sidebar' | 'drawer'
+  onNavigate?: () => void
+}
+
+export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksProps) {
   const pathname = usePathname()
+  const isSidebar = variant === 'sidebar'
 
   return (
-    <nav className="flex-1 px-3 py-4 space-y-0.5">
+    <nav className={`flex-1 py-4 space-y-0.5 ${isSidebar ? 'px-2 lg:px-3' : 'px-3'}`}>
       {NAV_ITEMS.map(({ href, label, path, accent }) => {
         const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href)
         return (
           <Link
             key={href}
             href={href}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all group ${
+            title={isSidebar ? label : undefined}
+            onClick={onNavigate}
+            className={`flex items-center rounded-lg text-sm transition-all group ${
+              isSidebar
+                ? 'gap-3 py-2.5 justify-center lg:justify-start lg:px-3'
+                : 'gap-3 px-3 py-2.5'
+            } ${
               isActive
                 ? 'bg-white/5 text-white'
                 : accent
@@ -68,11 +80,7 @@ export default function NavLinks() {
           >
             <svg
               className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                isActive
-                  ? 'text-[#E03A2F]'
-                  : accent
-                    ? 'text-[#E03A2F]'
-                    : 'text-zinc-600 group-hover:text-zinc-400'
+                isActive ? 'text-[#E03A2F]' : accent ? 'text-[#E03A2F]' : 'text-zinc-600 group-hover:text-zinc-400'
               }`}
               fill={accent && !isActive ? 'currentColor' : 'none'}
               viewBox="0 0 24 24"
@@ -81,9 +89,9 @@ export default function NavLinks() {
             >
               <path strokeLinecap="round" strokeLinejoin="round" d={path} />
             </svg>
-            <span className="font-medium">{label}</span>
+            <span className={`font-medium ${isSidebar ? 'hidden lg:inline' : ''}`}>{label}</span>
             {isActive && (
-              <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#E03A2F] flex-shrink-0" />
+              <span className={`w-1.5 h-1.5 rounded-full bg-[#E03A2F] flex-shrink-0 ${isSidebar ? 'hidden lg:flex ml-auto' : 'ml-auto'}`} />
             )}
           </Link>
         )
