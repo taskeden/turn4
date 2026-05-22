@@ -39,6 +39,7 @@ export interface EntryWithDriver extends Entry {
 }
 
 export interface EventClassWithClass extends EventClass {
+  status?: string | null
   classes: Pick<Class, 'id' | 'name' | 'sort_order' | 'min_weight'> | null
 }
 

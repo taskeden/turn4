@@ -46,12 +46,93 @@ async function saveMeta(eventId: string, meta: RaceNightMeta, existingNotes: str
   await getSupabase().from('events').update({ notes }).eq('id', eventId)
 }
 
+function stageToClassStatus(stage: RaceNightStage): string {
+  switch (stage) {
+    case 'checkin': return 'check_in'
+    case 'hotlaps': return 'hot_laps'
+    case 'heat_lineups':
+    case 'heat_results': return 'heat_races'
+    case 'bmain': return 'b_main'
+    case 'feature': return 'feature'
+    case 'payouts': return 'complete'
+    default: return 'check_in'
+  }
+}
+
 export async function setStage(eventId: string, stage: RaceNightStage) {
   const event = await getEvent(eventId)
   const meta = parseMeta(event?.notes ?? null)
   meta.stage = stage
   await saveMeta(eventId, meta, event?.notes ?? null)
+  // Sync event_classes.status so the page can derive stage from DB
+  await getSupabase()
+    .from('event_classes')
+    .update({ status: stageToClassStatus(stage) } as object)
+    .eq('event_id', eventId)
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
   revalidatePath(`/race-night/${eventId}`)
+}
+
+export async function advanceToHotLaps(eventId: string): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+
+  const { data: checkedIn } = await supabase
+    .from('entries')
+    .select('id')
+    .eq('event_id', eventId)
+    .in('status', ['checked_in', 'confirmed'])
+    .limit(1)
+
+  if (!checkedIn || checkedIn.length === 0) {
+    return { error: 'At least one driver must be checked in before starting Hot Laps.' }
+  }
+
+  const { error: classError } = await supabase
+    .from('event_classes')
+    .update({ status: 'hot_laps' } as object)
+    .eq('event_id', eventId)
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+
+  if (classError) return { error: classError.message }
+
+  await supabase.from('events').update({ status: 'in_progress' }).eq('id', eventId)
+
+  const event = await getEvent(eventId)
+  const meta = parseMeta(event?.notes ?? null)
+  meta.stage = 'hotlaps'
+  await saveMeta(eventId, meta, event?.notes ?? null)
+
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
+}
+
+export async function advanceToHeats(
+  eventId: string,
+  trackCondition: string,
+  notes: string,
+): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+
+  await supabase
+    .from('events')
+    .update({ surface_condition: trackCondition || null, weather_notes: notes || null })
+    .eq('id', eventId)
+
+  const { error: classError } = await supabase
+    .from('event_classes')
+    .update({ status: 'heat_races' } as object)
+    .eq('event_id', eventId)
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+
+  if (classError) return { error: classError.message }
+
+  const event = await getEvent(eventId)
+  const meta = parseMeta(event?.notes ?? null)
+  meta.stage = 'heat_lineups'
+  await saveMeta(eventId, meta, event?.notes ?? null)
+
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
 }
 
 export async function checkInEntry(eventId: string, entryId: string, checked: boolean) {

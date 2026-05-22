@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState, useCallback } from 'react'
-import { checkInDriver, undoCheckIn, lockPillDraw, setTechStatus, addWalkUpEntry } from '@/app/actions/race-night'
+import { checkInDriver, undoCheckIn, lockPillDraw, setTechStatus, addWalkUpEntry, advanceToHotLaps } from '@/app/actions/race-night'
 import { TechChecklist } from './tech-checklist'
 import { TECH_CHECKLIST } from '@/lib/constants/dirt-oval'
 import type { RaceNightData } from './types'
@@ -48,6 +48,10 @@ export function Stage1Checkin({ data }: Props) {
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<Tab>('checkin')
   const [toast, setToast] = useState<Toast | null>(null)
+
+  // Stage advance
+  const [hotLapsPending, startHotLapsTransition] = useTransition()
+  const [hotLapsError, setHotLapsError] = useState<string | null>(null)
 
   // Walk-up form state
   const [showWalkUp, setShowWalkUp] = useState(false)
@@ -445,6 +449,47 @@ export function Stage1Checkin({ data }: Props) {
             </div>
           )}
         </>
+      )}
+
+      {/* Stage advance — Start Hot Laps */}
+      {activeTab === 'checkin' && (
+        <div className="mt-6 pt-5 border-t border-white/[0.06]">
+          {hotLapsError && (
+            <p className="text-xs text-red-400 mb-3">{hotLapsError}</p>
+          )}
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs text-zinc-500">
+                {checkedInCount === 0
+                  ? 'Check in at least one driver to start Hot Laps.'
+                  : `${checkedInCount} driver${checkedInCount !== 1 ? 's' : ''} checked in — ready for Hot Laps.`}
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                setHotLapsError(null)
+                startHotLapsTransition(async () => {
+                  const result = await advanceToHotLaps(event.id)
+                  if (result?.error) setHotLapsError(result.error)
+                })
+              }}
+              disabled={hotLapsPending || checkedInCount === 0}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E03A2F] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {hotLapsPending ? (
+                <>
+                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Starting…
+                </>
+              ) : (
+                <>Start Hot Laps →</>
+              )}
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Tech Inspection Tab */}

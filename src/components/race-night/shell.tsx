@@ -3,23 +3,43 @@
 import { STAGE_ORDER, STAGE_LABELS, type RaceNightStage } from './types'
 import type { Event } from '@/types/database'
 import { formatDateShort } from '@/lib/utils'
-import { setStage } from '@/app/actions/race-night'
-import { useTransition } from 'react'
+import { setStage, advanceToHotLaps } from '@/app/actions/race-night'
+import { useTransition, useState } from 'react'
 
 interface ShellProps {
   event: Event
   currentStage: RaceNightStage
+  checkedInCount?: number
   children: React.ReactNode
 }
 
-export function RaceNightShell({ event, currentStage, children }: ShellProps) {
+export function RaceNightShell({ event, currentStage, checkedInCount = 0, children }: ShellProps) {
   const [pending, startTransition] = useTransition()
+  const [sidebarError, setSidebarError] = useState<string | null>(null)
   const currentIdx = STAGE_ORDER.indexOf(currentStage)
 
   function handleStageClick(stage: RaceNightStage) {
     const idx = STAGE_ORDER.indexOf(stage)
     if (idx > currentIdx + 1) return // can't skip ahead
-    startTransition(() => { setStage(event.id, stage) })
+    if (idx === currentIdx) return // already here
+
+    setSidebarError(null)
+
+    if (idx > currentIdx) {
+      // Forward progression — call specific advance actions with validation
+      if (stage === 'hotlaps') {
+        startTransition(async () => {
+          const result = await advanceToHotLaps(event.id)
+          if (result?.error) setSidebarError(result.error)
+        })
+        return
+      }
+      // Other forward transitions require content-area buttons
+      return
+    }
+
+    // Backward navigation — always allowed
+    startTransition(async () => { await setStage(event.id, stage) })
   }
 
   return (
@@ -48,19 +68,22 @@ export function RaceNightShell({ event, currentStage, children }: ShellProps) {
           {STAGE_ORDER.map((stage, idx) => {
             const done = idx < currentIdx
             const active = stage === currentStage
+            const isNextStep = idx === currentIdx + 1
             const locked = idx > currentIdx + 1
 
             return (
               <button
                 key={stage}
                 onClick={() => handleStageClick(stage)}
-                disabled={locked || pending}
+                disabled={locked || pending || (isNextStep && stage !== 'hotlaps')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all text-xs font-semibold ${
                   active
                     ? 'bg-[#E03A2F]/15 text-white'
                     : done
                     ? 'text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.03]'
                     : locked
+                    ? 'text-zinc-700 cursor-not-allowed'
+                    : isNextStep && stage !== 'hotlaps'
                     ? 'text-zinc-700 cursor-not-allowed'
                     : 'text-zinc-400 hover:text-white hover:bg-white/[0.03]'
                 }`}
@@ -76,12 +99,23 @@ export function RaceNightShell({ event, currentStage, children }: ShellProps) {
           })}
         </nav>
 
+        {/* Error display */}
+        {sidebarError && (
+          <div className="mx-3 mb-2 px-3 py-2 bg-red-950/60 border border-red-800/40 rounded-lg text-[10px] text-red-400 leading-tight">
+            {sidebarError}
+            <button onClick={() => setSidebarError(null)} className="ml-1 text-red-600 hover:text-red-400">✕</button>
+          </div>
+        )}
+
         {/* Live indicator */}
         <div className="px-4 py-3 border-t border-white/[0.05]">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-[10px] text-zinc-600 font-semibold uppercase tracking-widest">Live</span>
           </div>
+          {checkedInCount > 0 && (
+            <p className="text-[10px] text-zinc-700 mt-0.5">{checkedInCount} checked in</p>
+          )}
         </div>
       </aside>
 

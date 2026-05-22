@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { RaceNightClient } from './client'
-import type { RaceNightData, RaceNightMeta } from '@/components/race-night/types'
+import type { RaceNightData, RaceNightMeta, RaceNightStage } from '@/components/race-night/types'
 import { DEFAULT_META } from '@/components/race-night/types'
 
 function parseMeta(notes: string | null): RaceNightMeta {
@@ -11,6 +11,20 @@ function parseMeta(notes: string | null): RaceNightMeta {
     return parsed.raceNight ?? { ...DEFAULT_META }
   } catch {
     return { ...DEFAULT_META }
+  }
+}
+
+function deriveStage(classStatus: string | null | undefined, meta: RaceNightMeta): RaceNightStage {
+  switch (classStatus) {
+    case 'hot_laps': return 'hotlaps'
+    case 'heat_races':
+      // Use meta sub-stage for lineups vs results distinction
+      if (meta.stage === 'heat_results') return 'heat_results'
+      return 'heat_lineups'
+    case 'b_main': return 'bmain'
+    case 'feature': return 'feature'
+    case 'complete': return 'payouts'
+    default: return 'checkin'
   }
 }
 
@@ -35,6 +49,7 @@ export default async function RaceNightPage({
         id,
         class_id,
         entry_fee,
+        status,
         classes (
           id,
           name,
@@ -53,12 +68,19 @@ export default async function RaceNightPage({
 
   if (!eventResult.data) notFound()
 
+  const meta = parseMeta(eventResult.data.notes)
+  const eventClasses = (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses']
+
+  // Derive stage from DB (event_classes.status) — source of truth
+  const classStatus = eventClasses[0]?.status as string | null | undefined
+  meta.stage = deriveStage(classStatus, meta)
+
   const data: RaceNightData = {
     event: eventResult.data,
     entries: (entriesResult.data ?? []) as RaceNightData['entries'],
-    eventClasses: (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses'],
+    eventClasses,
     races: (racesResult.data ?? []) as unknown as RaceNightData['races'],
-    meta: parseMeta(eventResult.data.notes),
+    meta,
   }
 
   return <RaceNightClient data={data} />
