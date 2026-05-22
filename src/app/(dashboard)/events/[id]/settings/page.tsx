@@ -37,7 +37,7 @@ export default async function EventSettingsPage({
 
   const event = eventResult.data as Record<string, unknown>
   const eventClasses = (eventClassesResult.data ?? []) as Array<Record<string, unknown>>
-  const settings = parseSettings(event.notes)
+  const settings = parseSettings(event.description)
 
   return (
     <div className="p-8 max-w-5xl">

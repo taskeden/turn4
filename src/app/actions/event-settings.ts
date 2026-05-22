@@ -97,32 +97,6 @@ export async function saveEventSettings(
 
   const supabase = createAdminClient()
 
-  const { data: existing, error: fetchError } = await supabase
-    .from('events')
-    .select('notes')
-    .eq('id', payload.eventId)
-    .single()
-
-  if (fetchError || !existing) {
-    return { error: `Failed to fetch event: ${fetchError?.message ?? 'not found'}` }
-  }
-
-  let existingNotes: Record<string, unknown> = {}
-  if (existing.notes) {
-    try {
-      const parsed = typeof existing.notes === 'string'
-        ? JSON.parse(existing.notes)
-        : existing.notes
-      if (parsed && typeof parsed === 'object') existingNotes = parsed as Record<string, unknown>
-    } catch {
-    }
-  }
-
-  const mergedNotes = {
-    ...existingNotes,
-    eventSettings: payload.settings,
-  }
-
   const eventUpdate = {
     name: payload.name.trim(),
     description: payload.description || null,
@@ -145,7 +119,6 @@ export async function saveEventSettings(
     weather_notes: payload.weather_notes || null,
     sanctioning_body: payload.sanctioning_body || null,
     sanction_number: payload.sanction_number || null,
-    notes: mergedNotes,
   }
 
   const { error: updateError } = await supabase
