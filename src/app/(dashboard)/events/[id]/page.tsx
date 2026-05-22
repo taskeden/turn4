@@ -93,6 +93,9 @@ export default async function EventDetailPage({
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
+            <a href={`/events/${event.id}/settings`} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-colors">
+              ⚙ Settings
+            </a>
             <span className={`text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wide ${statusColor[event.status] ?? 'bg-zinc-800 text-zinc-400'}`}>
               {statusLabel[event.status] ?? event.status}
             </span>
