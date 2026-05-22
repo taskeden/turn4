@@ -70,17 +70,22 @@ export default async function RaceNightPage({
 
   const meta = parseMeta(eventResult.data.notes)
   const eventClasses = (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses']
+  const allEntries = (entriesResult.data ?? []) as RaceNightData['entries']
 
   // Derive stage from DB (event_classes.status) — source of truth
   const classStatus = eventClasses[0]?.status as string | null | undefined
   meta.stage = deriveStage(classStatus, meta)
 
+  // Server-computed count based on actual DB status
+  const checkedInCount = allEntries.filter(e => (e.status as string) === 'checked_in').length
+
   const data: RaceNightData = {
     event: eventResult.data,
-    entries: (entriesResult.data ?? []) as RaceNightData['entries'],
+    entries: allEntries,
     eventClasses,
     races: (racesResult.data ?? []) as unknown as RaceNightData['races'],
     meta,
+    checkedInCount,
   }
 
   return <RaceNightClient data={data} />

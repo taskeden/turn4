@@ -76,14 +76,14 @@ export async function setStage(eventId: string, stage: RaceNightStage) {
 export async function advanceToHotLaps(eventId: string): Promise<{ error?: string }> {
   const supabase = getSupabase()
 
-  const { data: checkedIn } = await supabase
+  const { data: allEntries } = await supabase
     .from('entries')
-    .select('id')
+    .select('id, status')
     .eq('event_id', eventId)
-    .in('status', ['checked_in', 'confirmed'])
-    .limit(1)
+    .eq('tenant_id', THE_HANDLE_TENANT_ID)
 
-  if (!checkedIn || checkedIn.length === 0) {
+  const checkedInCount = (allEntries ?? []).filter(e => (e.status as string) === 'checked_in').length
+  if (checkedInCount === 0) {
     return { error: 'At least one driver must be checked in before starting Hot Laps.' }
   }
 

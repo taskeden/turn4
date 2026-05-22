@@ -460,9 +460,9 @@ export function Stage1Checkin({ data }: Props) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-zinc-500">
-                {checkedInCount === 0
+                {data.checkedInCount === 0
                   ? 'Check in at least one driver to start Hot Laps.'
-                  : `${checkedInCount} driver${checkedInCount !== 1 ? 's' : ''} checked in — ready for Hot Laps.`}
+                  : `${data.checkedInCount} driver${data.checkedInCount !== 1 ? 's' : ''} checked in — ready for Hot Laps.`}
               </p>
             </div>
             <button
@@ -473,7 +473,7 @@ export function Stage1Checkin({ data }: Props) {
                   if (result?.error) setHotLapsError(result.error)
                 })
               }}
-              disabled={hotLapsPending || checkedInCount === 0}
+              disabled={hotLapsPending || data.checkedInCount === 0}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E03A2F] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {hotLapsPending ? (
@@ -484,6 +484,8 @@ export function Stage1Checkin({ data }: Props) {
                   </svg>
                   Starting…
                 </>
+              ) : data.checkedInCount > 0 ? (
+                <>Start Hot Laps ({data.checkedInCount} checked in) →</>
               ) : (
                 <>Start Hot Laps →</>
               )}

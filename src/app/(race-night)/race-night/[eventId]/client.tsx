@@ -14,11 +14,9 @@ interface Props {
   data: RaceNightData
 }
 
-const CHECKED_IN_STATUSES = new Set(['checked_in', 'confirmed'])
-
 export function RaceNightClient({ data }: Props) {
-  const { meta, entries } = data
-  const checkedInCount = entries.filter(e => CHECKED_IN_STATUSES.has(e.status as string)).length
+  const { meta } = data
+  const checkedInCount = data.checkedInCount
 
   function renderStage() {
     switch (meta.stage) {

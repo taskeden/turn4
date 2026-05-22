@@ -55,6 +55,7 @@ export interface RaceNightData {
   eventClasses: EventClassWithClass[]
   races: RaceWithLineupAndResults[]
   meta: RaceNightMeta
+  checkedInCount: number
 }
 
 export const STAGE_ORDER: RaceNightStage[] = [
