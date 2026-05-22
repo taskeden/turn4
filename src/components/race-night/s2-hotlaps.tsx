@@ -89,7 +89,7 @@ export function Stage2HotLaps({ data }: Props) {
               onClick={() => setActiveClassId('')}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                 activeClassId === ''
-                  ? 'bg-[#E03A2F] text-white'
+                  ? 'bg-[#22C55E] text-white'
                   : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
               }`}
             >
@@ -101,7 +101,7 @@ export function Stage2HotLaps({ data }: Props) {
                 onClick={() => setActiveClassId(ec.id)}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                   activeClassId === ec.id
-                    ? 'bg-[#E03A2F] text-white'
+                    ? 'bg-[#22C55E] text-white'
                     : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
                 }`}
               >
@@ -122,7 +122,7 @@ export function Stage2HotLaps({ data }: Props) {
               onClick={() => setCondition(c)}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                 condition === c
-                  ? 'bg-[#E03A2F] text-white'
+                  ? 'bg-[#22C55E] text-white'
                   : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
               }`}
             >
@@ -143,7 +143,7 @@ export function Stage2HotLaps({ data }: Props) {
           onChange={e => setNotes(e.target.value)}
           placeholder="Track prep notes, incidents, observations..."
           rows={3}
-          className="w-full bg-zinc-800 border border-white/[0.06] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E03A2F]/40 resize-none"
+          className="w-full bg-zinc-800 border border-white/[0.06] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#22C55E]/40 resize-none"
         />
       </div>
 
@@ -196,7 +196,7 @@ export function Stage2HotLaps({ data }: Props) {
           <button
             onClick={handleEndHotLaps}
             disabled={endPending}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E03A2F] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#22C55E] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
           >
             {endPending ? (
               <>

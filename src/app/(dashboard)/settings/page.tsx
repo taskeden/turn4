@@ -23,7 +23,7 @@ export default async function SettingsPage() {
               name="name"
               type="text"
               defaultValue={tenant?.name ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F] focus:border-transparent"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
             />
           </div>
 
@@ -35,12 +35,12 @@ export default async function SettingsPage() {
                 type="text"
                 placeholder="e.g. The Handle"
                 defaultValue=""
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">Public URL</label>
-              <div className="flex items-center rounded-xl bg-zinc-800 border border-zinc-700 overflow-hidden focus-within:ring-2 focus-within:ring-[#E03A2F]">
+              <div className="flex items-center rounded-xl bg-zinc-800 border border-zinc-700 overflow-hidden focus-within:ring-2 focus-within:ring-[#22C55E]">
                 <span className="pl-4 text-xs text-zinc-500 whitespace-nowrap">turn4.live/</span>
                 <input
                   name="slug"
@@ -56,12 +56,12 @@ export default async function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">City</label>
               <input name="city" type="text" defaultValue={tenant?.city ?? ''}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">State</label>
               <input name="state" type="text" defaultValue={tenant?.state ?? ''}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
           </div>
 
@@ -80,7 +80,7 @@ export default async function SettingsPage() {
                 name="track_length"
                 type="text"
                 placeholder="e.g. 1/8 mile"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F] placeholder:text-zinc-600"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E] placeholder:text-zinc-600"
               />
             </div>
           </div>
@@ -92,7 +92,7 @@ export default async function SettingsPage() {
               rows={3}
               defaultValue={tenant?.description ?? ''}
               placeholder="Shown on your public fan page..."
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E03A2F] resize-none"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E] resize-none"
             />
           </div>
         </div>
@@ -108,17 +108,17 @@ export default async function SettingsPage() {
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-1.5">Heat Laps</label>
               <input name="heat_laps" type="number" defaultValue={10} min={1} max={25}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-1.5">B-Main Laps</label>
               <input name="bmain_laps" type="number" defaultValue={12} min={1} max={25}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-1.5">Feature Laps</label>
               <input name="feature_laps" type="number" defaultValue={20} min={1} max={60}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
           </div>
 
@@ -126,12 +126,12 @@ export default async function SettingsPage() {
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-1.5">Transfers from Heat</label>
               <input name="heat_transfer" type="number" defaultValue={6} min={1} max={20}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
             <div>
               <label className="block text-xs font-medium text-zinc-400 mb-1.5">Transfers from B-Main</label>
               <input name="bmain_transfer" type="number" defaultValue={4} min={1} max={10}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
           </div>
 
@@ -151,18 +151,18 @@ export default async function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">Race Director</label>
               <input name="race_director" type="text" placeholder="Name"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">Phone</label>
               <input name="phone" type="tel" defaultValue={tenant?.phone ?? ''}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-zinc-300 mb-1.5">Email</label>
             <input name="email" type="email" defaultValue={tenant?.email ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E03A2F]" />
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]" />
           </div>
         </div>
 
@@ -170,7 +170,7 @@ export default async function SettingsPage() {
           <button
             type="submit"
             className="rounded-xl text-white font-bold px-6 py-3 text-sm transition-colors hover:brightness-110"
-            style={{ background: '#E03A2F' }}
+            style={{ background: '#22C55E' }}
           >
             Save Settings
           </button>

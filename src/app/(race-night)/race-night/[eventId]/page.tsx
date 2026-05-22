@@ -70,7 +70,28 @@ export default async function RaceNightPage({
 
   const meta = parseMeta(eventResult.data.notes)
   const eventClasses = (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses']
-  const allEntries = (entriesResult.data ?? []) as RaceNightData['entries']
+  const rawEntries = (entriesResult.data ?? []) as RaceNightData['entries']
+
+  // Fetch car colors for all drivers so car numbers show in their color
+  const driverIds = rawEntries.map(e => (e as unknown as Record<string, unknown>).driver_id as string).filter(Boolean)
+  const { data: carsData } = driverIds.length > 0
+    ? await supabase
+        .from('cars')
+        .select('driver_id, color')
+        .in('driver_id', driverIds)
+        .eq('is_primary', true)
+    : { data: [] }
+
+  const carColorMap: Record<string, string> = {}
+  for (const car of carsData ?? []) {
+    const c = car as Record<string, unknown>
+    if (c.driver_id) carColorMap[c.driver_id as string] = (c.color as string) ?? '#22C55E'
+  }
+
+  const allEntries = rawEntries.map(e => ({
+    ...e,
+    car_color: carColorMap[(e as unknown as Record<string, unknown>).driver_id as string] ?? '#22C55E',
+  }))
 
   // Derive stage from DB (event_classes.status) — source of truth
   const classStatus = eventClasses[0]?.status as string | null | undefined

@@ -135,11 +135,11 @@ export default async function EventDetailPage({
             return (
               <div
                 key={race.id}
-                className={`bg-zinc-900/50 border rounded-2xl overflow-hidden ${isFeature ? 'border-[#E03A2F]/30' : 'border-white/[0.06]'}`}
+                className={`bg-zinc-900/50 border rounded-2xl overflow-hidden ${isFeature ? 'border-[#22C55E]/30' : 'border-white/[0.06]'}`}
               >
-                <div className={`px-6 py-4 border-b flex items-center justify-between ${isFeature ? 'border-[#E03A2F]/20' : 'border-white/[0.06]'}`}>
+                <div className={`px-6 py-4 border-b flex items-center justify-between ${isFeature ? 'border-[#22C55E]/20' : 'border-white/[0.06]'}`}>
                   <div className="flex items-center gap-3">
-                    {isFeature && <span className="w-2 h-2 rounded-full bg-[#E03A2F]" />}
+                    {isFeature && <span className="w-2 h-2 rounded-full bg-[#22C55E]" />}
                     <h2 className={`text-sm font-bold ${isFeature ? 'text-white' : 'text-zinc-300'}`}>
                       {raceLabel}
                       {race.race_number && race.race_number > 1 ? ` ${race.race_number}` : ''}

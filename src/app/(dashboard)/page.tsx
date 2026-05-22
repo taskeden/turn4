@@ -52,7 +52,7 @@ function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
         </div>
         <div className="px-6 py-12 text-center">
           <p className="text-zinc-600 text-sm">No upcoming events scheduled.</p>
-          <a href="/events/new" className="text-xs text-[#E03A2F] hover:text-red-400 mt-2 inline-block transition-colors">
+          <a href="/events/new" className="text-xs text-[#22C55E] hover:text-red-400 mt-2 inline-block transition-colors">
             Schedule a race night →
           </a>
         </div>
@@ -64,7 +64,7 @@ function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
     <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
         <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Upcoming Events</h2>
-        <a href="/events" className="text-xs font-semibold text-[#E03A2F] hover:text-red-400 transition-colors">
+        <a href="/events" className="text-xs font-semibold text-[#22C55E] hover:text-red-400 transition-colors">
           All events →
         </a>
       </div>
@@ -130,7 +130,7 @@ function RecentResults({ events }: { events: RecentEvent[] }) {
     <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
         <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Recent Results</h2>
-        <a href="/events" className="text-xs font-semibold text-[#E03A2F] hover:text-red-400 transition-colors">
+        <a href="/events" className="text-xs font-semibold text-[#22C55E] hover:text-red-400 transition-colors">
           All events →
         </a>
       </div>
@@ -200,7 +200,7 @@ function PointsLeaders({ standings }: { standings: StandingRow[] }) {
         </div>
         <div className="px-6 py-12 text-center">
           <p className="text-zinc-600 text-sm">No points standings yet.</p>
-          <a href="/points" className="text-xs text-[#E03A2F] hover:text-red-400 mt-2 inline-block transition-colors">
+          <a href="/points" className="text-xs text-[#22C55E] hover:text-red-400 mt-2 inline-block transition-colors">
             Set up a season →
           </a>
         </div>
@@ -212,7 +212,7 @@ function PointsLeaders({ standings }: { standings: StandingRow[] }) {
     <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
         <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Points Leaders</h2>
-        <a href="/points" className="text-xs font-semibold text-[#E03A2F] hover:text-red-400 transition-colors">
+        <a href="/points" className="text-xs font-semibold text-[#22C55E] hover:text-red-400 transition-colors">
           Full standings →
         </a>
       </div>

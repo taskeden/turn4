@@ -8,7 +8,7 @@ export function S1Welcome({ onNext }: Props) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center">
       <div className="flex items-center gap-2 mb-12">
-        <div className="w-8 h-8 rounded-lg bg-[#E03A2F] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg bg-[#22C55E] flex items-center justify-center">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 8L8 4L12 8L8 12L4 8Z" fill="white" />
           </svg>
@@ -26,14 +26,14 @@ export function S1Welcome({ onNext }: Props) {
       <div className="grid grid-cols-2 gap-3 mb-10 w-full max-w-sm text-left">
         {['Live results page', 'Race night management', 'Driver registration', 'Points standings'].map(f => (
           <div key={f} className="flex items-center gap-2 text-sm text-zinc-400">
-            <span className="text-[#E03A2F]">✓</span> {f}
+            <span className="text-[#22C55E]">✓</span> {f}
           </div>
         ))}
       </div>
 
       <button
         onClick={onNext}
-        className="w-full max-w-sm py-4 bg-[#E03A2F] text-white font-black text-lg rounded-xl hover:bg-[#c0312a] transition-colors"
+        className="w-full max-w-sm py-4 bg-[#22C55E] text-white font-black text-lg rounded-xl hover:bg-[#c0312a] transition-colors"
       >
         Get Started →
       </button>

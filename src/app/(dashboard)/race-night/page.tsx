@@ -76,7 +76,7 @@ export default async function RaceNightPage() {
           href="/events/new"
           className="flex items-center justify-between w-full rounded-2xl px-8 py-8 transition-all hover:brightness-110 group"
           style={{
-            background: 'linear-gradient(135deg, #E03A2F 0%, #b82d24 100%)',
+            background: 'linear-gradient(135deg, #22C55E 0%, #b82d24 100%)',
             boxShadow: '0 8px 32px rgba(224, 58, 47, 0.35)',
           }}
         >
@@ -113,8 +113,8 @@ export default async function RaceNightPage() {
               { step: '4', label: 'Feature', desc: 'Main event — full points and payout' },
             ].map((item) => (
               <div key={item.step} className="rounded-xl bg-zinc-800/50 border border-white/[0.05] p-4">
-                <div className="w-7 h-7 rounded-full bg-[#E03A2F]/10 border border-[#E03A2F]/30 flex items-center justify-center mb-3">
-                  <span className="text-xs font-black text-[#E03A2F]">{item.step}</span>
+                <div className="w-7 h-7 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/30 flex items-center justify-center mb-3">
+                  <span className="text-xs font-black text-[#22C55E]">{item.step}</span>
                 </div>
                 <p className="text-sm font-bold text-white">{item.label}</p>
                 <p className="text-xs text-zinc-500 mt-1">{item.desc}</p>
@@ -129,7 +129,7 @@ export default async function RaceNightPage() {
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
             <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Upcoming</h2>
-            <Link href="/events" className="text-xs font-semibold text-[#E03A2F] hover:text-red-400 transition-colors">
+            <Link href="/events" className="text-xs font-semibold text-[#22C55E] hover:text-red-400 transition-colors">
               All events →
             </Link>
           </div>
@@ -157,7 +157,7 @@ export default async function RaceNightPage() {
                   </div>
                   <Link
                     href={`/events/${event.id}`}
-                    className="text-xs font-semibold text-[#E03A2F] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="text-xs font-semibold text-[#22C55E] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     Open →
                   </Link>

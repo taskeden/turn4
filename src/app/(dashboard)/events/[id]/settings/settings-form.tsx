@@ -33,7 +33,7 @@ function toDateOnly(iso: unknown): string {
 }
 
 const inputCls =
-  'w-full bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E03A2F]/40'
+  'w-full bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#22C55E]/40'
 const labelCls = 'block text-xs font-semibold text-zinc-400 mb-1.5'
 
 function Toggle({
@@ -47,7 +47,7 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors flex-shrink-0 ${checked ? 'bg-[#E03A2F]' : 'bg-zinc-700'}`}
+      className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors flex-shrink-0 ${checked ? 'bg-[#22C55E]' : 'bg-zinc-700'}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-1'}`}
@@ -1027,7 +1027,7 @@ export function EventSettingsForm({
                 <p className="text-zinc-400 mt-1">{form.subtitle}</p>
               )}
               {form.start_date && (
-                <p className="text-[#E03A2F] text-sm font-semibold mt-2">
+                <p className="text-[#22C55E] text-sm font-semibold mt-2">
                   {formatDateNice(form.start_date)}
                 </p>
               )}
@@ -1087,7 +1087,7 @@ export function EventSettingsForm({
             )}
 
             <div className="border-t border-white/[0.06] pt-4">
-              <div className="w-full py-3 rounded-lg bg-[#E03A2F] text-white text-center font-bold text-sm cursor-not-allowed opacity-80">
+              <div className="w-full py-3 rounded-lg bg-[#22C55E] text-white text-center font-bold text-sm cursor-not-allowed opacity-80">
                 Register Now
               </div>
               <p className="text-center text-xs text-zinc-600 mt-2">Preview only — not interactive</p>
@@ -1134,7 +1134,7 @@ export function EventSettingsForm({
               type="button"
               onClick={doSave}
               disabled={saving}
-              className="font-bold px-5 py-2 rounded-lg bg-[#E03A2F] text-white hover:bg-[#c0312a] transition-colors disabled:opacity-50 text-sm"
+              className="font-bold px-5 py-2 rounded-lg bg-[#22C55E] text-white hover:bg-[#c0312a] transition-colors disabled:opacity-50 text-sm"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>

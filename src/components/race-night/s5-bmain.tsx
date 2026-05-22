@@ -111,7 +111,7 @@ export function Stage5BMain({ data }: Props) {
                   )}
                   {(isLive || isCompleted) && !isActive && (
                     <button onClick={() => initDraft(race)}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25">
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25">
                       {isCompleted ? 'Edit Results' : 'Enter Results'}
                     </button>
                   )}
@@ -151,7 +151,7 @@ export function Stage5BMain({ data }: Props) {
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => submit(race.id)} disabled={pending}
-                      className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
+                      className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
                       {pending ? 'Saving…' : 'Save Results'}
                     </button>
                     <button onClick={() => setActiveRaceId(null)}
@@ -200,7 +200,7 @@ export function Stage5BMain({ data }: Props) {
                     <button
                       onClick={() => promoteToFeature(ecId, race.id)}
                       disabled={pending}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25 disabled:opacity-40"
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25 disabled:opacity-40"
                     >
                       {pending ? 'Adding…' : 'Add to Feature Lineup'}
                     </button>

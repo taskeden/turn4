@@ -154,7 +154,7 @@ export function Stage4HeatResults({ data }: Props) {
                   {(isLive || isCompleted) && !isActive && (
                     <button
                       onClick={() => initDraft(race)}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25"
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25"
                     >
                       {isCompleted ? 'Edit Results' : 'Enter Results'}
                     </button>
@@ -214,7 +214,7 @@ export function Stage4HeatResults({ data }: Props) {
                     <button
                       onClick={() => submitResults(race.id)}
                       disabled={pending}
-                      className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
+                      className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
                     >
                       {pending ? 'Saving…' : 'Save Results'}
                     </button>
@@ -315,8 +315,8 @@ export function Stage4HeatResults({ data }: Props) {
           }
 
           return (
-            <div key={ec.id} className="mt-6 bg-zinc-900/50 border border-[#E03A2F]/20 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E03A2F]/10">
+            <div key={ec.id} className="mt-6 bg-zinc-900/50 border border-[#22C55E]/20 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#22C55E]/10">
                 <h2 className="text-sm font-bold text-white">
                   {className} — Build B-Main &amp; Feature
                 </h2>
@@ -365,7 +365,7 @@ export function Stage4HeatResults({ data }: Props) {
                 <button
                   onClick={() => buildPostHeat(ec.id)}
                   disabled={pending}
-                  className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
+                  className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
                 >
                   {pending ? 'Building…' : 'Build B-Main & Feature Lineups'}
                 </button>

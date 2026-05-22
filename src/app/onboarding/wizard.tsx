@@ -77,7 +77,7 @@ const INITIAL_STATE: WizardState = {
     state: 'IN',
     surface: 'dirt',
     length: '1/8',
-    primaryColor: '#E03A2F',
+    primaryColor: '#22C55E',
     logoUrl: '',
     websiteUrl: '',
     slug: '',

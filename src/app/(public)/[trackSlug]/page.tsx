@@ -177,7 +177,7 @@ export default async function PublicTrackPage({
 
   const nextEvent = upcomingEvents[0]
   const countdown = nextEvent ? formatCountdown(msUntil(nextEvent.event_date)) : null
-  const tenantColor = '#E03A2F' // fallback — ideally from tenant_config
+  const tenantColor = '#22C55E' // fallback — ideally from tenant_config
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">

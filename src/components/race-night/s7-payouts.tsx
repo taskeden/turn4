@@ -71,10 +71,10 @@ export function Stage7Payouts({ data }: Props) {
         const racePurse = results.reduce((s, r) => s + (r.payout ? Number(r.payout) : 0), 0)
 
         return (
-          <div key={race.id} className="bg-zinc-900/50 border border-[#E03A2F]/20 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E03A2F]/10 flex items-center justify-between">
+          <div key={race.id} className="bg-zinc-900/50 border border-[#22C55E]/20 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#22C55E]/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[#E03A2F]" />
+                <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 <h2 className="text-sm font-black text-white">{className} Feature</h2>
                 <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
               </div>

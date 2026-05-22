@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { formatDateShort, formatCurrency, getPositionSuffix } from '@/lib/utils'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { DriverEditPanel } from './driver-edit-panel'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
   heat: 'Heat Race',
@@ -19,9 +20,9 @@ export default async function DriverProfilePage({
   const supabase = createAdminClient()
 
   const [driverRes, historyRes, carsRes, resultsRes] = await Promise.all([
-    supabase.from('drivers').select('id, first_name, last_name, avatar_url, city, state, date_of_birth, is_claimed').eq('id', id).single(),
+    supabase.from('drivers').select('id, first_name, last_name, avatar_url, city, state, date_of_birth, is_claimed, bio').eq('id', id).single(),
     supabase.from('driver_track_history').select('events_started, wins, top5s, purse_paid_out').eq('driver_id', id).eq('tenant_id', THE_HANDLE_TENANT_ID).single(),
-    supabase.from('cars').select('car_number, is_primary, is_active').eq('driver_id', id).eq('is_active', true),
+    supabase.from('cars').select('car_number, is_primary, is_active, color').eq('driver_id', id).eq('is_active', true),
     supabase
       .from('results')
       .select(`
@@ -47,13 +48,14 @@ export default async function DriverProfilePage({
 
   if (!driverRes.data) notFound()
 
-  const driver = driverRes.data
+  const driver = driverRes.data as Record<string, unknown>
   const history = historyRes.data
   const cars = carsRes.data ?? []
   const results = resultsRes.data ?? []
 
-  const primaryCar = cars.find((c) => c.is_primary) ?? cars[0] ?? null
-  const initials = `${driver.first_name[0] ?? ''}${driver.last_name[0] ?? ''}`
+  const primaryCar = (cars.find((c) => c.is_primary) ?? cars[0] ?? null) as Record<string, unknown> | null
+  const carColor = (primaryCar?.color as string | null) ?? '#22C55E'
+  const initials = `${(driver.first_name as string)[0] ?? ''}${(driver.last_name as string)[0] ?? ''}`
   const location = [driver.city, driver.state].filter(Boolean).join(', ')
 
   const eventsStarted = (history?.events_started as number) ?? results.length
@@ -62,42 +64,62 @@ export default async function DriverProfilePage({
   const pursePaidOut = (history?.purse_paid_out as number) ?? null
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-8 max-w-4xl space-y-6">
       {/* Back */}
-      <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 mb-5 inline-block">
+      <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 inline-block">
         ← Back to Drivers
       </a>
 
       {/* Header */}
-      <div className="flex items-center gap-5 mb-8">
-        {/* Car number badge */}
-        {primaryCar && (
-          <div className="text-center flex-shrink-0">
-            <p className="text-[10px] font-bold text-zinc-700 uppercase tracking-widest">#</p>
-            <p className="text-5xl font-black text-white leading-none">{primaryCar.car_number}</p>
-          </div>
-        )}
-
-        {/* Avatar */}
-        <div className="w-16 h-16 rounded-full bg-zinc-800 border border-white/[0.08] flex items-center justify-center flex-shrink-0">
-          {driver.avatar_url ? (
-            <img src={driver.avatar_url as string} alt={initials} className="w-full h-full rounded-full object-cover" />
-          ) : (
-            <span className="text-2xl font-bold text-zinc-300">{initials}</span>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-5">
+          {/* Car number badge — colored */}
+          {primaryCar && (
+            <div className="text-center flex-shrink-0">
+              <p className="text-[10px] font-bold text-zinc-700 uppercase tracking-widest">#</p>
+              <p
+                className="text-5xl font-black leading-none"
+                style={{ color: carColor }}
+              >
+                {primaryCar.car_number as string}
+              </p>
+            </div>
           )}
+
+          {/* Avatar */}
+          <div className="w-16 h-16 rounded-full bg-zinc-800 border border-white/[0.08] flex items-center justify-center flex-shrink-0">
+            {driver.avatar_url ? (
+              <img src={driver.avatar_url as string} alt={initials} className="w-full h-full rounded-full object-cover" />
+            ) : (
+              <span className="text-2xl font-bold text-zinc-300">{initials}</span>
+            )}
+          </div>
+
+          {/* Info */}
+          <div>
+            <h1 className="text-2xl font-black text-white">
+              {driver.first_name as string} {driver.last_name as string}
+            </h1>
+            {location && <p className="text-zinc-500 mt-0.5">{location as string}</p>}
+            {(driver.bio as string | null) && <p className="text-zinc-600 text-sm mt-1 max-w-sm">{driver.bio as string}</p>}
+          </div>
         </div>
 
-        {/* Info */}
-        <div>
-          <h1 className="text-2xl font-black text-white">
-            {driver.first_name} {driver.last_name}
-          </h1>
-          {location && <p className="text-zinc-500 mt-0.5">{location}</p>}
-        </div>
+        {/* Edit button */}
+        <DriverEditPanel
+          driverId={id}
+          initialFirstName={driver.first_name as string}
+          initialLastName={driver.last_name as string}
+          initialCity={(driver.city as string | null) ?? null}
+          initialState={(driver.state as string | null) ?? null}
+          initialBio={(driver.bio as string | null) ?? null}
+          initialAvatarUrl={(driver.avatar_url as string | null) ?? null}
+          initialColor={carColor}
+        />
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-5">
           <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">Starts</p>
           <p className="text-3xl font-black text-white mt-1">{eventsStarted}</p>

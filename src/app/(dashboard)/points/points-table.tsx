@@ -78,7 +78,7 @@ export function PointsTable({ standings }: Props) {
       {/* Header */}
       <div className="flex items-end justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#E03A2F] mb-1">
+          <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#22C55E] mb-1">
             2026 Season
           </p>
           <h1 className="text-2xl font-black text-white">Stock Predator Championship</h1>

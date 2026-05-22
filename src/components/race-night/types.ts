@@ -36,6 +36,7 @@ export interface RaceNightMeta {
 
 export interface EntryWithDriver extends Entry {
   drivers: Pick<Driver, 'first_name' | 'last_name'> | null
+  car_color?: string
 }
 
 export interface EventClassWithClass extends EventClass {

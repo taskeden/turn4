@@ -84,7 +84,7 @@ export default function HomePage() {
       <nav className="border-b border-white/[0.06] bg-[#080808]/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#E03A2F] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
               <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
               </svg>
@@ -96,7 +96,7 @@ export default function HomePage() {
             <Link
               href="/login"
               className="text-sm font-bold px-4 py-2 rounded-lg text-white transition-colors"
-              style={{ background: '#E03A2F' }}
+              style={{ background: '#22C55E' }}
             >
               Get Started Free
             </Link>
@@ -107,13 +107,13 @@ export default function HomePage() {
       {/* Hero */}
       <section className="pt-20 pb-16 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#E03A2F]/10 border border-[#E03A2F]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#E03A2F] uppercase tracking-widest mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E03A2F]" />
+          <div className="inline-flex items-center gap-2 bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#22C55E] uppercase tracking-widest mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
             Dirt Oval Kart Racing Software
           </div>
           <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
             Built for{' '}
-            <span style={{ color: '#E03A2F' }}>Dirt Oval</span>
+            <span style={{ color: '#22C55E' }}>Dirt Oval</span>
             <br />Kart Racing.
           </h1>
           <p className="text-lg text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -124,7 +124,7 @@ export default function HomePage() {
             <Link
               href="/login"
               className="w-full sm:w-auto text-center font-black text-lg px-8 py-4 rounded-xl text-white transition-all hover:brightness-110"
-              style={{ background: 'linear-gradient(135deg, #E03A2F, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.4)' }}
+              style={{ background: 'linear-gradient(135deg, #22C55E, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.4)' }}
             >
               Get Your Track on Turn4 →
             </Link>
@@ -174,7 +174,7 @@ export default function HomePage() {
           <p className="text-2xl font-black text-center text-white mb-12">One screen runs your whole night.</p>
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
             {FEATURES.map(f => (
-              <div key={f.label} className="bg-zinc-900/50 border border-white/[0.06] rounded-xl p-5 hover:border-[#E03A2F]/20 transition-colors">
+              <div key={f.label} className="bg-zinc-900/50 border border-white/[0.06] rounded-xl p-5 hover:border-[#22C55E]/20 transition-colors">
                 <div className="text-2xl mb-3">{f.icon}</div>
                 <h3 className="font-bold text-white text-sm mb-1.5">{f.label}</h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">{f.desc}</p>
@@ -259,7 +259,7 @@ export default function HomePage() {
               className="border rounded-2xl p-7 relative"
               style={{ background: 'linear-gradient(135deg, rgba(224,58,47,0.08), rgba(224,58,47,0.03))', borderColor: 'rgba(224,58,47,0.3)' }}
             >
-              <div className="absolute top-4 right-4 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full" style={{ background: '#E03A2F', color: 'white' }}>
+              <div className="absolute top-4 right-4 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full" style={{ background: '#22C55E', color: 'white' }}>
                 Most tracks
               </div>
               <h3 className="font-black text-white text-lg mb-1">Pro</h3>
@@ -268,14 +268,14 @@ export default function HomePage() {
               <ul className="space-y-2 text-sm text-zinc-400 mb-6">
                 {['Everything in Starter', 'Unlimited classes', 'Weigh-in tracking', 'Tech inspection log', 'Financials & payouts', 'Priority support'].map(f => (
                   <li key={f} className="flex items-center gap-2">
-                    <span className="text-[#E03A2F]">✓</span>{f}
+                    <span className="text-[#22C55E]">✓</span>{f}
                   </li>
                 ))}
               </ul>
               <Link
                 href="/login"
                 className="w-full block text-center font-bold py-3 rounded-xl text-white transition-all hover:brightness-110 text-sm"
-                style={{ background: '#E03A2F' }}
+                style={{ background: '#22C55E' }}
               >
                 Start Free Trial
               </Link>
@@ -293,7 +293,7 @@ export default function HomePage() {
           <Link
             href="/login"
             className="inline-flex items-center gap-3 font-black text-lg px-8 py-4 rounded-xl text-white transition-all hover:brightness-110"
-            style={{ background: 'linear-gradient(135deg, #E03A2F, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.35)' }}
+            style={{ background: 'linear-gradient(135deg, #22C55E, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.35)' }}
           >
             Get Your Track on Turn4
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -306,7 +306,7 @@ export default function HomePage() {
       <footer className="border-t border-white/[0.05] py-8 px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded bg-[#E03A2F] flex items-center justify-center">
+            <div className="w-5 h-5 rounded bg-[#22C55E] flex items-center justify-center">
               <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
               </svg>

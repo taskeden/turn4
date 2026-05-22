@@ -50,7 +50,7 @@ export default async function DashboardLayout({
       id: t.id,
       name: t.name,
       track_type: t.track_type,
-      primary_color: '#E03A2F',
+      primary_color: '#22C55E',
     }]
   })
 

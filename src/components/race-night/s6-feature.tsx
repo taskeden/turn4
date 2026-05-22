@@ -140,17 +140,17 @@ export function Stage6Feature({ data }: Props) {
           <div
             key={race.id}
             className={`border rounded-xl overflow-hidden ${
-              isLive ? 'bg-zinc-900/80 border-[#E03A2F]/40' :
+              isLive ? 'bg-zinc-900/80 border-[#22C55E]/40' :
               isRedFlag ? 'bg-red-950/20 border-red-900/40' :
               isCompleted ? 'bg-zinc-900/50 border-green-900/30' :
               'bg-zinc-900/50 border-white/[0.06]'
             }`}
           >
             <div className={`px-5 py-4 border-b flex items-center justify-between ${
-              isLive ? 'border-[#E03A2F]/20' : isRedFlag ? 'border-red-900/30' : 'border-white/[0.06]'
+              isLive ? 'border-[#22C55E]/20' : isRedFlag ? 'border-red-900/30' : 'border-white/[0.06]'
             }`}>
               <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[#E03A2F]" />
+                <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 <h2 className="text-base font-black text-white">{className} Feature</h2>
                 <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
               </div>
@@ -201,7 +201,7 @@ export function Stage6Feature({ data }: Props) {
                   <button
                     onClick={() => startTransition(() => startRace(event.id, race.id))}
                     disabled={pending}
-                    className="text-sm font-black px-4 py-2 rounded-lg bg-[#E03A2F] text-white hover:bg-[#c0312a]"
+                    className="text-sm font-black px-4 py-2 rounded-lg bg-[#22C55E] text-white hover:bg-[#c0312a]"
                   >
                     ▶ Start Feature
                   </button>
@@ -209,7 +209,7 @@ export function Stage6Feature({ data }: Props) {
                 {(isLive || isRedFlag || isCompleted) && !isActive && (
                   <button
                     onClick={() => initDraft(race)}
-                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E03A2F]/15 text-[#E03A2F] hover:bg-[#E03A2F]/25"
+                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25"
                   >
                     {isCompleted ? 'Edit Results' : 'Enter Results'}
                   </button>
@@ -220,7 +220,7 @@ export function Stage6Feature({ data }: Props) {
 
             {/* Live lap counter */}
             {isLive && (
-              <div className="px-5 py-3 border-b border-[#E03A2F]/10 flex items-center gap-4">
+              <div className="px-5 py-3 border-b border-[#22C55E]/10 flex items-center gap-4">
                 <span className="text-xs text-zinc-500">Current Lap:</span>
                 <div className="flex items-center gap-2">
                   <button
@@ -272,7 +272,7 @@ export function Stage6Feature({ data }: Props) {
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => submit(race.id)} disabled={pending}
-                    className="bg-[#E03A2F] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
+                    className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
                     {pending ? 'Saving…' : 'Save Results'}
                   </button>
                   <button onClick={() => setActiveRaceId(null)}
