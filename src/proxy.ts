@@ -51,18 +51,19 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = pathname === '/login' || pathname === '/signup'
 
   if (user && isAuthPage) {
-    return makeRedirect(new URL('/', request.url), supabaseResponse)
+    return makeRedirect(new URL('/dashboard', request.url), supabaseResponse)
   }
 
   const isDashboardRoute =
-    pathname === '/' ||
+    pathname === '/dashboard' ||
     pathname.startsWith('/events') ||
     pathname.startsWith('/drivers') ||
     pathname.startsWith('/classes') ||
     pathname.startsWith('/points') ||
     pathname.startsWith('/financials') ||
     pathname.startsWith('/settings') ||
-    pathname.startsWith('/race-night')
+    pathname.startsWith('/race-night') ||
+    pathname.startsWith('/profile')
 
   if (!user && isDashboardRoute) {
     return makeRedirect(new URL('/login', request.url), supabaseResponse)

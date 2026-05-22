@@ -11,7 +11,7 @@ export async function setActiveTenant(tenantId: string) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
   })
-  redirect('/')
+  redirect('/dashboard')
 }
 
 export async function setActiveTenantOnly(tenantId: string) {

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 const NAV_ITEMS = [
   {
-    href: '/',
+    href: '/dashboard',
     label: 'Dashboard',
     path: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
   },
@@ -64,7 +64,7 @@ export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksPr
   return (
     <nav className={`flex-1 py-4 space-y-0.5 ${isSidebar ? 'px-2 lg:px-3' : 'px-3'}`}>
       {NAV_ITEMS.map(({ href, label, path, accent }) => {
-        const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href)
+        const isActive = href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(href)
         return (
           <Link
             key={href}

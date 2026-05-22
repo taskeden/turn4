@@ -1,8 +1,8 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { formatDateShort, formatCurrency } from '@/lib/utils'
-import { DashboardStats } from './home-stats'
-import { StartRaceNightButton } from './home-start-button'
+import { DashboardStats } from '../home-stats'
+import { StartRaceNightButton } from '../home-start-button'
 
 // ─── Prop types passed to display components ──────────────────────────────────
 

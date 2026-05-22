@@ -25,7 +25,7 @@ export async function signIn(
     return { error: error.message }
   }
 
-  redirect('/')
+  redirect('/dashboard')
 }
 
 export async function signOut(): Promise<never> {
