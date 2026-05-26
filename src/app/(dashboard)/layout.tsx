@@ -26,10 +26,11 @@ export default async function DashboardLayout({
 
   // Check impersonation (admin only)
   const impersonatingId = cookieStore.get('impersonating_tenant_id')?.value ?? null
-  const isImpersonating = profile?.role === 'admin' && !!impersonatingId
+  const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin'
+  const isImpersonating = isAdmin && !!impersonatingId
 
   // Platform admin with no impersonation has no business on /dashboard
-  if (profile?.role === 'admin' && !isImpersonating) {
+  if (isAdmin && !isImpersonating) {
     redirect('/admin')
   }
 

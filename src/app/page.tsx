@@ -81,7 +81,9 @@ export default async function HomePage() {
       .single()
     const role = profile?.role as string | undefined
     if (role === 'admin' || role === 'super_admin') redirect('/admin')
-    redirect('/dashboard')
+    if (role === 'driver') redirect('/my-profile')
+    if (role) redirect('/dashboard')
+    // No profile — show public page rather than create a redirect loop
   }
 
   const admin = createAdminClient()

@@ -37,6 +37,11 @@ export async function signIn(
     const role = profile?.role as string | undefined
     if (role === 'admin' || role === 'super_admin') redirect('/admin')
     if (role === 'driver') redirect('/my-profile')
+    if (role) redirect('/dashboard')
+
+    // No profile found — sign out to avoid a redirect loop
+    await supabase.auth.signOut()
+    return { error: 'Account setup incomplete. Please contact support.' }
   }
 
   redirect('/dashboard')
