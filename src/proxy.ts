@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
 
   // Routes that require authentication
   const isProtected =
-    pathname.startsWith('/admin') ||
+    (pathname.startsWith('/admin') && pathname !== '/admin/login' && pathname !== '/admin/logout') ||
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/events') ||
     pathname.startsWith('/race-night') ||
@@ -47,6 +47,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/karts') ||
     pathname.startsWith('/profile') ||
     pathname.startsWith('/my-profile') ||
+    pathname.startsWith('/drivers/join') ||
     pathname.startsWith('/import')
 
   // Unauthenticated on protected route → login

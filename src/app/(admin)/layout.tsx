@@ -10,7 +10,7 @@ export default async function AdminLayout({
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) redirect('/login')
+  if (!user) redirect('/admin/login')
 
   const admin = createAdminClient()
   const { data: profile } = await admin
@@ -19,7 +19,7 @@ export default async function AdminLayout({
     .eq('id', user.id)
     .single()
 
-  if (!profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) redirect('/')
+  if (profile?.role !== 'super_admin') redirect('/admin/login')
 
   return (
     <AdminLayoutClient

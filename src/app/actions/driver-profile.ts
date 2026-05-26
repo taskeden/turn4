@@ -1,0 +1,148 @@
+'use server'
+
+import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { revalidatePath } from 'next/cache'
+
+export async function updatePersonalInfo(
+  driverId: string,
+  data: {
+    first_name: string
+    last_name: string
+    city: string | null
+    state: string | null
+    bio: string | null
+    avatar_url: string | null
+  },
+): Promise<{ error?: string }> {
+  if (!data.first_name?.trim() || !data.last_name?.trim()) {
+    return { error: 'First and last name are required.' }
+  }
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('drivers')
+    .update({
+      first_name: data.first_name.trim(),
+      last_name: data.last_name.trim(),
+      city: data.city || null,
+      state: data.state || null,
+      bio: data.bio || null,
+      avatar_url: data.avatar_url || null,
+    } as object)
+    .eq('id', driverId)
+
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
+export async function updateKartInfo(
+  driverId: string,
+  data: {
+    color: string | null
+    make: string | null
+  },
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('cars')
+    .update({ color: data.color || null, make: data.make || null } as object)
+    .eq('driver_id', driverId)
+    .eq('is_primary', true)
+
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
+export async function claimResults(
+  driverId: string,
+  resultIds: string[],
+): Promise<{ error?: string }> {
+  if (!resultIds.length) return { error: 'No results selected.' }
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('results')
+    .update({ driver_id: driverId } as object)
+    .in('id', resultIds)
+
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
+export async function linkDriverToProfile(
+  profileId: string,
+  driverId: string,
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+
+  // Verify driver isn't already claimed
+  const { data: existing } = await admin
+    .from('drivers')
+    .select('profile_id')
+    .eq('id', driverId)
+    .single()
+
+  if ((existing as Record<string, unknown>)?.profile_id) {
+    return { error: 'This driver profile is already claimed.' }
+  }
+
+  const { error: dErr } = await admin
+    .from('drivers')
+    .update({ profile_id: profileId, is_claimed: true } as object)
+    .eq('id', driverId)
+  if (dErr) return { error: dErr.message }
+
+  const { error: pErr } = await admin
+    .from('profiles')
+    .update({ driver_id: driverId, is_driver: true } as object)
+    .eq('id', profileId)
+  if (pErr) return { error: pErr.message }
+
+  revalidatePath('/my-profile')
+  return {}
+}
+
+export async function createAndLinkDriver(
+  profileId: string,
+  email: string,
+  firstName: string,
+  lastName: string,
+): Promise<{ error?: string; driverId?: string }> {
+  const admin = createAdminClient()
+
+  const { data: driver, error: dErr } = await admin
+    .from('drivers')
+    .insert({
+      first_name: firstName,
+      last_name: lastName,
+      profile_id: profileId,
+      is_active: true,
+      is_claimed: true,
+      avatar_url: null,
+    } as object)
+    .select('id')
+    .single()
+
+  if (dErr || !driver) return { error: dErr?.message ?? 'Failed to create driver' }
+
+  await admin.from('cars').insert({
+    driver_id: driver.id,
+    car_number: '0',
+    color: '#22C55E',
+    is_primary: true,
+    is_active: true,
+  } as object)
+
+  const { error: pErr } = await admin
+    .from('profiles')
+    .update({ driver_id: driver.id, is_driver: true } as object)
+    .eq('id', profileId)
+  if (pErr) return { error: pErr.message }
+
+  revalidatePath('/my-profile')
+  return { driverId: driver.id as string }
+}

@@ -11,12 +11,33 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { driverId } = await params
   const admin = createAdminClient()
-  const { data: driver } = await admin.from('drivers').select('first_name, last_name, cars(car_number)').eq('id', driverId).single()
+  const { data: driver } = await admin
+    .from('drivers')
+    .select('first_name, last_name, city, state, bio, cars(car_number, color)')
+    .eq('id', driverId)
+    .single()
   if (!driver) return { title: 'Driver — Turn4' }
-  const car = (driver.cars as unknown as { car_number: string }[])?.[0]
+  const cars = (driver.cars as unknown as { car_number: string; color: string | null }[]) ?? []
+  const car = cars[0]
+  const name = `${driver.first_name} ${driver.last_name}`
+  const location = [driver.city, driver.state].filter(Boolean).join(', ')
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://turn4.live'
+  const ogImage = `${siteUrl}/api/og/driver/${driverId}`
   return {
-    title: `${driver.first_name} ${driver.last_name}${car ? ` #${car.car_number}` : ''} — Turn4`,
-    description: `Follow ${driver.first_name} ${driver.last_name} on Turn4. Race results, standings, and career stats.`,
+    title: `${name}${car ? ` #${car.car_number}` : ''} — Turn4 Driver Profile`,
+    description: `Follow ${name}${location ? ` from ${location}` : ''} on Turn4. Race results, standings, and career stats.${driver.bio ? ` ${(driver.bio as string).slice(0, 120)}` : ''}`,
+    openGraph: {
+      title: `${name}${car ? ` #${car.car_number}` : ''} — Turn4`,
+      description: `Follow ${name}'s racing season on Turn4.`,
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+      type: 'profile',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${name}${car ? ` #${car.car_number}` : ''} — Turn4`,
+      description: `Follow ${name}'s racing season on Turn4.`,
+      images: [ogImage],
+    },
   }
 }
 
