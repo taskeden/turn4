@@ -1,16 +1,77 @@
 import { createAdminClient } from '@/lib/supabase/server'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { PointsTable } from './points-table'
+
+function buildNarrative(standingsWithData: {
+  position: number
+  points_total: number
+  points_behind_leader: number
+  events_started: number
+  driver_name: string
+  car_number: string
+}[], completedRounds: number, totalRounds: number, className: string): string | null {
+  if (standingsWithData.length === 0) return null
+  const leader = standingsWithData[0]
+  const second = standingsWithData[1]
+  const year = new Date().getFullYear()
+  const roundsLeft = totalRounds - completedRounds
+
+  let narrative = `After Round ${completedRounds}, `
+  if (leader.car_number && leader.car_number !== '?') {
+    narrative += `Car #${leader.car_number} `
+  }
+  narrative += `${leader.driver_name} leads the ${year} ${className} Championship with ${leader.points_total} points.`
+
+  if (second && second.points_behind_leader > 0) {
+    narrative += ` ${second.driver_name} is just ${second.points_behind_leader} point${second.points_behind_leader !== 1 ? 's' : ''} back`
+    if (roundsLeft > 0) {
+      narrative += ` with ${roundsLeft} round${roundsLeft !== 1 ? 's' : ''} remaining.`
+    } else {
+      narrative += '.'
+    }
+  }
+
+  return narrative
+}
 
 export default async function PointsPage() {
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
+  const year = new Date().getFullYear()
 
-  const { data: standings, error } = await supabase
-    .from('points_standings')
-    .select('*')
-    .eq('tenant_id', 'b2000000-0000-0000-0000-000000000001')
-    .order('position', { ascending: true })
+  const [standingsResult, seriesResult, completedEventsResult] = await Promise.all([
+    supabase
+      .from('points_standings')
+      .select('*')
+      .eq('tenant_id', activeTenantId)
+      .order('position', { ascending: true }),
+    supabase
+      .from('series')
+      .select('id, name, total_rounds, points_programs(id, classes(name))')
+      .eq('tenant_id', activeTenantId)
+      .eq('year', year)
+      .eq('is_active', true)
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from('events')
+      .select('*', { count: 'exact', head: true })
+      .eq('tenant_id', activeTenantId)
+      .eq('status', 'completed')
+      .gte('event_date', `${year}-01-01`),
+  ])
 
-  if (error) console.error('standings error:', error)
+  const standings = standingsResult.data
+  if (standingsResult.error) console.error('standings error:', standingsResult.error)
+
+  const series = seriesResult.data
+  const completedRounds = completedEventsResult.count ?? 0
+  const totalRounds = (series?.total_rounds as number | null) ?? completedRounds + 4
+
+  // Get class name from first points program
+  const programs = (series?.points_programs as unknown[]) ?? []
+  const firstProgram = programs[0] as { classes: { name: string } | null } | undefined
+  const className = firstProgram?.classes?.name ?? 'Championship'
 
   const driverIds = standings?.map(s => (s as Record<string, unknown>).driver_id as string) ?? []
 
@@ -52,8 +113,24 @@ export default async function PointsPage() {
     }
   })
 
+  const narrative = completedRounds > 0
+    ? buildNarrative(standingsWithData, completedRounds, totalRounds, className)
+    : null
+
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="p-6 md:p-8 max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-black text-white">Points Standings</h1>
+        <p className="text-zinc-500 text-sm mt-1">{year} season — {className}</p>
+      </div>
+
+      {narrative && (
+        <div className="bg-zinc-900/50 border border-[#22C55E]/20 rounded-2xl px-6 py-4">
+          <p className="text-[10px] font-bold text-[#22C55E]/60 uppercase tracking-widest mb-1">Season Narrative</p>
+          <p className="text-sm font-semibold text-zinc-200 leading-relaxed">{narrative}</p>
+        </div>
+      )}
+
       <PointsTable standings={standingsWithData} />
     </div>
   )
