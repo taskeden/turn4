@@ -1,209 +1,649 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import type { Metadata } from 'next'
+import HomeSearch from '@/components/public/home-search'
+import HeroBackground from '@/components/public/hero-background'
 
 export const metadata: Metadata = {
-  title: 'Turn4 — The Operating System for Go Kart Racing',
-  description: 'Real-time race management, live scoring, driver standings, and purse tracking. Built for go kart tracks.',
+  title: 'Turn4 — Grassroots Racing Lives Here',
+  description: 'Live results, points standings, and driver profiles for dirt oval kart tracks. Follow your track and driver on Turn4.',
 }
 
-interface StandingRow {
-  position: number
-  driver_name: string
-  car_number: string
-  car_color: string
-  points_total: number
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface FeaturedTrack {
+  id: string
+  name: string
+  city: string | null
+  state: string | null
+  slug: string
+  driverCount: number
+  nextEvent: { name: string; date: string } | null
+}
+
+interface RecentResult {
+  eventId: string
+  eventName: string
+  eventDate: string
+  trackName: string
+  trackSlug: string
+  winner: { name: string; carNumber: string; carColor: string } | null
+}
+
+interface PointsCard {
+  trackName: string
+  trackSlug: string
+  programId: string
+  className: string
+  top3: { position: number; driverName: string; carNumber: string; carColor: string; points: number }[]
+}
+
+interface SpotlightDriver {
+  id: string
+  name: string
+  carNumber: string
+  carColor: string
+  hometown: string | null
+  trackName: string | null
+  trackSlug: string | null
   wins: number
 }
 
-interface UpcomingEvent {
-  id: string
-  name: string
-  start_date: string
-  status: string
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function fmtDate(d: string) {
+  return new Date(`${d}T12:00:00`).toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric',
+  })
 }
 
-export default async function LandingPage() {
-  // Auth check — redirect logged-in users straight to dashboard
+function fmtShortDate(d: string) {
+  return new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function fmtNum(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
+  if (n >= 10_000) return `${Math.round(n / 1000)}K`
+  return n.toLocaleString()
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default async function HomePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (user) redirect('/dashboard')
 
-  // Fetch public data with admin client (bypasses RLS for public reads)
   const admin = createAdminClient()
-  const today = new Date().toISOString()
+  const today = new Date().toISOString().slice(0, 10)
 
+  // ── Batch 1: independent reads ────────────────────────────────────────────
   const [
-    driverCountResult,
-    raceNightCountResult,
-    financialsResult,
-    standingsResult,
-    upcomingResult,
+    trackCountRes,
+    driverCountRes,
+    raceCountRes,
+    resultsCountRes,
+    tenantsRes,
+    recentEventsRes,
+    standingsRes,
+    spotlightDriversRes,
   ] = await Promise.all([
-    admin.from('driver_track_history').select('*', { count: 'exact', head: true }).eq('tenant_id', THE_HANDLE_TENANT_ID),
-    admin.from('events').select('*', { count: 'exact', head: true }).eq('tenant_id', THE_HANDLE_TENANT_ID).eq('status', 'complete').gte('start_date', '2026-01-01'),
-    admin.from('event_financials').select('purse_paid_out').eq('tenant_id', THE_HANDLE_TENANT_ID),
-    admin.from('points_standings').select('position, points_total, wins, driver_id').eq('tenant_id', THE_HANDLE_TENANT_ID).order('position', { ascending: true }).limit(5),
-    admin.from('events').select('id, name, start_date, status').eq('tenant_id', THE_HANDLE_TENANT_ID).gte('start_date', today).in('status', ['published', 'registration_open']).order('start_date', { ascending: true }).limit(3),
+    admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
+    admin.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
+    admin.from('races').select('*', { count: 'exact', head: true }).eq('race_status', 'completed'),
+    admin.from('results').select('*', { count: 'exact', head: true }),
+    admin.from('tenants').select('id, name, city, state, slug').eq('is_active', true).limit(8),
+    admin.from('events')
+      .select('id, name, event_date, tenant_id, tenants(name, slug)')
+      .eq('status', 'completed')
+      .order('event_date', { ascending: false })
+      .limit(5),
+    admin.from('series')
+      .select('id, tenant_id, tenants(name, slug), points_programs(id, classes(name), points_standings(id, position, points_total, wins, driver_id))')
+      .eq('is_active', true)
+      .order('year', { ascending: false }),
+    admin.from('drivers')
+      .select('id, first_name, last_name, hometown, photo_url, cars(car_number, color, is_primary)')
+      .eq('is_active', true)
+      .limit(6),
   ])
 
-  const driverCount = driverCountResult.count ?? 0
-  const raceNightCount = raceNightCountResult.count ?? 0
-  const totalPurse = (financialsResult.data ?? []).reduce((sum, f) => sum + (Number(f.purse_paid_out) || 0), 0)
+  const trackCount = trackCountRes.count ?? 0
+  const driverCount = driverCountRes.count ?? 0
+  const raceCount = raceCountRes.count ?? 0
+  const resultsCount = resultsCountRes.count ?? 0
 
-  // Enrich standings with driver + car data
-  const standingsRaw = standingsResult.data ?? []
-  const driverIds = standingsRaw.map(s => s.driver_id as string).filter(Boolean)
+  const rawTenants = tenantsRes.data ?? []
+  const tenantIds = rawTenants.map(t => t.id as string)
+  const rawRecentEvents = recentEventsRes.data ?? []
+  const recentEventIds = rawRecentEvents.map(e => e.id as string)
+  const rawSpotlightDrivers = spotlightDriversRes.data ?? []
+  const spotlightDriverIds = rawSpotlightDrivers.map(d => d.id as string)
 
-  const standings: StandingRow[] = []
-  if (driverIds.length > 0) {
-    const [driversResult, carsResult] = await Promise.all([
-      admin.from('drivers').select('id, first_name, last_name').in('id', driverIds),
-      admin.from('cars').select('driver_id, car_number, color').in('driver_id', driverIds).eq('is_primary', true),
-    ])
-    const driverMap: Record<string, string> = {}
-    for (const d of driversResult.data ?? []) {
-      driverMap[d.id as string] = `${d.first_name} ${d.last_name}`
+  // ── Batch 2: enrichment ───────────────────────────────────────────────────
+  const [
+    nextEventsRes,
+    driverHistoryForTracksRes,
+    featureRacesRes,
+    spotlightHistoryRes,
+  ] = await Promise.all([
+    tenantIds.length > 0
+      ? admin.from('events')
+          .select('id, name, event_date, tenant_id')
+          .in('tenant_id', tenantIds)
+          .gte('event_date', today)
+          .neq('status', 'completed')
+          .neq('status', 'cancelled')
+          .order('event_date', { ascending: true })
+      : Promise.resolve({ data: [] as { id: string; name: string; event_date: string; tenant_id: string }[] }),
+    tenantIds.length > 0
+      ? admin.from('driver_track_history').select('driver_id, tenant_id').in('tenant_id', tenantIds)
+      : Promise.resolve({ data: [] as { driver_id: string; tenant_id: string }[] }),
+    recentEventIds.length > 0
+      ? admin.from('races')
+          .select('id, event_id')
+          .in('event_id', recentEventIds)
+          .eq('race_type', 'feature')
+          .eq('race_status', 'completed')
+      : Promise.resolve({ data: [] as { id: string; event_id: string }[] }),
+    spotlightDriverIds.length > 0
+      ? admin.from('driver_track_history').select('driver_id, tenant_id').in('driver_id', spotlightDriverIds)
+      : Promise.resolve({ data: [] as { driver_id: string; tenant_id: string }[] }),
+  ])
+
+  const rawNextEvents = nextEventsRes.data ?? []
+  const rawDriverHistory = driverHistoryForTracksRes.data ?? []
+  const rawFeatureRaces = featureRacesRes.data ?? []
+  const rawSpotlightHistory = spotlightHistoryRes.data ?? []
+
+  const featureRaceIds = rawFeatureRaces.map(r => r.id as string)
+  const spotlightTenantIdSet = new Set(rawSpotlightHistory.map(h => h.tenant_id as string))
+
+  // ── Batch 3: final enrichment ─────────────────────────────────────────────
+  const [
+    winnersRes,
+    spotlightTenantsRes,
+    spotlightWinsRes,
+  ] = await Promise.all([
+    featureRaceIds.length > 0
+      ? admin.from('results')
+          .select('race_id, driver_id, drivers(first_name, last_name, cars(car_number, color, is_primary))')
+          .eq('finishing_position', 1)
+          .in('race_id', featureRaceIds)
+      : Promise.resolve({ data: [] }),
+    spotlightTenantIdSet.size > 0
+      ? admin.from('tenants')
+          .select('id, name, slug')
+          .in('id', [...spotlightTenantIdSet])
+      : Promise.resolve({ data: [] as { id: string; name: string; slug: string }[] }),
+    // Wins for spotlight drivers: feature results position=1
+    spotlightDriverIds.length > 0 && featureRaceIds.length > 0
+      ? admin.from('results')
+          .select('driver_id')
+          .in('driver_id', spotlightDriverIds)
+          .eq('finishing_position', 1)
+          .in('race_id', featureRaceIds)
+      : Promise.resolve({ data: [] as { driver_id: string }[] }),
+  ])
+
+  // ── Assemble: Featured Tracks ─────────────────────────────────────────────
+  const nextEventByTenant: Record<string, { name: string; date: string }> = {}
+  for (const ev of rawNextEvents) {
+    const tid = ev.tenant_id as string
+    if (!nextEventByTenant[tid]) {
+      nextEventByTenant[tid] = { name: ev.name as string, date: ev.event_date as string }
     }
-    const carMap: Record<string, { number: string; color: string }> = {}
-    for (const c of carsResult.data ?? []) {
-      carMap[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#22C55E' }
+  }
+  const driverUniqueByTenant: Record<string, Set<string>> = {}
+  for (const h of rawDriverHistory) {
+    const tid = h.tenant_id as string
+    const did = h.driver_id as string
+    if (!driverUniqueByTenant[tid]) driverUniqueByTenant[tid] = new Set()
+    driverUniqueByTenant[tid].add(did)
+  }
+  const featuredTracks: FeaturedTrack[] = rawTenants.slice(0, 6).map(t => ({
+    id: t.id as string,
+    name: t.name as string,
+    city: t.city as string | null,
+    state: t.state as string | null,
+    slug: t.slug as string,
+    driverCount: driverUniqueByTenant[t.id as string]?.size ?? 0,
+    nextEvent: nextEventByTenant[t.id as string] ?? null,
+  }))
+
+  // ── Assemble: Recent Results ──────────────────────────────────────────────
+  const raceIdByEventId: Record<string, string> = {}
+  for (const r of rawFeatureRaces) {
+    raceIdByEventId[r.event_id as string] = r.id as string
+  }
+  type WinnerRaw = { race_id: string; driver_id: string; drivers: { first_name: string; last_name: string; cars: { car_number: string; color: string | null; is_primary: boolean }[] } | null }
+  const winnerByRaceId: Record<string, { name: string; carNumber: string; carColor: string }> = {}
+  for (const w of (winnersRes.data ?? []) as unknown as WinnerRaw[]) {
+    const drv = w.drivers
+    if (!drv) continue
+    const cars = drv.cars ?? []
+    const car = cars.find(c => c.is_primary) ?? cars[0]
+    winnerByRaceId[w.race_id] = {
+      name: `${drv.first_name} ${drv.last_name}`,
+      carNumber: car?.car_number ?? '?',
+      carColor: car?.color ?? '#22C55E',
     }
-    for (const s of standingsRaw) {
-      const driverId = s.driver_id as string
-      standings.push({
-        position: s.position as number,
-        driver_name: driverMap[driverId] ?? 'Unknown',
-        car_number: carMap[driverId]?.number ?? '?',
-        car_color: carMap[driverId]?.color ?? '#22C55E',
-        points_total: s.points_total as number,
-        wins: s.wins as number,
+  }
+  const recentResults: RecentResult[] = rawRecentEvents.map(ev => {
+    const tenant = ev.tenants as unknown as { name: string; slug: string } | null
+    const raceId = raceIdByEventId[ev.id as string]
+    return {
+      eventId: ev.id as string,
+      eventName: ev.name as string,
+      eventDate: ev.event_date as string,
+      trackName: tenant?.name ?? 'Unknown',
+      trackSlug: tenant?.slug ?? '',
+      winner: raceId ? (winnerByRaceId[raceId] ?? null) : null,
+    }
+  })
+
+  // ── Assemble: Points Cards ────────────────────────────────────────────────
+  type SeriesRaw = {
+    id: string
+    tenant_id: string
+    tenants: { name: string; slug: string } | null
+    points_programs: {
+      id: string
+      classes: { name: string } | null
+      points_standings: { id: string; position: number | null; points_total: number | null; wins: number | null; driver_id: string }[]
+    }[]
+  }
+  // Collect all driver IDs from standings to enrich later
+  const allStandingDriverIds = new Set<string>()
+  for (const series of ((standingsRes.data ?? []) as unknown as SeriesRaw[])) {
+    for (const prog of series.points_programs ?? []) {
+      for (const s of prog.points_standings ?? []) {
+        if (s.driver_id) allStandingDriverIds.add(s.driver_id)
+      }
+    }
+  }
+  // Fetch cars for all standing drivers
+  const standingDriverIds = [...allStandingDriverIds]
+  const [standingDriversRes, standingCarsRes] = standingDriverIds.length > 0
+    ? await Promise.all([
+        admin.from('drivers').select('id, first_name, last_name').in('id', standingDriverIds),
+        admin.from('cars').select('driver_id, car_number, color').in('driver_id', standingDriverIds).eq('is_primary', true),
+      ])
+    : [{ data: [] }, { data: [] }]
+
+  const standingDriverNameMap: Record<string, string> = {}
+  for (const d of standingDriversRes.data ?? []) {
+    standingDriverNameMap[d.id as string] = `${d.first_name} ${d.last_name}`
+  }
+  const standingCarMap: Record<string, { number: string; color: string }> = {}
+  for (const c of standingCarsRes.data ?? []) {
+    standingCarMap[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#22C55E' }
+  }
+
+  const seenPrograms = new Set<string>()
+  const pointsCards: PointsCard[] = []
+  for (const series of ((standingsRes.data ?? []) as unknown as SeriesRaw[])) {
+    const tenant = series.tenants
+    if (!tenant) continue
+    for (const prog of series.points_programs ?? []) {
+      if (seenPrograms.has(prog.id)) continue
+      seenPrograms.add(prog.id)
+      const sorted = [...(prog.points_standings ?? [])]
+        .filter(s => s.position != null)
+        .sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
+        .slice(0, 3)
+      if (sorted.length === 0) continue
+      pointsCards.push({
+        trackName: tenant.name,
+        trackSlug: tenant.slug,
+        programId: prog.id,
+        className: prog.classes?.name ?? 'Championship',
+        top3: sorted.map(s => ({
+          position: s.position ?? 0,
+          driverName: standingDriverNameMap[s.driver_id] ?? 'Unknown',
+          carNumber: standingCarMap[s.driver_id]?.number ?? '?',
+          carColor: standingCarMap[s.driver_id]?.color ?? '#22C55E',
+          points: s.points_total ?? 0,
+        })),
       })
     }
   }
 
-  const upcomingEvents: UpcomingEvent[] = (upcomingResult.data ?? []).map(e => ({
-    id: e.id as string,
-    name: e.name as string,
-    start_date: e.start_date as string,
-    status: e.status as string,
-  }))
+  // ── Assemble: Driver Spotlight ────────────────────────────────────────────
+  const spotlightTenantMap: Record<string, { name: string; slug: string }> = {}
+  for (const t of spotlightTenantsRes.data ?? []) {
+    spotlightTenantMap[t.id] = { name: t.name, slug: t.slug }
+  }
+  const driverTrackMap: Record<string, string> = {}
+  for (const h of rawSpotlightHistory) {
+    const did = h.driver_id as string
+    if (!driverTrackMap[did]) driverTrackMap[did] = h.tenant_id as string
+  }
+  const winsByDriver: Record<string, number> = {}
+  for (const r of (spotlightWinsRes.data ?? []) as { driver_id: string }[]) {
+    winsByDriver[r.driver_id] = (winsByDriver[r.driver_id] ?? 0) + 1
+  }
+  const driverSpotlight: SpotlightDriver[] = rawSpotlightDrivers.map(d => {
+    type DriverWithCars = { id: string; first_name: string; last_name: string; hometown: string | null; photo_url?: string | null; cars?: { car_number: string; color: string | null; is_primary: boolean }[] }
+    const drv = d as unknown as DriverWithCars
+    const cars = drv.cars ?? []
+    const car = cars.find(c => c.is_primary) ?? cars[0]
+    const tenantId = driverTrackMap[drv.id]
+    const tenant = tenantId ? spotlightTenantMap[tenantId] : null
+    return {
+      id: drv.id,
+      name: `${drv.first_name} ${drv.last_name}`,
+      carNumber: car?.car_number ?? '?',
+      carColor: car?.color ?? '#22C55E',
+      hometown: drv.hometown ?? null,
+      trackName: tenant?.name ?? null,
+      trackSlug: tenant?.slug ?? null,
+      wins: winsByDriver[drv.id] ?? 0,
+    }
+  })
 
-  const purseFormatted = totalPurse >= 1000
-    ? `$${(totalPurse / 1000).toFixed(0)}K`
-    : `$${totalPurse.toFixed(0)}`
-
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
-      {/* Nav */}
-      <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.06] backdrop-blur-md bg-[#080808]/80">
-        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+    <div className="min-h-screen bg-[#0a0a0a] text-white">
+
+      {/* ── Navigation ── */}
+      <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.05] backdrop-blur-md bg-[#0a0a0a]/90">
+        <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
+          {/* Logo */}
+          <a href="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
-              <span className="text-black font-black text-xs">T4</span>
+              <span className="text-black font-black text-[11px] tracking-tight">T4</span>
             </div>
-            <span className="font-black text-white tracking-tight">TURN4</span>
-          </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-500">
-            <a href="#how-it-works" className="hover:text-white transition-colors">How it works</a>
-            <a href="#standings" className="hover:text-white transition-colors">Standings</a>
-            <a href="/login" className="text-white font-semibold hover:text-[#22C55E] transition-colors">Sign in</a>
+            <span className="font-black text-white tracking-tight text-sm">TURN4</span>
+          </a>
+          {/* Nav links */}
+          <nav className="hidden sm:flex items-center gap-6 text-sm text-zinc-500">
+            <a href="/tracks" className="hover:text-white transition-colors font-medium">Tracks</a>
+            <a href="/drivers" className="hover:text-white transition-colors font-medium">Drivers</a>
+            <a href="/results" className="hover:text-white transition-colors font-medium">Results</a>
           </nav>
-          <a href="/login" className="md:hidden text-sm font-semibold text-white">Sign in →</a>
+          {/* Sign In */}
+          <a
+            href="/login"
+            className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors flex-shrink-0"
+          >
+            Sign In
+          </a>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="pt-32 pb-24 px-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.15em] uppercase text-[#22C55E] bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-full px-4 py-2 mb-8">
+      {/* ── Hero ── */}
+      <section className="relative min-h-screen flex flex-col justify-center pt-14 overflow-hidden bg-[#0a0a0a]">
+        <HeroBackground />
+
+        <div className="relative z-10 max-w-5xl mx-auto px-5 py-24 text-center">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 text-[11px] font-black tracking-[0.18em] uppercase text-[#22C55E] mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
-            Now live at YardKartz — The Handle
+            Dirt Oval Kart Racing
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-            The operating system
+          {/* Headline */}
+          <h1 className="text-5xl sm:text-6xl lg:text-8xl font-black tracking-tight leading-[0.9] mb-6 text-white">
+            Grassroots Racing
             <br />
-            <span className="text-[#22C55E]">for go kart racing.</span>
+            <span className="text-[#22C55E]">Lives Here.</span>
           </h1>
 
-          <p className="text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Real-time check-in, live scoring, driver profiles, points championships, and purse tracking — all in one place. Race night runs itself.
+          {/* Sub */}
+          <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Live results, points standings, and driver profiles for dirt oval kart tracks.
+            Follow your track. Follow your driver. Never miss a lap.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="/login"
-              className="inline-flex items-center gap-2 bg-[#22C55E] text-black font-black px-8 py-4 rounded-xl hover:bg-green-400 transition-colors text-base"
-            >
-              Get started free
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </a>
-            <a
-              href="#standings"
-              className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-semibold text-base px-8 py-4"
-            >
-              View standings
-            </a>
+          {/* CTA */}
+          <a
+            href="#find-your-track"
+            className="inline-flex items-center gap-3 bg-[#22C55E] text-black font-black px-8 py-4 rounded-xl hover:bg-green-400 transition-colors text-base"
+          >
+            Find Your Track
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+            </svg>
+          </a>
+        </div>
+
+        {/* Stats bar */}
+        <div className="relative z-10 border-t border-white/[0.05] bg-black/30 backdrop-blur-sm">
+          <div className="max-w-4xl mx-auto px-5 py-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+            {[
+              { value: fmtNum(trackCount), label: 'Tracks' },
+              { value: fmtNum(driverCount), label: 'Drivers' },
+              { value: fmtNum(raceCount), label: 'Races Run' },
+              { value: fmtNum(resultsCount), label: 'Results Posted' },
+            ].map(stat => (
+              <div key={stat.label}>
+                <p className="text-3xl sm:text-4xl font-black text-white tabular-nums leading-none">{stat.value}</p>
+                <p className="text-xs text-zinc-500 mt-1 font-medium">{stat.label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-12 px-6 border-y border-white/[0.05]">
-        <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8 text-center">
-          <div>
-            <p className="text-4xl sm:text-5xl font-black text-white tabular-nums">{driverCount}</p>
-            <p className="text-sm text-zinc-500 mt-1">Drivers racing</p>
-          </div>
-          <div>
-            <p className="text-4xl sm:text-5xl font-black text-white tabular-nums">{raceNightCount}</p>
-            <p className="text-sm text-zinc-500 mt-1">Race nights run</p>
-          </div>
-          <div>
-            <p className="text-4xl sm:text-5xl font-black text-[#22C55E] tabular-nums">{purseFormatted}</p>
-            <p className="text-sm text-zinc-500 mt-1">Purse paid out</p>
-          </div>
+      {/* ── Search ── */}
+      <section id="find-your-track" className="py-20 px-5 bg-[#0d0d0d] border-y border-white/[0.05]">
+        <div className="max-w-2xl mx-auto">
+          <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase text-center mb-3">Search</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-white text-center mb-10">
+            Find Your Track or Driver
+          </h2>
+          <HomeSearch />
         </div>
       </section>
 
-      {/* Upcoming Events */}
-      {upcomingEvents.length > 0 && (
-        <section className="py-16 px-6">
-          <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-bold tracking-[0.15em] uppercase text-zinc-600 mb-4 text-center">
-              YardKartz — The Handle
-            </p>
-            <h2 className="text-2xl font-black text-white text-center mb-8">Next up</h2>
-            <div className="space-y-3">
-              {upcomingEvents.map(event => {
-                const d = new Date(event.start_date)
-                const isLive = event.status === 'in_progress'
-                return (
-                  <div key={event.id} className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl px-6 py-4 flex items-center gap-5">
-                    <div className="text-center w-10 flex-shrink-0">
-                      <p className="text-[9px] font-bold text-zinc-600 tracking-wider uppercase">
-                        {d.toLocaleDateString('en-US', { month: 'short' })}
-                      </p>
-                      <p className="text-3xl font-black text-white leading-tight">{d.getDate()}</p>
+      {/* ── Featured Tracks ── */}
+      {featuredTracks.length > 0 && (
+        <section className="py-20 px-5">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-3">Network</p>
+            <h2 className="text-3xl font-black text-white mb-10">Tracks on Turn4</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {featuredTracks.map(track => (
+                <a
+                  key={track.id}
+                  href={`/${track.slug}`}
+                  className="group block bg-[#111] border border-zinc-800 rounded-2xl p-6 hover:border-[#22C55E]/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.07)] transition-all border-l-4"
+                  style={{ borderLeftColor: '#22C55E' }}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="font-black text-white text-lg leading-tight group-hover:text-[#22C55E] transition-colors">
+                        {track.name}
+                      </h3>
+                      {(track.city || track.state) && (
+                        <p className="text-sm text-zinc-500 mt-1">
+                          {[track.city, track.state].filter(Boolean).join(', ')}
+                        </p>
+                      )}
                     </div>
-                    <div className="w-px h-10 bg-zinc-800 flex-shrink-0" />
-                    <div className="flex-1">
-                      <p className="font-semibold text-white">{event.name}</p>
-                      <p className="text-xs text-zinc-600 mt-0.5">
-                        {d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                      </p>
+                    <div className="w-8 h-8 rounded-lg bg-[#22C55E]/10 border border-[#22C55E]/20 flex items-center justify-center flex-shrink-0 ml-3">
+                      <svg className="w-4 h-4 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <circle cx="12" cy="12" r="3" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                      </svg>
                     </div>
-                    {isLive && (
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-yellow-400 bg-yellow-950/60 border border-yellow-900/50 px-2.5 py-1 rounded-full">
-                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse" />
-                        LIVE
-                      </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-zinc-600 pt-4 border-t border-zinc-800">
+                    <span>{track.driverCount > 0 ? `${track.driverCount} drivers` : 'Racing on Turn4'}</span>
+                    {track.nextEvent ? (
+                      <span className="text-[#22C55E] font-semibold">{fmtShortDate(track.nextEvent.date)}</span>
+                    ) : (
+                      <span className="group-hover:text-zinc-400 transition-colors">View Track →</span>
                     )}
                   </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Recent Results ── */}
+      {recentResults.length > 0 && (
+        <section className="py-20 px-5 bg-[#0d0d0d] border-y border-white/[0.05]">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-3">Latest</p>
+            <h2 className="text-3xl font-black text-white mb-10">Recent Results</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {recentResults.map(result => (
+                <a
+                  key={result.eventId}
+                  href={result.trackSlug ? `/${result.trackSlug}` : '#'}
+                  className="group block bg-[#111] border border-zinc-800 rounded-2xl p-6 hover:border-zinc-600 transition-all"
+                >
+                  {/* Track + Date */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+                      <span className="text-xs font-bold text-[#22C55E] truncate max-w-[140px]">
+                        {result.trackName}
+                      </span>
+                    </div>
+                    <span className="text-xs text-zinc-600 flex-shrink-0">{fmtDate(result.eventDate)}</span>
+                  </div>
+
+                  {/* Event name */}
+                  <h3 className="font-bold text-white mb-4 leading-snug">{result.eventName}</h3>
+
+                  {/* Winner */}
+                  {result.winner ? (
+                    <div className="flex items-center gap-3 bg-zinc-900 rounded-xl px-4 py-3">
+                      <span className="text-xs font-black text-yellow-400 mr-1">🏆</span>
+                      <span
+                        className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border flex-shrink-0"
+                        style={{
+                          color: result.winner.carColor,
+                          borderColor: `${result.winner.carColor}40`,
+                          backgroundColor: `${result.winner.carColor}12`,
+                        }}
+                      >
+                        {result.winner.carNumber}
+                      </span>
+                      <span className="text-sm font-semibold text-white truncate">{result.winner.name}</span>
+                      <span className="ml-auto text-[9px] font-black text-[#22C55E] tracking-widest flex-shrink-0">WINNER</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 bg-zinc-900 rounded-xl px-4 py-3">
+                      <span className="text-xs text-zinc-600">Results available at the track page</span>
+                    </div>
+                  )}
+
+                  <div className="mt-3 text-xs text-zinc-600 group-hover:text-zinc-400 transition-colors text-right">
+                    Full Results →
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Points Leaders ── */}
+      {pointsCards.length > 0 && (
+        <section className="py-20 px-5">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-3">Standings</p>
+            <h2 className="text-3xl font-black text-white mb-10">Championship Leaders</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {pointsCards.map(card => (
+                <div key={card.programId} className="bg-[#111] border border-zinc-800 rounded-2xl overflow-hidden">
+                  {/* Header */}
+                  <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+                    <div>
+                      <p className="font-black text-white text-sm">{card.trackName}</p>
+                      <p className="text-xs text-zinc-500 mt-0.5">{card.className}</p>
+                    </div>
+                    <a
+                      href={`/${card.trackSlug}`}
+                      className="text-[10px] font-bold text-[#22C55E] hover:text-green-400 transition-colors flex-shrink-0"
+                    >
+                      Full Standings →
+                    </a>
+                  </div>
+                  {/* Top 3 */}
+                  <div className="divide-y divide-zinc-800/60">
+                    {card.top3.map((row, i) => (
+                      <div key={row.position} className={`flex items-center gap-3 px-5 py-3.5 ${i === 0 ? 'bg-yellow-950/10' : ''}`}>
+                        <span className={`text-base font-black w-5 tabular-nums flex-shrink-0 ${i === 0 ? 'text-yellow-400' : 'text-zinc-600'}`}>
+                          {row.position}
+                        </span>
+                        <span
+                          className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border flex-shrink-0"
+                          style={{
+                            color: row.carColor,
+                            borderColor: `${row.carColor}40`,
+                            backgroundColor: `${row.carColor}12`,
+                          }}
+                        >
+                          {row.carNumber}
+                        </span>
+                        <span className={`text-sm font-semibold flex-1 truncate ${i === 0 ? 'text-white' : 'text-zinc-300'}`}>
+                          {row.driverName}
+                        </span>
+                        <span className={`text-sm font-black tabular-nums flex-shrink-0 ${i === 0 ? 'text-white' : 'text-zinc-500'}`}>
+                          {row.points.toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Driver Spotlight ── */}
+      {driverSpotlight.length > 0 && (
+        <section className="py-20 px-5 bg-[#0d0d0d] border-y border-white/[0.05]">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-3">Drivers</p>
+            <h2 className="text-3xl font-black text-white mb-10">Drivers of Turn4</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              {driverSpotlight.map(driver => {
+                const href = driver.trackSlug
+                  ? `/driver/${driver.id}`
+                  : `/driver/${driver.id}`
+                return (
+                  <a
+                    key={driver.id}
+                    href={href}
+                    className="group block bg-[#111] border border-zinc-800 rounded-2xl overflow-hidden hover:border-[#22C55E]/40 hover:shadow-[0_0_20px_rgba(34,197,94,0.1)] transition-all hover:scale-[1.02]"
+                  >
+                    {/* Car number display */}
+                    <div
+                      className="h-28 flex items-center justify-center relative"
+                      style={{ backgroundColor: `${driver.carColor}0A` }}
+                    >
+                      <div
+                        className="text-5xl font-black tabular-nums"
+                        style={{ color: driver.carColor }}
+                      >
+                        {driver.carNumber}
+                      </div>
+                      <div
+                        className="absolute inset-0 opacity-5"
+                        style={{ background: `radial-gradient(ellipse at center, ${driver.carColor}, transparent 70%)` }}
+                      />
+                    </div>
+                    {/* Info */}
+                    <div className="px-3 py-3 border-t border-zinc-800">
+                      <p className="font-bold text-white text-sm leading-tight truncate">{driver.name}</p>
+                      {driver.trackName && (
+                        <p className="text-[11px] text-zinc-600 mt-1 truncate">{driver.trackName}</p>
+                      )}
+                      {driver.wins > 0 && (
+                        <p className="text-[11px] text-yellow-500 mt-1">{driver.wins} {driver.wins === 1 ? 'win' : 'wins'}</p>
+                      )}
+                    </div>
+                  </a>
                 )
               })}
             </div>
@@ -211,179 +651,82 @@ export default async function LandingPage() {
         </section>
       )}
 
-      {/* Points standings preview */}
-      {standings.length > 0 && (
-        <section id="standings" className="py-16 px-6 bg-zinc-950/50">
-          <div className="max-w-3xl mx-auto">
-            <p className="text-xs font-bold tracking-[0.15em] uppercase text-[#22C55E] mb-2 text-center">
-              2026 Season
-            </p>
-            <h2 className="text-2xl font-black text-white text-center mb-2">Stock Predator Championship</h2>
-            <p className="text-sm text-zinc-500 text-center mb-8">Current standings</p>
-
-            <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-5 py-3 text-xs font-bold text-zinc-600 uppercase tracking-wider w-12">Pos</th>
-                    <th className="text-left px-3 py-3 text-xs font-bold text-zinc-600 uppercase tracking-wider w-14">No.</th>
-                    <th className="text-left px-3 py-3 text-xs font-bold text-zinc-600 uppercase tracking-wider">Driver</th>
-                    <th className="text-right px-4 py-3 text-xs font-bold text-zinc-600 uppercase tracking-wider hidden sm:table-cell">Wins</th>
-                    <th className="text-right px-5 py-3 text-xs font-bold text-zinc-600 uppercase tracking-wider">Points</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {standings.map((row, i) => {
-                    const isLeader = row.position === 1
-                    return (
-                      <tr
-                        key={row.position}
-                        className={`border-b border-white/[0.03] ${isLeader ? 'bg-yellow-950/20' : i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}
-                      >
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-1.5">
-                            {isLeader && (
-                              <svg className="w-3 h-3 text-yellow-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                              </svg>
-                            )}
-                            <span className={`text-base font-black tabular-nums ${isLeader ? 'text-yellow-400' : 'text-zinc-500'}`}>{row.position}</span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3.5">
-                          <span
-                            className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border"
-                            style={{ color: row.car_color, borderColor: `${row.car_color}40`, backgroundColor: `${row.car_color}12` }}
-                          >
-                            {row.car_number}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3.5">
-                          <span className={`font-semibold ${i < 3 ? 'text-white' : 'text-zinc-200'}`}>{row.driver_name}</span>
-                        </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums hidden sm:table-cell">
-                          <span className={row.wins > 0 ? 'text-yellow-400 font-bold' : 'text-zinc-600'}>{row.wins}</span>
-                        </td>
-                        <td className="px-5 py-3.5 text-right tabular-nums">
-                          <span className={`font-black text-base ${isLeader ? 'text-yellow-300' : 'text-white'}`}>{(row.points_total ?? 0).toLocaleString()}</span>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-              <div className="px-5 py-3 border-t border-white/[0.04] text-center">
-                <a href="/login" className="text-xs font-bold text-[#22C55E] hover:text-green-400 transition-colors">
-                  Sign in to see full standings →
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* How it works */}
-      <section id="how-it-works" className="py-20 px-6">
+      {/* ── For Fans ── */}
+      <section className="py-20 px-5">
         <div className="max-w-4xl mx-auto">
-          <p className="text-xs font-bold tracking-[0.15em] uppercase text-zinc-600 mb-2 text-center">
-            Simple by design
-          </p>
-          <h2 className="text-3xl font-black text-white text-center mb-16">Race night in three steps</h2>
-
+          <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase text-center mb-3">For Fans</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-white text-center mb-16">Never Miss a Lap</h2>
           <div className="grid sm:grid-cols-3 gap-8">
             {[
               {
-                n: '01',
-                title: 'Check in drivers',
-                body: 'Drivers check in on arrival. Assign car numbers, collect entry fees, and build your grid automatically.',
-                icon: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z',
-              },
-              {
-                n: '02',
-                title: 'Run the races',
-                body: 'Score heats, B-mains, and features in real time. Results update live as each race finishes.',
-                icon: 'M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z',
-              },
-              {
-                n: '03',
-                title: 'Pay out the purse',
-                body: 'Track financials, entry fees, and payouts automatically. Print results and share standings instantly.',
-                icon: 'M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941',
-              },
-            ].map(step => (
-              <div key={step.n} className="text-center">
-                <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
+                icon: (
                   <svg className="w-6 h-6 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={step.icon} />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                   </svg>
+                ),
+                title: 'Follow Live',
+                body: 'Pull up live results on your phone while standing in the grandstands. Updated lap by lap.',
+              },
+              {
+                icon: (
+                  <svg className="w-6 h-6 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                ),
+                title: 'Track Your Driver',
+                body: "Search any driver's name and see where they stand in points, their wins, and full results history.",
+              },
+              {
+                icon: (
+                  <svg className="w-6 h-6 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                ),
+                title: 'Results Instantly',
+                body: 'Results post the moment the race goes official. No waiting, no wondering.',
+              },
+            ].map(item => (
+              <div key={item.title} className="text-center">
+                <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto mb-5">
+                  {item.icon}
                 </div>
-                <p className="text-[10px] font-black text-zinc-700 tracking-[0.2em] mb-2">{step.n}</p>
-                <h3 className="text-lg font-black text-white mb-3">{step.title}</h3>
-                <p className="text-sm text-zinc-500 leading-relaxed">{step.body}</p>
+                <h3 className="text-lg font-black text-white mb-3">{item.title}</h3>
+                <p className="text-sm text-zinc-500 leading-relaxed">{item.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Feature highlights */}
-      <section className="py-16 px-6 bg-zinc-950/60 border-y border-white/[0.05]">
-        <div className="max-w-4xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { label: 'Live scoring', desc: 'Results update in real time as races finish' },
-            { label: 'Driver profiles', desc: 'Lifetime stats, history, and car colors' },
-            { label: 'Points seasons', desc: 'Full championship standings, auto-calculated' },
-            { label: 'Purse tracking', desc: 'Entry fees and payouts, always balanced' },
-          ].map(f => (
-            <div key={f.label} className="bg-zinc-900/50 border border-white/[0.06] rounded-xl p-5">
-              <div className="w-2 h-2 rounded-full bg-[#22C55E] mb-3" />
-              <p className="font-bold text-white text-sm mb-1">{f.label}</p>
-              <p className="text-xs text-zinc-500">{f.desc}</p>
+      {/* ── Footer ── */}
+      <footer className="border-t border-white/[0.05] py-12 px-5">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
+            <div className="text-center sm:text-left">
+              <div className="flex items-center gap-2 justify-center sm:justify-start mb-2">
+                <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
+                  <span className="text-black font-black text-[11px]">T4</span>
+                </div>
+                <span className="font-black text-[#22C55E] tracking-tight text-lg">TURN4</span>
+              </div>
+              <p className="text-sm text-zinc-600 italic">Racing Never Stops</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-24 px-6">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-4xl sm:text-5xl font-black text-white mb-6 leading-tight">
-            Ready to run a better
-            <br />
-            <span className="text-[#22C55E]">race night?</span>
-          </h2>
-          <p className="text-zinc-400 mb-10 text-lg">
-            Join YardKartz — The Handle and every track that runs on Turn4.
-          </p>
-          <a
-            href="/login"
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-black font-black px-10 py-4 rounded-xl hover:bg-green-400 transition-colors text-lg"
-          >
-            Get started free
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
-          </a>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-white/[0.05] py-10 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#22C55E] flex items-center justify-center">
-              <span className="text-black font-black text-[10px]">T4</span>
-            </div>
-            <span className="font-black text-zinc-400 text-sm">TURN4</span>
+            <nav className="flex items-center gap-5 text-sm text-zinc-600">
+              <a href="/tracks" className="hover:text-zinc-300 transition-colors">Tracks</a>
+              <span className="text-zinc-800">|</span>
+              <a href="/drivers" className="hover:text-zinc-300 transition-colors">Drivers</a>
+              <span className="text-zinc-800">|</span>
+              <a href="/results" className="hover:text-zinc-300 transition-colors">Results</a>
+              <span className="text-zinc-800">|</span>
+              <a href="/login" className="hover:text-zinc-300 transition-colors">Sign In</a>
+            </nav>
           </div>
-          <p className="text-xs text-zinc-700">
-            Built for race tracks. Powered by Turn4.
-          </p>
-          <div className="flex items-center gap-4 text-xs text-zinc-600">
-            <a href="/login" className="hover:text-zinc-400 transition-colors">Sign in</a>
+          <div className="border-t border-zinc-900 pt-6 text-center">
+            <p className="text-xs text-zinc-700">© 2026 Turn4</p>
           </div>
         </div>
       </footer>
+
     </div>
   )
 }
