@@ -99,31 +99,33 @@ export async function signUpUser(
 export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: string; tenantId?: string; error?: string }> {
   const admin = createAdminClient()
 
-  // STEP 1 — Create auth user
+  // STEP 1 — Sign up the auth user; the DB trigger creates the profile row automatically
   const anonClient = await createClient()
   const { data: authData, error: authError } = await anonClient.auth.signUp({
     email: data.account.email,
     password: data.account.password,
+    options: {
+      data: {
+        first_name: data.account.firstName,
+        last_name: data.account.lastName,
+        role: 'track_admin',
+      },
+    },
   })
   if (authError) return { error: authError.message }
   const userId = authData.user?.id
   if (!userId) return { error: 'Failed to create account' }
 
-  // STEP 2 — Create profile with the EXACT same ID from auth
-  const { error: profileError } = await admin
+  // STEP 2 — Wait for the auth trigger to fire, then update the profile
+  await new Promise(resolve => setTimeout(resolve, 500))
+  await admin
     .from('profiles')
-    .insert({
-      id: userId,
-      email: data.account.email || null,
+    .update({
+      role: 'track_admin',
       first_name: data.account.firstName,
       last_name: data.account.lastName,
-      role: 'track_admin',
-      phone: data.account.phone || null,
     } as object)
-
-  if (profileError) {
-    return { error: `Profile creation failed: ${profileError.message}` }
-  }
+    .eq('id', userId)
 
   // STEP 3 — Generate unique slug and create tenant
   const base = data.track.nickname?.trim() ? data.track.nickname : data.track.name
