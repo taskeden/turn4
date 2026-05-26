@@ -465,7 +465,7 @@ export default async function DashboardPage() {
                 <p className="text-black/60 text-xs">Set a date, open registration</p>
               </div>
             </a>
-            <a href="/drivers" className="flex items-center gap-4 bg-zinc-800 hover:bg-zinc-700 transition-colors rounded-xl px-5 py-4">
+            <a href="/dashboard/drivers" className="flex items-center gap-4 bg-zinc-800 hover:bg-zinc-700 transition-colors rounded-xl px-5 py-4">
               <span className="text-2xl">🪖</span>
               <div>
                 <p className="font-black text-white text-base">Add Your Drivers</p>

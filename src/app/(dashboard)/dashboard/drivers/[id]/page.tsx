@@ -67,7 +67,7 @@ export default async function DriverProfilePage({
   return (
     <div className="p-8 max-w-4xl space-y-6">
       {/* Back */}
-      <a href="/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 inline-block">
+      <a href="/dashboard/drivers" className="text-sm text-zinc-500 hover:text-zinc-300 inline-block">
         ← Back to Drivers
       </a>
 

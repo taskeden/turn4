@@ -4,7 +4,6 @@ import { NextResponse, type NextRequest } from 'next/server'
 const DASHBOARD_PREFIXES = [
   '/dashboard',
   '/events',
-  '/drivers',
   '/classes',
   '/points',
   '/financials',

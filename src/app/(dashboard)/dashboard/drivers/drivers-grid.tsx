@@ -30,7 +30,6 @@ export function DriversGrid({ drivers }: { drivers: DriverWithData[] }) {
 
   return (
     <div>
-      {/* Search bar */}
       <div className="mb-5">
         <div className="relative">
           <svg
@@ -52,7 +51,6 @@ export function DriversGrid({ drivers }: { drivers: DriverWithData[] }) {
         </div>
       </div>
 
-      {/* Grid */}
       {filtered.length === 0 ? (
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl px-6 py-16 text-center">
           <p className="text-zinc-500 text-sm">
@@ -73,33 +71,27 @@ export function DriversGrid({ drivers }: { drivers: DriverWithData[] }) {
             return (
               <a
                 key={driver.id}
-                href={`/drivers/${driver.id}`}
+                href={`/dashboard/drivers/${driver.id}`}
                 className="bg-zinc-900/50 border border-white/[0.06] hover:border-white/[0.12] rounded-2xl p-5 flex items-center gap-4 transition-all group"
               >
-                {/* Car number */}
                 <div className="w-14 text-center flex-shrink-0">
                   <p className="text-[10px] font-bold text-zinc-700 uppercase tracking-widest leading-none mb-0.5">#</p>
-                  <p
-                    className="text-3xl font-black leading-none"
-                    style={{ color: driver.car_color }}
-                  >
+                  <p className="text-3xl font-black leading-none" style={{ color: driver.car_color }}>
                     {driver.car_number}
                   </p>
                 </div>
 
-                {/* Divider */}
                 <div className="w-px h-12 bg-white/[0.06] flex-shrink-0" />
 
-                {/* Avatar */}
                 <div className="w-10 h-10 rounded-full bg-zinc-800 border border-white/[0.06] flex items-center justify-center flex-shrink-0 text-sm font-bold text-zinc-300 overflow-hidden">
                   {driver.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={driver.avatar_url} alt={initials} className="w-full h-full object-cover" />
                   ) : (
                     initials
                   )}
                 </div>
 
-                {/* Info */}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-white truncate">
                     {driver.first_name} {driver.last_name}
@@ -119,7 +111,6 @@ export function DriversGrid({ drivers }: { drivers: DriverWithData[] }) {
                   </div>
                 </div>
 
-                {/* Chevron */}
                 <svg
                   className="w-4 h-4 text-zinc-700 group-hover:text-zinc-500 flex-shrink-0 transition-colors"
                   fill="none"
