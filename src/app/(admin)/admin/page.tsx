@@ -1,274 +1,148 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { formatDateShort } from '@/lib/utils'
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+export default async function AdminPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
 
-function StatCard({
-  label,
-  value,
-  sub,
-  accent,
-}: {
-  label: string
-  value: string | number
-  sub?: string
-  accent?: boolean
-}) {
-  return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-      <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">{label}</p>
-      <p className={`text-3xl font-black tabular-nums ${accent ? 'text-[#22C55E]' : 'text-white'}`}>
-        {typeof value === 'number' ? value.toLocaleString() : value}
-      </p>
-      {sub && <p className="text-xs text-zinc-600 mt-1">{sub}</p>}
-    </div>
-  )
-}
+  if (!user) redirect('/login')
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+  const adminClient = createAdminClient()
+  const { data: profile } = await adminClient
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
 
-export default async function AdminOverviewPage() {
-  const admin = createAdminClient()
-
-  const now = new Date()
-  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  if (profile?.role !== 'admin' && profile?.role !== 'super_admin') redirect('/')
 
   const [
-    trackCountRes,
-    driverCountRes,
-    raceCountRes,
-    resultsCountRes,
-    recentEventsRes,
-    newTracksRes,
-    newDriversRes,
+    { count: tracksCount },
+    { count: driversCount },
+    { count: racesCount },
+    { data: recentTracks },
+    { data: recentDrivers },
   ] = await Promise.all([
-    admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
-    admin.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
-    admin.from('events').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
-    admin.from('results').select('*', { count: 'exact', head: true }),
-    admin
-      .from('events')
-      .select('id, name, event_date, tenant_id, tenants(name, slug)')
-      .eq('status', 'completed')
-      .order('event_date', { ascending: false })
-      .limit(10),
-    admin
+    adminClient.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
+    adminClient.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
+    adminClient.from('events').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
+    adminClient
       .from('tenants')
-      .select('id, name, city, state, slug, created_at')
+      .select('id, name, city, state, created_at, primary_color')
+      .eq('is_active', true)
       .order('created_at', { ascending: false })
       .limit(5),
-    admin
+    adminClient
       .from('drivers')
       .select('id, first_name, last_name, created_at')
       .order('created_at', { ascending: false })
       .limit(5),
   ])
 
-  const trackCount = trackCountRes.count ?? 0
-  const driverCount = driverCountRes.count ?? 0
-  const raceCount = raceCountRes.count ?? 0
-  const resultsCount = resultsCountRes.count ?? 0
-
-  const recentEvents = recentEventsRes.data ?? []
-  const newTracks = newTracksRes.data ?? []
-  const newDrivers = newDriversRes.data ?? []
-
-  // Count new tracks this month
-  const newTracksThisMonth = newTracks.filter(
-    (t) => t.created_at && t.created_at >= firstOfMonth
-  ).length
-
   return (
-    <div className="p-8 max-w-7xl space-y-8">
+    <div className="min-h-screen bg-black text-white">
       {/* Header */}
-      <div>
-        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-1">Turn4 Admin</p>
-        <h1 className="text-3xl font-black text-white tracking-tight">Network Overview</h1>
-        <p className="text-zinc-500 text-sm mt-1">
-          {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-        </p>
-      </div>
-
-      {/* Primary stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active Tracks" value={trackCount} sub="tenants on the platform" accent />
-        <StatCard label="Active Drivers" value={driverCount} sub="across all tracks" />
-        <StatCard label="Race Nights Run" value={raceCount} sub="completed events" />
-        <StatCard label="Total Results" value={resultsCount} sub="result entries logged" />
-      </div>
-
-      {/* Secondary stats */}
-      <div className="grid grid-cols-2 gap-4">
-        <StatCard
-          label="New Tracks This Month"
-          value={newTracksThisMonth}
-          sub="joined since the 1st"
-          accent={newTracksThisMonth > 0}
-        />
-        <StatCard
-          label="Active This Season"
-          value={trackCount}
-          sub="tracks with at least 1 event in 2026"
-        />
-      </div>
-
-      {/* Main content grid */}
-      <div className="grid grid-cols-3 gap-6">
-        {/* Recent race nights — 2/3 width */}
-        <div className="col-span-2">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
-              <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-                Recent Race Nights
-              </h2>
-              <Link
-                href="/admin/results"
-                className="text-xs font-semibold text-[#22C55E] hover:text-green-400 transition-colors"
-              >
-                All results →
-              </Link>
-            </div>
-
-            {recentEvents.length === 0 ? (
-              <div className="px-6 py-12 text-center">
-                <p className="text-zinc-600 text-sm">No completed events yet.</p>
-              </div>
-            ) : (
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-zinc-800">
-                    <th className="text-left text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-6 py-3">
-                      Event
-                    </th>
-                    <th className="text-left text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-4 py-3">
-                      Track
-                    </th>
-                    <th className="text-right text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-6 py-3">
-                      Date
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/60">
-                  {recentEvents.map((event) => {
-                    const tenant = event.tenants as unknown as { name: string; slug: string } | null
-                    return (
-                      <tr key={event.id} className="hover:bg-zinc-800/30 transition-colors">
-                        <td className="px-6 py-3.5">
-                          <p className="text-sm font-semibold text-white">{event.name}</p>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          {tenant ? (
-                            <Link
-                              href={`/${tenant.slug}`}
-                              className="text-sm text-zinc-400 hover:text-white transition-colors"
-                            >
-                              {tenant.name}
-                            </Link>
-                          ) : (
-                            <span className="text-sm text-zinc-600">—</span>
-                          )}
-                        </td>
-                        <td className="px-6 py-3.5 text-right">
-                          <span className="text-sm text-zinc-500">
-                            {event.event_date ? formatDateShort(event.event_date) : '—'}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
+      <div className="border-b border-zinc-800 px-8 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="text-[#22C55E] font-black text-xl tracking-widest">TURN4</span>
+          <span className="text-zinc-700">|</span>
+          <span className="text-zinc-400 text-sm">Admin</span>
         </div>
-
-        {/* Right column — 1/3 width */}
-        <div className="space-y-5">
-          {/* New Tracks */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
-              <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">New Tracks</h2>
-              <Link
-                href="/admin/tracks"
-                className="text-xs font-semibold text-[#22C55E] hover:text-green-400 transition-colors"
-              >
-                All →
-              </Link>
-            </div>
-            {newTracks.length === 0 ? (
-              <div className="px-5 py-8 text-center">
-                <p className="text-zinc-600 text-xs">No tracks yet.</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-zinc-800/60">
-                {newTracks.map((track) => (
-                  <div key={track.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">{track.name}</p>
-                      {(track.city || track.state) && (
-                        <p className="text-xs text-zinc-600">
-                          {[track.city, track.state].filter(Boolean).join(', ')}
-                        </p>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-600 flex-shrink-0">
-                      {track.created_at ? formatDateShort(track.created_at) : '—'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* New Drivers */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
-              <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">New Drivers</h2>
-              <Link
-                href="/admin/drivers"
-                className="text-xs font-semibold text-[#22C55E] hover:text-green-400 transition-colors"
-              >
-                All →
-              </Link>
-            </div>
-            {newDrivers.length === 0 ? (
-              <div className="px-5 py-8 text-center">
-                <p className="text-zinc-600 text-xs">No drivers yet.</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-zinc-800/60">
-                {newDrivers.map((driver) => (
-                  <div key={driver.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-white truncate">
-                      {driver.first_name} {driver.last_name}
-                    </p>
-                    <p className="text-xs text-zinc-600 flex-shrink-0">
-                      {driver.created_at ? formatDateShort(driver.created_at) : '—'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="flex items-center gap-4">
+          <span className="text-zinc-500 text-sm">{user.email}</span>
+          <Link href="/api/auth/signout" className="text-sm text-zinc-400 hover:text-white transition-colors">
+            Sign Out
+          </Link>
         </div>
       </div>
 
-      {/* Quick actions */}
-      <div className="flex items-center gap-4 pt-2">
-        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Quick Actions</p>
-        <Link
-          href="/admin/tracks"
-          className="flex items-center gap-2 px-4 py-2 bg-[#22C55E] hover:bg-[#16a34a] text-black text-sm font-bold rounded-lg transition-colors"
-        >
-          Add Track
-        </Link>
-        <Link
-          href="/admin/drivers"
-          className="flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold rounded-lg transition-colors border border-zinc-700"
-        >
-          View All Drivers
-        </Link>
+      <div className="px-8 py-8 max-w-6xl">
+        <h1 className="text-3xl font-black text-[#22C55E] mb-1">Platform Overview</h1>
+        <p className="text-zinc-500 mb-8">Turn4 network at a glance</p>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-6 mb-10">
+          <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
+            <div className="text-4xl font-black text-white mb-1 tabular-nums">{tracksCount ?? 0}</div>
+            <div className="text-zinc-400 text-sm">Active Tracks</div>
+          </div>
+          <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
+            <div className="text-4xl font-black text-white mb-1 tabular-nums">{driversCount ?? 0}</div>
+            <div className="text-zinc-400 text-sm">Registered Drivers</div>
+          </div>
+          <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
+            <div className="text-4xl font-black text-white mb-1 tabular-nums">{racesCount ?? 0}</div>
+            <div className="text-zinc-400 text-sm">Race Nights Completed</div>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex gap-4 mb-10">
+          <Link
+            href="/admin/tracks"
+            className="bg-[#22C55E] text-black font-bold px-6 py-3 rounded-lg hover:bg-green-400 transition-colors"
+          >
+            Manage Tracks
+          </Link>
+          <Link
+            href="/admin/drivers"
+            className="bg-zinc-800 text-white font-bold px-6 py-3 rounded-lg hover:bg-zinc-700 transition-colors border border-zinc-700"
+          >
+            Manage Drivers
+          </Link>
+          <Link
+            href="/admin/users"
+            className="bg-zinc-800 text-white font-bold px-6 py-3 rounded-lg hover:bg-zinc-700 transition-colors border border-zinc-700"
+          >
+            Manage Users
+          </Link>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <h2 className="text-lg font-bold text-white mb-4">Recent Tracks</h2>
+            <div className="space-y-3">
+              {recentTracks && recentTracks.length > 0 ? recentTracks.map(track => (
+                <div key={track.id} className="bg-zinc-900 rounded-lg p-4 border border-zinc-800 flex items-center gap-3">
+                  <div
+                    className="w-3 h-3 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: (track.primary_color as string | null) ?? '#22C55E' }}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-white font-semibold truncate">{track.name}</div>
+                    {(track.city || track.state) && (
+                      <div className="text-zinc-500 text-sm">
+                        {[track.city, track.state].filter(Boolean).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )) : (
+                <div className="text-zinc-600 text-sm">No tracks yet</div>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-bold text-white mb-4">Recent Drivers</h2>
+            <div className="space-y-3">
+              {recentDrivers && recentDrivers.length > 0 ? recentDrivers.map(driver => (
+                <div key={driver.id} className="bg-zinc-900 rounded-lg p-4 border border-zinc-800">
+                  <div className="text-white font-semibold">
+                    {driver.first_name} {driver.last_name}
+                  </div>
+                  <div className="text-zinc-500 text-sm">
+                    {new Date(driver.created_at as string).toLocaleDateString()}
+                  </div>
+                </div>
+              )) : (
+                <div className="text-zinc-600 text-sm">No drivers yet</div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )

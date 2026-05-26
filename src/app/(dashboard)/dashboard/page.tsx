@@ -1,8 +1,9 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { formatDateShort, formatCurrency } from '@/lib/utils'
 import { DashboardStats } from '../home-stats'
 import { StartRaceNightButton } from '../home-start-button'
+import { redirect } from 'next/navigation'
 
 // ─── Prop types passed to display components ──────────────────────────────────
 
@@ -270,6 +271,21 @@ function PointsLeaders({ standings }: { standings: StandingRow[] }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function DashboardPage() {
+  // Redirect platform admins to their own space
+  const authClient = await createClient()
+  const { data: { user: authUser } } = await authClient.auth.getUser()
+  if (authUser) {
+    const adminClient2 = createAdminClient()
+    const { data: roleProfile } = await adminClient2
+      .from('profiles')
+      .select('role')
+      .eq('id', authUser.id)
+      .single()
+    if (roleProfile?.role === 'admin' || roleProfile?.role === 'super_admin') {
+      redirect('/admin')
+    }
+  }
+
   const supabase = createAdminClient()
   const activeTenantId = await getActiveTenantId()
   const today = new Date().toISOString()
