@@ -72,7 +72,17 @@ function fmtNum(n: number): string {
 export default async function HomePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) redirect('/dashboard')
+  if (user) {
+    const admin = createAdminClient()
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+    const role = profile?.role as string | undefined
+    if (role === 'admin' || role === 'super_admin') redirect('/admin')
+    redirect('/dashboard')
+  }
 
   const admin = createAdminClient()
   const today = new Date().toISOString().slice(0, 10)

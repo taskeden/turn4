@@ -70,8 +70,8 @@ export default async function DashboardLayout({
     }
   }
 
-  // No track found and not impersonating — nothing to show
-  if (tracks.length === 0) redirect('/admin')
+  // No track found and not impersonating — fall back to login
+  if (tracks.length === 0) redirect('/login')
 
   const activeTenantId = isImpersonating
     ? impersonatingId!
