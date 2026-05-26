@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import NavLinks from '@/components/nav-links'
 import SignOutButton from '@/components/sign-out-button'
 import TrackSelector, { type TrackOption } from '@/components/track-selector'
@@ -27,6 +27,10 @@ const SignOutIcon = ({ className }: { className?: string }) => (
 
 export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, children }: Props) {
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    document.cookie = `active_tenant_id=${activeTenantId}; path=/; max-age=31536000; SameSite=Lax`
+  }, [activeTenantId])
 
   return (
     <div className="min-h-screen bg-[#080808] flex">

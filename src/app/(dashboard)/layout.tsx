@@ -2,7 +2,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { type TrackOption } from '@/components/track-selector'
-import { FALLBACK_TENANT } from '@/lib/constants/tenant'
+import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { DashboardLayoutClient } from '@/components/dashboard-layout-client'
 
 export default async function DashboardLayout({
@@ -10,68 +10,62 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  console.log('=== LAYOUT RUNNING ===')
-
-  // Anon client — only used for session auth check
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) redirect('/login')
 
-  console.log('user:', user.id, user.email)
-
-  // Service-role client — bypasses RLS for all data queries
   const adminClient = createAdminClient()
 
-  // Exact query confirmed working via /api/debug/memberships:
-  // tenant_memberships joined to tenants, filtered by profile_id + active status
-  const { data: memberships, error: membershipsError } = await adminClient
-    .from('tenant_memberships')
-    .select('*, tenants(*)')
-    .eq('profile_id', user.id)
-    .eq('status', 'active')
+  // Get the user's profile which has their tenant_id
+  const { data: profile } = await adminClient
+    .from('profiles')
+    .select('tenant_id, role, full_name')
+    .eq('id', user.id)
+    .single()
 
-  console.log('=== LAYOUT DEBUG ===')
-  console.log('memberships raw:', JSON.stringify(memberships))
-  console.log('memberships error:', membershipsError?.code, membershipsError?.message)
-  console.log('=== END DEBUG ===')
+  let tracks: TrackOption[] = []
 
-  // Build TrackOption list from the joined membership rows
-  const tracks: TrackOption[] = (memberships ?? []).flatMap(m => {
-    const t = m.tenants as {
-      id: string
-      name: string
-      track_type: string
-      slug: string
-    } | null
-    if (!t) return []
+  if (profile?.tenant_id) {
+    const { data: tenant } = await adminClient
+      .from('tenants')
+      .select('id, name, track_type')
+      .eq('id', profile.tenant_id as string)
+      .single()
 
-    return [{
-      id: t.id,
-      name: t.name,
-      track_type: t.track_type,
-      primary_color: '#22C55E',
-    }]
-  })
-
-  // Fallback — if membership query returns nothing, hardcode The Handle
-  // so development can continue while the query issue is investigated.
-  if (tracks.length === 0) {
-    console.log('=== USING FALLBACK TENANT (memberships empty) ===')
-    tracks.push({ ...FALLBACK_TENANT })
+    if (tenant) {
+      tracks = [{
+        id: tenant.id as string,
+        name: tenant.name as string,
+        track_type: (tenant.track_type as string) ?? 'dirt_oval',
+        primary_color: '#22C55E',
+      }]
+    }
   }
 
-  console.log('final tracks:', JSON.stringify(tracks))
+  // If profile has no tenant, fall back to the cookie or hardcoded default
+  if (tracks.length === 0) {
+    tracks = [{
+      id: THE_HANDLE_TENANT_ID,
+      name: 'YardKartz — The Handle',
+      track_type: 'dirt_oval',
+      primary_color: '#22C55E',
+    }]
+  }
 
   const cookieStore = await cookies()
   const cookieTenantId = cookieStore.get('active_tenant_id')?.value ?? null
   const activeTenantId =
     cookieTenantId && tracks.some(t => t.id === cookieTenantId)
       ? cookieTenantId
-      : (tracks[0]?.id ?? FALLBACK_TENANT.id)
+      : tracks[0].id
 
   return (
-    <DashboardLayoutClient userEmail={user.email} tracks={tracks} activeTenantId={activeTenantId}>
+    <DashboardLayoutClient
+      userEmail={user.email}
+      tracks={tracks}
+      activeTenantId={activeTenantId}
+    >
       {children}
     </DashboardLayoutClient>
   )

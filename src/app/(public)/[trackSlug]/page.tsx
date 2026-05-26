@@ -54,7 +54,7 @@ export default async function PublicTrackPage({
 
   const { data: tenant } = await admin
     .from('tenants')
-    .select('id, name, city, state, slug, is_active')
+    .select('id, name, city, state, slug, is_active, primary_color, website, description')
     .eq('slug', trackSlug)
     .eq('is_active', true)
     .single()
@@ -64,7 +64,7 @@ export default async function PublicTrackPage({
   const tenantId = tenant.id as string
   const today = new Date().toISOString().slice(0, 10)
   const yearStart = `${new Date().getFullYear()}-01-01`
-  const color = '#22C55E'
+  const color = (tenant.primary_color as string | null) ?? '#22C55E'
 
   const [
     liveEventRes,
@@ -433,10 +433,36 @@ export default async function PublicTrackPage({
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty state for brand new tracks */}
         {!liveEvent && upcomingEvents.length === 0 && recentEvents.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-zinc-600 text-sm">Season schedule coming soon.</p>
+          <div className="space-y-4">
+            <div className="bg-zinc-900/60 border border-white/[0.06] rounded-2xl p-6 text-center">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
+                <svg className="w-7 h-7" style={{ color }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                </svg>
+              </div>
+              <h2 className="text-lg font-black text-white mb-2">First Event Being Set Up</h2>
+              <p className="text-sm text-zinc-400 mb-1">{tenant.name as string} is getting ready for race season.</p>
+              <p className="text-xs text-zinc-600">Check back soon for live results and standings.</p>
+              {tenant.website && (
+                <a href={tenant.website as string} target="_blank" rel="noopener noreferrer" className="inline-block mt-4 text-xs font-bold px-4 py-2 rounded-full border transition-colors" style={{ color, borderColor: `${color}40` }}>
+                  Visit Website →
+                </a>
+              )}
+            </div>
+            {classes.length > 0 && (
+              <div className="bg-zinc-900/60 border border-white/[0.06] rounded-2xl p-5">
+                <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3">Classes</p>
+                <div className="flex flex-wrap gap-2">
+                  {classes.map(cls => (
+                    <span key={cls.id as string} className="text-xs font-bold px-3 py-1.5 rounded-full border" style={{ color, borderColor: `${color}30`, background: `${color}10` }}>
+                      {cls.name as string}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

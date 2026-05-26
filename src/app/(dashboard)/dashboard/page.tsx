@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { formatDateShort, formatCurrency } from '@/lib/utils'
 import { DashboardStats } from '../home-stats'
 import { StartRaceNightButton } from '../home-start-button'
@@ -271,9 +271,11 @@ function PointsLeaders({ standings }: { standings: StandingRow[] }) {
 
 export default async function DashboardPage() {
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
   const today = new Date().toISOString()
 
   const [
+    tenantResult,
     driverCountResult,
     raceNightCountResult,
     financialsResult,
@@ -281,69 +283,52 @@ export default async function DashboardPage() {
     recentEventsResult,
     standingsResult,
   ] = await Promise.all([
-    // 1. Driver count — unique drivers who have been at The Handle
+    supabase.from('tenants').select('name').eq('id', activeTenantId).single(),
+
     supabase
       .from('driver_track_history')
       .select('*', { count: 'exact', head: true })
-      .eq('tenant_id', THE_HANDLE_TENANT_ID),
+      .eq('tenant_id', activeTenantId),
 
-    // 2. Completed race nights this season
     supabase
       .from('events')
       .select('*', { count: 'exact', head: true })
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
       .eq('status', 'complete')
-      .gte('start_date', '2026-01-01'),
+      .gte('event_date', `${new Date().getFullYear()}-01-01`),
 
-    // 3. Purse paid out across all events
     supabase
       .from('event_financials')
       .select('purse_paid_out')
-      .eq('tenant_id', THE_HANDLE_TENANT_ID),
+      .eq('tenant_id', activeTenantId),
 
-    // 4. Next 3 upcoming events open for registration or published
     supabase
       .from('events')
-      .select('id, name, start_date, status, event_type')
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
-      .gte('start_date', today)
-      .in('status', ['published', 'registration_open'])
-      .order('start_date', { ascending: true })
+      .select('id, name, event_date, status, event_type')
+      .eq('tenant_id', activeTenantId)
+      .gte('event_date', today.slice(0, 10))
+      .in('status', ['published', 'registration_open', 'draft'])
+      .order('event_date', { ascending: true })
       .limit(3),
 
-    // 5. Last 3 completed events
     supabase
       .from('events')
-      .select('id, name, start_date')
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .select('id, name, event_date')
+      .eq('tenant_id', activeTenantId)
       .eq('status', 'complete')
-      .order('start_date', { ascending: false })
+      .order('event_date', { ascending: false })
       .limit(3),
 
-    // 6. Top 5 points standings with driver
     supabase
       .from('points_standings')
       .select('position, points_total, events_started, wins, top5s, points_behind_leader, position_change, driver_id, drivers(first_name, last_name, avatar_url)')
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
       .order('position', { ascending: true })
       .limit(5),
   ])
 
-  if (driverCountResult.error) {
-    console.error('[dashboard] driver_track_history:', driverCountResult.error.message)
-  }
-  if (raceNightCountResult.error) {
-    console.error('[dashboard] completed events count:', raceNightCountResult.error.message)
-  }
-  if (financialsResult.error) {
-    console.error('[dashboard] event_financials:', financialsResult.error.message)
-  }
-  if (upcomingResult.error) {
-    console.error('[dashboard] upcoming events:', upcomingResult.error.message)
-  }
-  if (recentEventsResult.error) {
-    console.error('[dashboard] recent events:', recentEventsResult.error.message)
-  }
+  const tenantName = (tenantResult.data?.name as string | null) ?? 'My Track'
+
   // ── Stat values ──────────────────────────────────────────────────────────────
 
   const driverCount = driverCountResult.count ?? 0
@@ -358,7 +343,7 @@ export default async function DashboardPage() {
   const upcomingEvents: UpcomingEvent[] = (upcomingResult.data ?? []).map((e) => ({
     id: e.id as string,
     name: e.name as string,
-    start_date: e.start_date as string,
+    start_date: e.event_date as string,
     status: e.status as string,
     event_type: e.event_type as string,
   }))
@@ -376,7 +361,7 @@ export default async function DashboardPage() {
       .select('event_id, finishing_position, races(race_type), drivers(first_name, last_name)')
       .in('event_id', recentEventIds)
       .eq('finishing_position', 1)
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
 
     if (winnerError) {
       console.error('[dashboard] feature winners:', winnerError.message)
@@ -398,7 +383,7 @@ export default async function DashboardPage() {
   const recentEvents: RecentEvent[] = recentRaw.map((e) => ({
     id: e.id as string,
     name: e.name as string,
-    start_date: e.start_date as string,
+    start_date: e.event_date as string,
     winner: winnerByEventId[e.id as string] ?? null,
   }))
 
@@ -456,6 +441,8 @@ export default async function DashboardPage() {
     day: 'numeric',
   })
 
+  const isNewTrack = driverCount === 0 && raceNightCount === 0 && upcomingEvents.length === 0
+
   return (
     <div className="p-8 max-w-5xl space-y-8">
       <div>
@@ -463,27 +450,59 @@ export default async function DashboardPage() {
         <h1 className="text-3xl font-black text-white tracking-tight">
           {now.getDay() === 6 ? 'Race night.' : 'Dashboard'}
         </h1>
-        <p className="text-zinc-500 text-sm mt-1">YardKartz — The Handle</p>
+        <p className="text-zinc-500 text-sm mt-1">{tenantName}</p>
       </div>
 
-      <DashboardStats
-        driverCount={driverCount}
-        raceNightCount={raceNightCount}
-        totalPurse={totalPurse}
-      />
-
-      <StartRaceNightButton />
-
-      <div className="grid grid-cols-5 gap-6">
-        <div className="col-span-3">
-          <UpcomingEvents events={upcomingEvents} />
+      {isNewTrack ? (
+        <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-8">
+          <h2 className="text-xl font-black text-white mb-2">Welcome to Turn4, {tenantName}!</h2>
+          <p className="text-zinc-400 text-sm mb-8">Let&apos;s get your first race night set up. Here&apos;s where to start:</p>
+          <div className="grid gap-3 max-w-md">
+            <a href="/events/new" className="flex items-center gap-4 bg-[#22C55E] hover:opacity-90 transition-opacity rounded-xl px-5 py-4">
+              <span className="text-2xl">🏁</span>
+              <div>
+                <p className="font-black text-black text-base">Create Your First Event</p>
+                <p className="text-black/60 text-xs">Set a date, open registration</p>
+              </div>
+            </a>
+            <a href="/drivers" className="flex items-center gap-4 bg-zinc-800 hover:bg-zinc-700 transition-colors rounded-xl px-5 py-4">
+              <span className="text-2xl">🪖</span>
+              <div>
+                <p className="font-black text-white text-base">Add Your Drivers</p>
+                <p className="text-zinc-400 text-xs">Build your driver roster</p>
+              </div>
+            </a>
+            <a href="/settings" className="flex items-center gap-4 bg-zinc-800 hover:bg-zinc-700 transition-colors rounded-xl px-5 py-4">
+              <span className="text-2xl">⚙️</span>
+              <div>
+                <p className="font-black text-white text-base">Customize Your Track Page</p>
+                <p className="text-zinc-400 text-xs">Logo, colors, description</p>
+              </div>
+            </a>
+          </div>
         </div>
-        <div className="col-span-2">
-          <PointsLeaders standings={standings} />
-        </div>
-      </div>
+      ) : (
+        <>
+          <DashboardStats
+            driverCount={driverCount}
+            raceNightCount={raceNightCount}
+            totalPurse={totalPurse}
+          />
 
-      <RecentResults events={recentEvents} />
+          <StartRaceNightButton />
+
+          <div className="grid grid-cols-5 gap-6">
+            <div className="col-span-3">
+              <UpcomingEvents events={upcomingEvents} />
+            </div>
+            <div className="col-span-2">
+              <PointsLeaders standings={standings} />
+            </div>
+          </div>
+
+          <RecentResults events={recentEvents} />
+        </>
+      )}
     </div>
   )
 }

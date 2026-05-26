@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
-import { THE_HANDLE_TENANT_ID, THE_HANDLE_TENANT } from '@/lib/constants/tenant'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { EventSettings } from '@/app/actions/event-settings'
 import { EventSettingsForm } from './settings-form'
 
@@ -22,6 +22,7 @@ export default async function EventSettingsPage({
 }) {
   const { id } = await params
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
 
   const [eventResult, eventClassesResult] = await Promise.all([
     supabase.from('events').select('*').eq('id', id).single(),
@@ -29,7 +30,7 @@ export default async function EventSettingsPage({
       .from('event_classes')
       .select('*, classes(id, name, sort_order)')
       .eq('event_id', id)
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
       .order('created_at'),
   ])
 
@@ -38,6 +39,9 @@ export default async function EventSettingsPage({
   const event = eventResult.data as Record<string, unknown>
   const eventClasses = (eventClassesResult.data ?? []) as Array<Record<string, unknown>>
   const settings = parseSettings(event.description)
+
+  const { data: tenantRow } = await supabase.from('tenants').select('slug').eq('id', activeTenantId).single()
+  const trackSlug = (tenantRow?.slug as string | null) ?? 'the-handle'
 
   return (
     <div className="p-8 max-w-5xl">
@@ -53,7 +57,7 @@ export default async function EventSettingsPage({
         eventClasses={eventClasses}
         settings={settings}
         eventSlug={(event as Record<string, unknown>).slug as string ?? null}
-        trackSlug={THE_HANDLE_TENANT.slug}
+        trackSlug={trackSlug}
       />
     </div>
   )

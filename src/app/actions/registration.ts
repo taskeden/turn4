@@ -17,6 +17,9 @@ export async function registerForEvent(
   const supabase = createAdminClient()
 
   const eventId = formData.get('event_id') as string
+  // Get tenant from the event so public registration always uses the correct tenant
+  const { data: eventRow } = await supabase.from('events').select('tenant_id').eq('id', eventId).single()
+  const activeTenantId = (eventRow?.tenant_id as string | null) ?? THE_HANDLE_TENANT_ID
   const eventClassId = formData.get('event_class_id') as string
   const firstName = (formData.get('first_name') as string)?.trim()
   const lastName = (formData.get('last_name') as string)?.trim()
@@ -118,7 +121,7 @@ export async function registerForEvent(
   const { error: entryError } = await supabase.from('entries').insert({
     event_id: eventId,
     event_class_id: eventClassId,
-    tenant_id: THE_HANDLE_TENANT_ID,
+    tenant_id: activeTenantId,
     driver_id: driverId,
     car_id: carId,
     car_number: carNumber,

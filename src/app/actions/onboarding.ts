@@ -1,6 +1,7 @@
 'use server'
 
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 
 export interface AccountData {
@@ -80,10 +81,17 @@ export async function signUpUser(
     }
     return { error: error.message }
   }
-  return { userId: data.user.id }
+
+  const userId = data.user.id
+
+  // Sign the user in so the session cookie is set before they hit the dashboard
+  const ssrClient = await createClient()
+  await ssrClient.auth.signInWithPassword({ email, password })
+
+  return { userId }
 }
 
-export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: string; error?: string }> {
+export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: string; tenantId?: string; error?: string }> {
   const supabase = createAdminClient()
 
   const base = data.track.nickname?.trim() ? data.track.nickname : data.track.name
@@ -237,6 +245,14 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     }
   }
 
+  // Set the active tenant cookie so the dashboard immediately scopes to this track
+  const cookieStore = await cookies()
+  cookieStore.set('active_tenant_id', tenant.id as string, {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+  })
+
   revalidatePath('/')
-  return { slug }
+  return { slug, tenantId: tenant.id as string }
 }

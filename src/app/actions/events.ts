@@ -3,7 +3,13 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+
+async function getTenantId(): Promise<string> {
+  const store = await cookies()
+  return store.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
+}
 
 export interface CreateEventState {
   error?: string
@@ -36,13 +42,14 @@ export async function createEvent(
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors }
 
   const supabase = createAdminClient()
+  const activeTenantId = await getTenantId()
 
   // Unique slug: base + timestamp suffix to avoid collisions
   const slugBase = toSlug(name)
   const slug = `${slugBase}-${Date.now()}`
 
   const insert = {
-    tenant_id: THE_HANDLE_TENANT_ID,
+    tenant_id: activeTenantId,
     name,
     slug,
     description: description || null,
@@ -144,6 +151,7 @@ export async function addEventEntry(
   carNumber: string,
 ): Promise<{ error?: string }> {
   const supabase = createAdminClient()
+  const activeTenantId = await getTenantId()
 
   // Create or find driver
   const { data: driver, error: driverError } = await supabase
@@ -168,7 +176,7 @@ export async function addEventEntry(
     .insert({
       event_id: eventId,
       event_class_id: eventClassId,
-      tenant_id: THE_HANDLE_TENANT_ID,
+      tenant_id: activeTenantId,
       driver_id: driver.id,
       car_id: null,
       car_number: carNumber.trim() || null,

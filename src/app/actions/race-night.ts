@@ -2,12 +2,18 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
 
 function getSupabase() {
   return createAdminClient()
+}
+
+async function getTenantId(): Promise<string> {
+  const store = await cookies()
+  return store.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
 }
 
 async function getEvent(eventId: string) {
@@ -60,6 +66,7 @@ function stageToClassStatus(stage: RaceNightStage): string {
 }
 
 export async function setStage(eventId: string, stage: RaceNightStage) {
+  const activeTenantId = await getTenantId()
   const event = await getEvent(eventId)
   const meta = parseMeta(event?.notes ?? null)
   meta.stage = stage
@@ -69,18 +76,19 @@ export async function setStage(eventId: string, stage: RaceNightStage) {
     .from('event_classes')
     .update({ status: stageToClassStatus(stage) } as object)
     .eq('event_id', eventId)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+    .eq('tenant_id', activeTenantId)
   revalidatePath(`/race-night/${eventId}`)
 }
 
 export async function advanceToHotLaps(eventId: string): Promise<{ error?: string }> {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   const { data: allEntries } = await supabase
     .from('entries')
     .select('id, status')
     .eq('event_id', eventId)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+    .eq('tenant_id', activeTenantId)
 
   const checkedInCount = (allEntries ?? []).filter(e => (e.status as string) === 'checked_in').length
   if (checkedInCount === 0) {
@@ -91,7 +99,7 @@ export async function advanceToHotLaps(eventId: string): Promise<{ error?: strin
     .from('event_classes')
     .update({ status: 'hot_laps' } as object)
     .eq('event_id', eventId)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+    .eq('tenant_id', activeTenantId)
 
   if (classError) return { error: classError.message }
 
@@ -112,6 +120,7 @@ export async function advanceToHeats(
   notes: string,
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   await supabase
     .from('events')
@@ -122,7 +131,7 @@ export async function advanceToHeats(
     .from('event_classes')
     .update({ status: 'heat_races' } as object)
     .eq('event_id', eventId)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
+    .eq('tenant_id', activeTenantId)
 
   if (classError) return { error: classError.message }
 
@@ -183,6 +192,7 @@ export async function createHeats(
   scheduledLaps: number,
 ) {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
   const sorted = [...entries].sort((a, b) => a.pillNum - b.pillNum)
 
   for (let h = 0; h < numHeats; h++) {
@@ -194,7 +204,7 @@ export async function createHeats(
       .insert({
         event_id: eventId,
         event_class_id: eventClassId,
-        tenant_id: THE_HANDLE_TENANT_ID,
+        tenant_id: activeTenantId,
         race_type: 'heat',
         race_status: 'scheduled',
         race_number: h + 1,
@@ -211,7 +221,7 @@ export async function createHeats(
 
     const lineups = heatEntries.map((e, pos) => ({
       race_id: race.id,
-      tenant_id: THE_HANDLE_TENANT_ID,
+      tenant_id: activeTenantId,
       driver_id: e.driverId,
       starting_position: pos + 1,
       car_number: e.carNumber,
@@ -230,6 +240,7 @@ export async function buildBMainAndFeature(
   featureLaps: number,
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   const { data: heats } = await supabase
     .from('races')
@@ -281,7 +292,7 @@ export async function buildBMainAndFeature(
         .insert({
           event_id: eventId,
           event_class_id: eventClassId,
-          tenant_id: THE_HANDLE_TENANT_ID,
+          tenant_id: activeTenantId,
           race_type: 'qualifier',
           race_status: 'scheduled',
           race_number: 1,
@@ -297,7 +308,7 @@ export async function buildBMainAndFeature(
       if (bMainRace) {
         const bMainLineups = bMainDrivers.map((e, idx) => ({
           race_id: bMainRace.id,
-          tenant_id: THE_HANDLE_TENANT_ID,
+          tenant_id: activeTenantId,
           driver_id: e.driverId,
           starting_position: idx + 1,
           car_number: carByDriver.get(e.driverId) ?? null,
@@ -337,7 +348,7 @@ export async function buildBMainAndFeature(
         .insert({
           event_id: eventId,
           event_class_id: eventClassId,
-          tenant_id: THE_HANDLE_TENANT_ID,
+          tenant_id: activeTenantId,
           race_type: 'feature',
           race_status: 'scheduled',
           race_number: 1,
@@ -353,7 +364,7 @@ export async function buildBMainAndFeature(
       if (featureRace) {
         const featureLineupInserts = featureLineup.map((driverId, idx) => ({
           race_id: featureRace.id,
-          tenant_id: THE_HANDLE_TENANT_ID,
+          tenant_id: activeTenantId,
           driver_id: driverId,
           starting_position: idx + 1,
           car_number: carByDriver.get(driverId) ?? null,
@@ -373,6 +384,7 @@ export async function addBMainTransfers(
   transferCount: number,
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   const { data: bMain } = await supabase
     .from('races')
@@ -412,7 +424,7 @@ export async function addBMainTransfers(
 
   const newLineups = newTransfers.map((r, idx) => ({
     race_id: feature.id,
-    tenant_id: THE_HANDLE_TENANT_ID,
+    tenant_id: activeTenantId,
     driver_id: r.driver_id,
     starting_position: maxPos + idx + 1,
     car_number: carByDriver.get(r.driver_id) ?? null,
@@ -431,6 +443,7 @@ export async function addWalkUpEntry(
   carNumber: string,
 ): Promise<{ error?: string }> {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   const { data: driver, error: driverError } = await supabase
     .from('drivers')
@@ -476,7 +489,7 @@ export async function addWalkUpEntry(
     .insert({
       event_id: eventId,
       event_class_id: eventClassId,
-      tenant_id: THE_HANDLE_TENANT_ID,
+      tenant_id: activeTenantId,
       driver_id: driver.id,
       car_id: carId,
       car_number: carNumber.trim() || null,
@@ -543,12 +556,13 @@ export async function saveResults(
   results: { driverId: string; position: number | null; laps: number; status: string; payout?: number | null }[],
 ) {
   const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
 
   await supabase.from('results').delete().eq('race_id', raceId)
 
   const inserts = results.map((r) => ({
     race_id: raceId,
-    tenant_id: THE_HANDLE_TENANT_ID,
+    tenant_id: activeTenantId,
     driver_id: r.driverId,
     finishing_position: r.position,
     starting_position: null,

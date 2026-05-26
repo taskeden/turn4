@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { formatDateShort, formatCurrency, getPositionSuffix } from '@/lib/utils'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { DriverEditPanel } from './driver-edit-panel'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
@@ -18,10 +18,11 @@ export default async function DriverProfilePage({
 }) {
   const { id } = await params
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
 
   const [driverRes, historyRes, carsRes, resultsRes] = await Promise.all([
     supabase.from('drivers').select('id, first_name, last_name, avatar_url, city, state, date_of_birth, is_claimed, bio').eq('id', id).single(),
-    supabase.from('driver_track_history').select('events_started, wins, top5s, purse_paid_out').eq('driver_id', id).eq('tenant_id', THE_HANDLE_TENANT_ID).single(),
+    supabase.from('driver_track_history').select('events_started, wins, top5s, purse_paid_out').eq('driver_id', id).eq('tenant_id', activeTenantId).single(),
     supabase.from('cars').select('car_number, is_primary, is_active, color').eq('driver_id', id).eq('is_active', true),
     supabase
       .from('results')

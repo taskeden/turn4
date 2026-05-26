@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { formatDateShort } from '@/lib/utils'
 import Link from 'next/link'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 type EventRow = {
   id: string
@@ -13,14 +13,15 @@ type EventRow = {
 
 export default async function RaceNightPage() {
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
 
   const today = new Date().toISOString()
 
   const [liveResult, upcomingResult] = await Promise.all([
-    supabase.from('events').select('*').eq('tenant_id', THE_HANDLE_TENANT_ID).eq('status', 'in_progress').limit(1).maybeSingle(),
+    supabase.from('events').select('*').eq('tenant_id', activeTenantId).eq('status', 'in_progress').limit(1).maybeSingle(),
     supabase.from('events')
       .select('id, name, event_date, event_type, status')
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
       .gte('event_date', today)
       .neq('status', 'in_progress')
       .order('event_date', { ascending: true })

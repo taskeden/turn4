@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { formatCurrency } from '@/lib/utils'
 import { DeleteEventButton } from './delete-event-button'
 
@@ -179,6 +179,7 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
 
 export default async function EventsPage() {
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
 
   const { data: rawEvents, error } = await supabase
     .from('events')
@@ -186,7 +187,7 @@ export default async function EventsPage() {
       id,
       name,
       slug,
-      start_date,
+      event_date,
       status,
       total_purse,
       spectator_price,
@@ -203,8 +204,8 @@ export default async function EventsPage() {
         )
       )
     `)
-    .eq('tenant_id', THE_HANDLE_TENANT_ID)
-    .order('start_date', { ascending: true })
+    .eq('tenant_id', activeTenantId)
+    .order('event_date', { ascending: true })
 
   if (error) {
     console.error('[events] query failed:', error.message)
@@ -214,7 +215,7 @@ export default async function EventsPage() {
     id: e.id as string,
     name: e.name as string,
     slug: e.slug as string | null,
-    start_date: e.start_date as string,
+    start_date: e.event_date as string,
     status: e.status as string,
     total_purse: (e.total_purse as number | null) ?? null,
     spectator_price: (e.spectator_price as number | null) ?? null,

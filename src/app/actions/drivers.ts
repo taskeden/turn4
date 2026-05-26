@@ -2,7 +2,13 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+
+async function getTenantId(): Promise<string> {
+  const store = await cookies()
+  return store.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
+}
 
 export async function createDriver(
   _prevState: { error?: string } | undefined,
@@ -17,6 +23,7 @@ export async function createDriver(
   if (!firstName || !lastName) return { error: 'First and last name are required.' }
 
   const supabase = createAdminClient()
+  const activeTenantId = await getTenantId()
 
   const { data: driver, error: driverError } = await supabase
     .from('drivers')
@@ -47,7 +54,7 @@ export async function createDriver(
 
   const { error: historyError } = await supabase.from('driver_track_history').insert({
     driver_id: driver.id,
-    tenant_id: THE_HANDLE_TENANT_ID,
+    tenant_id: activeTenantId,
     starts: 0,
     wins: 0,
   })

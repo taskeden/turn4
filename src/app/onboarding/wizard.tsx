@@ -1,13 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { signUpUser, createTrack } from '@/app/actions/onboarding'
-import { S1Welcome } from './steps/s1-welcome'
 import { S2Account } from './steps/s2-account'
 import { S3Track } from './steps/s3-track'
 import { S4Format } from './steps/s4-format'
 import { S5Classes } from './steps/s5-classes'
-import { S6Event } from './steps/s6-event'
 import { S7Review } from './steps/s7-review'
 
 export interface AccountData {
@@ -96,16 +95,20 @@ const INITIAL_STATE: WizardState = {
     { localId: '4', name: 'Sportsman', shortName: 'SPORT', color: '#3b82f6' },
   ],
   firstEvent: {
-    skip: false,
-    name: 'Round 1',
+    skip: true,
+    name: '',
     date: '',
-    entryFee: '20',
+    entryFee: '',
     featureLaps: '20',
-    selectedLocalIds: ['1', '2', '3', '4'],
+    selectedLocalIds: [],
   },
 }
 
+// Steps: 1=Account, 2=Track, 3=Format, 4=Classes, 5=Review
+const TOTAL_STEPS = 5
+
 export function Wizard() {
+  const router = useRouter()
   const [state, setState] = useState<WizardState>(INITIAL_STATE)
   const [launching, setLaunching] = useState(false)
   const [launchError, setLaunchError] = useState<string | null>(null)
@@ -122,7 +125,7 @@ export function Wizard() {
           ...prev,
           ...parsed,
           userId: savedUserId,
-          step: savedUserId ? 3 : 1,
+          step: savedUserId ? 2 : 1,
           account: {
             ...(parsed.account ?? prev.account),
             password: '',
@@ -154,7 +157,7 @@ export function Wizard() {
   }
 
   function goNext() {
-    setState(prev => ({ ...prev, step: Math.min(prev.step + 1, 7) }))
+    setState(prev => ({ ...prev, step: Math.min(prev.step + 1, TOTAL_STEPS) }))
   }
 
   function goBack() {
@@ -171,13 +174,13 @@ export function Wizard() {
       state.account.role,
     )
     if (result.error) return { error: result.error }
-    setState(prev => ({ ...prev, userId: result.userId!, step: 3 }))
+    setState(prev => ({ ...prev, userId: result.userId!, step: 2 }))
     return {}
   }
 
   async function handleLaunch() {
     if (!state.userId) {
-      setLaunchError('No user session. Please go back to Step 2.')
+      setLaunchError('No user session. Please go back to Step 1.')
       return
     }
     setLaunching(true)
@@ -189,14 +192,12 @@ export function Wizard() {
       format: state.format,
       classes: state.classes.map(c => ({ name: c.name, shortName: c.shortName, color: c.color })),
       firstEvent: {
-        skip: state.firstEvent.skip,
-        name: state.firstEvent.name,
-        date: state.firstEvent.date,
-        entryFee: state.firstEvent.entryFee,
-        featureLaps: state.firstEvent.featureLaps,
-        selectedClassNames: state.classes
-          .filter(c => state.firstEvent.selectedLocalIds.includes(c.localId))
-          .map(c => c.name),
+        skip: true,
+        name: '',
+        date: '',
+        entryFee: '',
+        featureLaps: state.format.featureLaps,
+        selectedClassNames: [],
       },
     })
     setLaunching(false)
@@ -204,12 +205,16 @@ export function Wizard() {
       setLaunchError(result.error)
       return
     }
-    setLaunchResult({ slug: result.slug! })
     localStorage.removeItem('turn4_onboarding')
+    setLaunchResult({ slug: result.slug! })
+    // Redirect to dashboard after a short delay
+    setTimeout(() => router.push('/dashboard'), 2500)
   }
 
+  const accentColor = state.track.primaryColor || '#22C55E'
+
   return (
-    <div style={{ '--accent': state.track.primaryColor } as React.CSSProperties} className="min-h-screen bg-[#080808] text-white">
+    <div style={{ '--accent': accentColor } as React.CSSProperties} className="min-h-screen bg-[#080808] text-white">
       <style>{`
         .step-enter {
           animation: stepEnter 0.2s ease-out;
@@ -220,100 +225,82 @@ export function Wizard() {
         }
       `}</style>
 
-      {state.step > 1 && (
-        <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-800">
-          <div
-            className="h-full transition-all duration-500"
-            style={{ width: `${((state.step - 1) / 6) * 100}%`, backgroundColor: state.track.primaryColor }}
-          />
-        </div>
-      )}
+      {/* Progress bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-800">
+        <div
+          className="h-full transition-all duration-500"
+          style={{ width: `${(state.step / TOTAL_STEPS) * 100}%`, backgroundColor: accentColor }}
+        />
+      </div>
 
-      {state.step > 1 && state.step < 7 && (
-        <div className="text-xs text-zinc-500 text-center mt-8 mb-2">Step {state.step - 1} of 6</div>
-      )}
+      <div className="text-xs text-zinc-500 text-center mt-8 mb-2">
+        Step {state.step} of {TOTAL_STEPS}
+      </div>
 
       {launchResult ? (
-        <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center">
+        <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center -mt-16">
           <div className="text-5xl mb-4">🏁</div>
           <h1 className="text-3xl font-black text-white mb-2">Your track is live!</h1>
-          <p className="text-zinc-400 mb-8">{state.track.name} is ready to race.</p>
-          <div className="bg-zinc-900/80 border border-white/[0.08] rounded-xl p-6 mb-6 w-full max-w-md">
-            <p className="text-xs text-zinc-500 mb-2">Registration link</p>
-            <p className="text-sm font-mono text-white break-all">turn4.live/{launchResult.slug}/register</p>
-            <button
-              onClick={() => navigator.clipboard.writeText(`https://turn4.live/${launchResult.slug}/register`)}
-              className="mt-3 text-xs font-bold px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white"
-            >
-              Copy Link
-            </button>
-          </div>
+          <p className="text-zinc-400 mb-2">{state.track.name} is ready to race.</p>
+          <p className="text-zinc-600 text-sm mb-8">
+            Public page:{' '}
+            <span className="font-mono text-zinc-400">turn4.live/{launchResult.slug}</span>
+          </p>
           <a
-            href="/"
-            style={{ backgroundColor: state.track.primaryColor }}
-            className="font-black px-8 py-4 rounded-xl text-white text-lg block w-full max-w-md"
+            href="/dashboard"
+            style={{ backgroundColor: accentColor }}
+            className="font-black px-8 py-4 rounded-xl text-white text-lg block w-full max-w-md mb-3"
           >
             Go to Dashboard →
           </a>
+          <p className="text-xs text-zinc-600">Redirecting automatically…</p>
         </div>
       ) : (
         <div key={state.step} className="step-enter">
-          {state.step === 1 && <S1Welcome onNext={goNext} />}
-          {state.step === 2 && (
+          {state.step === 1 && (
             <S2Account
               data={state.account}
               onChange={data => upd('account', data)}
               onSubmit={handleSignUp}
-              onBack={goBack}
-              accentColor={state.track.primaryColor}
+              onBack={() => {}}
+              accentColor={accentColor}
             />
           )}
-          {state.step === 3 && (
+          {state.step === 2 && (
             <S3Track
               data={state.track}
               onChange={data => upd('track', data)}
               onNext={goNext}
               onBack={goBack}
-              accentColor={state.track.primaryColor}
+              accentColor={accentColor}
             />
           )}
-          {state.step === 4 && (
+          {state.step === 3 && (
             <S4Format
               data={state.format}
               onChange={data => upd('format', data)}
               onNext={goNext}
               onBack={goBack}
-              accentColor={state.track.primaryColor}
+              accentColor={accentColor}
             />
           )}
-          {state.step === 5 && (
+          {state.step === 4 && (
             <S5Classes
               classes={state.classes}
               onChange={classes => upd('classes', classes)}
               onNext={goNext}
               onBack={goBack}
-              accentColor={state.track.primaryColor}
+              accentColor={accentColor}
             />
           )}
-          {state.step === 6 && (
-            <S6Event
-              data={state.firstEvent}
-              classes={state.classes}
-              featureLaps={state.format.featureLaps}
-              onChange={data => upd('firstEvent', data)}
-              onNext={goNext}
-              onBack={goBack}
-              accentColor={state.track.primaryColor}
-            />
-          )}
-          {state.step === 7 && (
+          {state.step === 5 && (
             <S7Review
               state={state}
               onBack={goBack}
               onLaunch={handleLaunch}
               launching={launching}
               error={launchError}
-              accentColor={state.track.primaryColor}
+              accentColor={accentColor}
             />
           )}
         </div>

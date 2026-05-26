@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 
 export interface EventSettings {
@@ -96,6 +97,8 @@ export async function saveEventSettings(
   if (!payload.start_date?.trim()) return { error: 'Start date is required' }
 
   const supabase = createAdminClient()
+  const cookieStore = await cookies()
+  const activeTenantId = cookieStore.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
 
   const eventUpdate = {
     name: payload.name.trim(),
@@ -139,7 +142,7 @@ export async function saveEventSettings(
         max_entries: maxEnt ? (parseInt(maxEnt) || null) : null,
       } as object)
       .eq('id', ecId)
-      .eq('tenant_id', THE_HANDLE_TENANT_ID)
+      .eq('tenant_id', activeTenantId)
 
     if (classError) {
       console.error(`[saveEventSettings] event_class ${ecId}:`, classError.message)
