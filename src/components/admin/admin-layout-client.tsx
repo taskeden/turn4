@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
+import { signOut } from '@/app/actions/auth'
 
 interface Props {
   children: React.ReactNode
@@ -165,6 +166,17 @@ export function AdminLayoutClient({ children, userEmail, userName }: Props) {
             <ArrowRightIcon className="w-3 h-3 rotate-180" />
             View Site
           </Link>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex items-center gap-2 text-xs text-zinc-700 hover:text-zinc-400 transition-colors w-full"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+              </svg>
+              Sign out
+            </button>
+          </form>
         </div>
       </aside>
 

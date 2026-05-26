@@ -5,12 +5,14 @@ import NavLinks from '@/components/nav-links'
 import SignOutButton from '@/components/sign-out-button'
 import TrackSelector, { type TrackOption } from '@/components/track-selector'
 import { signOut } from '@/app/actions/auth'
+import { stopImpersonation } from '@/app/actions/impersonate'
 
 interface Props {
   userEmail: string | undefined
   tracks: TrackOption[]
   activeTenantId: string
   children: React.ReactNode
+  impersonating?: string | null
 }
 
 const ArrowIcon = ({ className }: { className?: string }) => (
@@ -25,12 +27,14 @@ const SignOutIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
-export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, children }: Props) {
+export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, children, impersonating }: Props) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    document.cookie = `active_tenant_id=${activeTenantId}; path=/; max-age=31536000; SameSite=Lax`
-  }, [activeTenantId])
+    if (!impersonating) {
+      document.cookie = `active_tenant_id=${activeTenantId}; path=/; max-age=31536000; SameSite=Lax`
+    }
+  }, [activeTenantId, impersonating])
 
   return (
     <div className="min-h-screen bg-[#080808] flex">
@@ -166,6 +170,22 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
           </div>
         </header>
 
+        {impersonating && (
+          <div className="flex items-center justify-between gap-4 px-6 py-2.5 bg-amber-400/10 border-b border-amber-400/20 flex-shrink-0">
+            <div className="flex items-center gap-2 text-xs text-amber-300 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+              Viewing as <span className="font-black">{impersonating}</span>
+            </div>
+            <form action={stopImpersonation}>
+              <button
+                type="submit"
+                className="text-xs font-bold text-amber-300 hover:text-amber-100 border border-amber-400/30 hover:border-amber-400/60 rounded-md px-2.5 py-1 transition-colors flex-shrink-0"
+              >
+                Exit Impersonation →
+              </button>
+            </form>
+          </div>
+        )}
         <main className="flex-1 overflow-auto">{children}</main>
       </div>
     </div>

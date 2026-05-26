@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { formatDateShort } from '@/lib/utils'
 import type { TrackRow } from './page'
+import { startImpersonation } from '@/app/actions/impersonate'
 
 function SearchIcon({ className }: { className?: string }) {
   return (
@@ -15,6 +16,13 @@ function SearchIcon({ className }: { className?: string }) {
 
 export function TracksTable({ tracks }: { tracks: TrackRow[] }) {
   const [search, setSearch] = useState('')
+  const [pending, startTransition] = useTransition()
+  const [impersonatingId, setImpersonatingId] = useState<string | null>(null)
+
+  function handleImpersonate(trackId: string) {
+    setImpersonatingId(trackId)
+    startTransition(() => startImpersonation(trackId))
+  }
 
   const filtered = tracks.filter((t) => {
     if (!search) return true
@@ -147,12 +155,13 @@ export function TracksTable({ tracks }: { tracks: TrackRow[] }) {
                       >
                         View →
                       </Link>
-                      <Link
-                        href="/dashboard"
-                        className="text-xs font-semibold text-[#22C55E] hover:text-green-400 transition-colors"
+                      <button
+                        onClick={() => handleImpersonate(track.id)}
+                        disabled={pending && impersonatingId === track.id}
+                        className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50"
                       >
-                        Dashboard →
-                      </Link>
+                        {pending && impersonatingId === track.id ? 'Loading…' : 'Impersonate →'}
+                      </button>
                     </div>
                   </td>
                 </tr>

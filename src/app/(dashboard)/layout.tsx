@@ -17,19 +17,42 @@ export default async function DashboardLayout({
 
   const adminClient = createAdminClient()
 
-  // Get the user's profile which has their tenant_id
   const { data: profile } = await adminClient
     .from('profiles')
     .select('tenant_id, role, full_name')
     .eq('id', user.id)
     .single()
 
+  const cookieStore = await cookies()
+
+  // Check impersonation (admin only)
+  const impersonatingId = cookieStore.get('impersonating_tenant_id')?.value ?? null
+  const isImpersonating = profile?.role === 'admin' && !!impersonatingId
+
   let tracks: TrackOption[] = []
 
-  if (profile?.tenant_id) {
+  // If impersonating, load that tenant as the active track
+  if (isImpersonating && impersonatingId) {
+    const { data: impTenant } = await adminClient
+      .from('tenants')
+      .select('id, name, primary_color')
+      .eq('id', impersonatingId)
+      .single()
+
+    if (impTenant) {
+      tracks = [{
+        id: impTenant.id as string,
+        name: impTenant.name as string,
+        track_type: 'kart_track',
+        primary_color: (impTenant.primary_color as string | null) ?? '#22C55E',
+      }]
+    }
+  }
+
+  if (tracks.length === 0 && profile?.tenant_id) {
     const { data: tenant } = await adminClient
       .from('tenants')
-      .select('id, name, track_type')
+      .select('id, name, primary_color')
       .eq('id', profile.tenant_id as string)
       .single()
 
@@ -37,13 +60,12 @@ export default async function DashboardLayout({
       tracks = [{
         id: tenant.id as string,
         name: tenant.name as string,
-        track_type: (tenant.track_type as string) ?? 'dirt_oval',
-        primary_color: '#22C55E',
+        track_type: 'kart_track',
+        primary_color: (tenant.primary_color as string | null) ?? '#22C55E',
       }]
     }
   }
 
-  // If profile has no tenant, fall back to the cookie or hardcoded default
   if (tracks.length === 0) {
     tracks = [{
       id: THE_HANDLE_TENANT_ID,
@@ -53,18 +75,16 @@ export default async function DashboardLayout({
     }]
   }
 
-  const cookieStore = await cookies()
-  const cookieTenantId = cookieStore.get('active_tenant_id')?.value ?? null
-  const activeTenantId =
-    cookieTenantId && tracks.some(t => t.id === cookieTenantId)
-      ? cookieTenantId
-      : tracks[0].id
+  const activeTenantId = isImpersonating
+    ? impersonatingId!
+    : (cookieStore.get('active_tenant_id')?.value ?? tracks[0].id)
 
   return (
     <DashboardLayoutClient
       userEmail={user.email}
       tracks={tracks}
       activeTenantId={activeTenantId}
+      impersonating={isImpersonating ? tracks[0].name : null}
     >
       {children}
     </DashboardLayoutClient>
