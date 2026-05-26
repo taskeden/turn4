@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 
 export type AuthState = {
@@ -19,10 +19,24 @@ export async function signIn(
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
     return { error: error.message }
+  }
+
+  const userId = data.user?.id
+  if (userId) {
+    const admin = createAdminClient()
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .single()
+
+    const role = profile?.role as string | undefined
+    if (role === 'admin' || role === 'super_admin') redirect('/admin')
+    if (role === 'driver') redirect('/my-profile')
   }
 
   redirect('/dashboard')
