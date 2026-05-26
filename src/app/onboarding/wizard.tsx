@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { signUpUser, createTrack } from '@/app/actions/onboarding'
+import { createTrack } from '@/app/actions/onboarding'
 import { S2Account } from './steps/s2-account'
 import { S3Track } from './steps/s3-track'
 import { S4Format } from './steps/s4-format'
@@ -207,28 +207,16 @@ export function Wizard() {
   }
 
   async function handleSignUp(): Promise<{ error?: string }> {
-    const result = await signUpUser(
-      state.account.email,
-      state.account.password,
-      state.account.firstName,
-      state.account.lastName,
-      state.account.phone,
-      state.account.role,
-    )
-    if (result.error) return { error: result.error }
-    setState(prev => ({ ...prev, userId: result.userId!, step: 2 }))
+    // Account creation now happens at launch — just advance the step here
+    setState(prev => ({ ...prev, step: 2 }))
     return {}
   }
 
   async function handleLaunch() {
-    if (!state.userId) {
-      setLaunchError('No user session. Please go back to Step 1.')
-      return
-    }
     setLaunching(true)
     setLaunchError(null)
     const result = await createTrack({
-      userId: state.userId,
+      userId: '',
       account: state.account,
       track: state.track,
       format: state.format,

@@ -83,49 +83,58 @@ function toSlug(s: string): string {
     .replace(/^-|-$/g, '')
 }
 
+// No longer creates the user — user creation now happens inside createTrack.
+// Kept as an export so existing wizard imports don't break.
 export async function signUpUser(
-  email: string,
-  password: string,
-  firstName: string,
-  lastName: string,
-  phone: string,
-  role: string,
+  _email: string,
+  _password: string,
+  _firstName: string,
+  _lastName: string,
+  _phone: string,
+  _role: string,
 ): Promise<{ userId?: string; error?: string }> {
-  const supabase = createAdminClient()
-  const { data, error } = await supabase.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { first_name: firstName, last_name: lastName },
-  })
-  if (error) {
-    if (error.message.toLowerCase().includes('already')) {
-      return { error: 'already_exists' }
-    }
-    return { error: error.message }
-  }
-
-  const userId = data.user.id
-
-  // Sign the user in so the session cookie is set before they hit the dashboard
-  const ssrClient = await createClient()
-  await ssrClient.auth.signInWithPassword({ email, password })
-
-  return { userId }
+  return { userId: 'deferred' }
 }
 
 export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: string; tenantId?: string; error?: string }> {
-  const supabase = createAdminClient()
+  const admin = createAdminClient()
 
+  // STEP 1 — Create auth user
+  const anonClient = await createClient()
+  const { data: authData, error: authError } = await anonClient.auth.signUp({
+    email: data.account.email,
+    password: data.account.password,
+  })
+  if (authError) return { error: authError.message }
+  const userId = authData.user?.id
+  if (!userId) return { error: 'Failed to create account' }
+
+  // STEP 2 — Create profile with the EXACT same ID from auth
+  const { error: profileError } = await admin
+    .from('profiles')
+    .insert({
+      id: userId,
+      email: data.account.email || null,
+      first_name: data.account.firstName,
+      last_name: data.account.lastName,
+      role: 'track_admin',
+      phone: data.account.phone || null,
+    } as object)
+
+  if (profileError) {
+    return { error: `Profile creation failed: ${profileError.message}` }
+  }
+
+  // STEP 3 — Generate unique slug and create tenant
   const base = data.track.nickname?.trim() ? data.track.nickname : data.track.name
   let slug = toSlug(base)
 
-  const { data: existing } = await supabase.from('tenants').select('slug').eq('slug', slug)
+  const { data: existing } = await admin.from('tenants').select('slug').eq('slug', slug)
   if (existing && existing.length > 0) {
     let suffix = 2
     while (true) {
       const candidate = `${slug}-${suffix}`
-      const { data: check } = await supabase.from('tenants').select('slug').eq('slug', candidate)
+      const { data: check } = await admin.from('tenants').select('slug').eq('slug', candidate)
       if (!check || check.length === 0) {
         slug = candidate
         break
@@ -134,7 +143,6 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     }
   }
 
-  // Build the settings JSONB — stores format config and anything that doesn't fit a DB column
   const settings = {
     track_length: data.track.length || null,
     race_format: {
@@ -162,29 +170,27 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     has_financial_tracking: data.format.hasFinancialTracking,
   }
 
-  const tenantInsert = {
-    name: data.track.name,
-    slug,
-    type: 'track',
-    country: 'US',
-    is_active: true,
-    plan: 'starter',
-    surface: (['dirt', 'asphalt', 'both'].includes(data.track.surface) ? data.track.surface : 'dirt') as 'dirt' | 'asphalt' | 'both',
-    shape: 'oval',
-    city: data.track.city || null,
-    state: data.track.state || null,
-    logo_url: data.track.logoUrl || null,
-    website: data.track.websiteUrl || null,
-    phone: null,
-    email: data.account.email || null,
-    description: null,
-    primary_color: data.track.primaryColor || null,
-    settings,
-  }
-
-  const { data: tenant, error: tenantError } = await supabase
+  const { data: tenant, error: tenantError } = await admin
     .from('tenants')
-    .insert(tenantInsert as object)
+    .insert({
+      name: data.track.name,
+      slug,
+      type: 'track',
+      country: 'US',
+      is_active: true,
+      plan: 'starter',
+      surface: (['dirt', 'asphalt', 'both'].includes(data.track.surface) ? data.track.surface : 'dirt') as 'dirt' | 'asphalt' | 'both',
+      shape: 'oval',
+      city: data.track.city || null,
+      state: data.track.state || null,
+      logo_url: data.track.logoUrl || null,
+      website: data.track.websiteUrl || null,
+      phone: null,
+      email: data.account.email || null,
+      description: null,
+      primary_color: data.track.primaryColor || null,
+      settings,
+    } as object)
     .select('id')
     .single()
 
@@ -192,28 +198,20 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     return { error: tenantError?.message ?? 'Failed to create tenant' }
   }
 
-  const profileInsert = {
-    id: data.userId,
-    tenant_id: tenant.id,
-    role: 'track_admin',
-    first_name: data.account.firstName,
-    last_name: data.account.lastName,
-    email: data.account.email || null,
-    phone: data.account.phone || null,
-    avatar_url: null,
-  }
+  // STEP 4 — Create tenant membership
+  await admin
+    .from('tenant_memberships')
+    .insert({
+      profile_id: userId,
+      tenant_id: tenant.id,
+      role: 'track_admin',
+      status: 'active',
+    } as object)
 
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .insert(profileInsert as object)
-
-  if (profileError) {
-    return { error: profileError.message }
-  }
-
+  // STEP 5 — Create classes
   for (let i = 0; i < data.classes.length; i++) {
     const cls = data.classes[i]
-    const classInsert = {
+    await admin.from('classes').insert({
       tenant_id: tenant.id,
       name: cls.name,
       short_name: cls.shortName || null,
@@ -225,9 +223,14 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       max_weight: null,
       min_age: null,
       max_age: null,
-    }
-    await supabase.from('classes').insert(classInsert as object)
+    } as object)
   }
+
+  // Sign the user in so the session cookie is set before they hit the dashboard
+  await anonClient.auth.signInWithPassword({
+    email: data.account.email,
+    password: data.account.password,
+  })
 
   // Set the active tenant cookie so the dashboard immediately scopes to this track
   const cookieStore = await cookies()
