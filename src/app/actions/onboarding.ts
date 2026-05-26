@@ -96,7 +96,7 @@ export async function signUpUser(
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: firstName + ' ' + lastName },
+    user_metadata: { first_name: firstName, last_name: lastName },
   })
   if (error) {
     if (error.message.toLowerCase().includes('already')) {
@@ -196,7 +196,8 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     id: data.userId,
     tenant_id: tenant.id,
     role: 'track_admin',
-    full_name: data.account.firstName + ' ' + data.account.lastName,
+    first_name: data.account.firstName,
+    last_name: data.account.lastName,
     email: data.account.email || null,
     phone: data.account.phone || null,
     avatar_url: null,
