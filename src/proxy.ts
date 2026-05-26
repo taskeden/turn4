@@ -1,22 +1,49 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-function makeRedirect(url: URL, supabaseResponse: NextResponse): NextResponse {
-  const res = NextResponse.redirect(url)
-  supabaseResponse.cookies.getAll().forEach(cookie => {
-    res.cookies.set(cookie.name, cookie.value)
-  })
-  return res
+const DASHBOARD_PREFIXES = [
+  '/dashboard',
+  '/events',
+  '/drivers',
+  '/classes',
+  '/points',
+  '/financials',
+  '/settings',
+  '/race-night',
+  '/profile',
+  '/admin',
+  '/karts',
+]
+
+function isDashboardRoute(pathname: string): boolean {
+  return DASHBOARD_PREFIXES.some(
+    prefix => pathname === prefix || pathname.startsWith(prefix + '/'),
+  )
+}
+
+function isPublicRoute(pathname: string): boolean {
+  if (pathname === '/') return true
+  if (pathname === '/login') return true
+  if (pathname === '/signup') return true
+  if (pathname.startsWith('/onboarding')) return true
+  if (pathname.startsWith('/api/v1/')) return true
+  if (pathname.startsWith('/api/auth/')) return true
+  if (pathname.startsWith('/api/search')) return true
+  if (pathname.startsWith('/api/live/')) return true
+  if (pathname.startsWith('/api/timing/')) return true
+  if (pathname.startsWith('/driver/')) return true
+  // Every non-dashboard route is a public track/fan page
+  if (!isDashboardRoute(pathname)) return true
+  return false
 }
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // ── Env var check ────────────────────────────────────────────────────────────
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!supabaseUrl || !supabaseKey) {
-    console.error('[proxy] MISSING ENV VARS — NEXT_PUBLIC_SUPABASE_URL:', !!supabaseUrl, 'NEXT_PUBLIC_SUPABASE_ANON_KEY:', !!supabaseKey)
+    console.error('[proxy] MISSING ENV VARS')
   }
 
   let supabaseResponse = NextResponse.next({ request })
@@ -33,40 +60,34 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, options),
           )
         },
       },
-    }
+    },
   )
 
-  // Log which Supabase auth cookies are present in this request
-  const allCookieNames = request.cookies.getAll().map(c => c.name)
-  const sbCookieNames = allCookieNames.filter(n => n.startsWith('sb-') || n.includes('supabase'))
-  console.log('[proxy]', pathname, '| sb cookies:', sbCookieNames.length ? sbCookieNames : 'NONE')
+  const { data: { user } } = await supabase.auth.getUser()
 
-  const { data: { user }, error: getUserError } = await supabase.auth.getUser()
-  console.log('[proxy] getUser →', user?.id ?? null, '| error:', getUserError?.message ?? null)
-
-  const isAuthPage = pathname === '/login' || pathname === '/signup'
-
-  if (user && isAuthPage) {
-    return makeRedirect(new URL('/dashboard', request.url), supabaseResponse)
+  // Logged-in user on auth pages → send to dashboard
+  if (user && (pathname === '/login' || pathname === '/signup')) {
+    const redirect = NextResponse.redirect(new URL('/dashboard', request.url))
+    supabaseResponse.cookies.getAll().forEach(c => redirect.cookies.set(c.name, c.value))
+    return redirect
   }
 
-  const isDashboardRoute =
-    pathname === '/dashboard' ||
-    pathname.startsWith('/events') ||
-    pathname.startsWith('/drivers') ||
-    pathname.startsWith('/classes') ||
-    pathname.startsWith('/points') ||
-    pathname.startsWith('/financials') ||
-    pathname.startsWith('/settings') ||
-    pathname.startsWith('/race-night') ||
-    pathname.startsWith('/profile')
+  // Public routes → always allow through, no auth required
+  if (isPublicRoute(pathname)) {
+    return supabaseResponse
+  }
 
-  if (!user && isDashboardRoute) {
-    return makeRedirect(new URL('/login', request.url), supabaseResponse)
+  // Protected routes → require auth
+  if (!user) {
+    const loginUrl = new URL('/login', request.url)
+    loginUrl.searchParams.set('next', pathname)
+    const redirect = NextResponse.redirect(loginUrl)
+    supabaseResponse.cookies.getAll().forEach(c => redirect.cookies.set(c.name, c.value))
+    return redirect
   }
 
   return supabaseResponse

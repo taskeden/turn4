@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { getPositionSuffix } from '@/lib/utils'
 
@@ -8,7 +8,7 @@ export default async function PublicStandingsPage({
   params: Promise<{ trackSlug: string }>
 }) {
   const { trackSlug } = await params
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const { data: tenant } = await supabase
     .from('tenants')
