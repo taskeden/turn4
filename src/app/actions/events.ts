@@ -54,7 +54,7 @@ export async function createEvent(
     slug,
     description: description || null,
     event_type,
-    start_date: new Date(start_date).toISOString(),
+    event_date: new Date(start_date).toISOString(),
     end_date: null,
     gates_open_at: null,
     hot_laps_at: null,

@@ -181,6 +181,9 @@ export default async function EventsPage() {
   const supabase = createAdminClient()
   const activeTenantId = await getActiveTenantId()
 
+  const { data: tenantRow } = await supabase.from('tenants').select('name').eq('id', activeTenantId).single()
+  const tenantName = (tenantRow?.name as string | null) ?? 'My Track'
+
   const { data: rawEvents, error } = await supabase
     .from('events')
     .select(`
@@ -250,7 +253,7 @@ export default async function EventsPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-black text-white">Events</h1>
-          <p className="text-zinc-500 text-sm mt-1">2026 season schedule — YardKartz The Handle</p>
+          <p className="text-zinc-500 text-sm mt-1">{new Date().getFullYear()} season — {tenantName}</p>
         </div>
         <a
           href="/events/new"

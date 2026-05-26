@@ -184,7 +184,7 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       name: data.firstEvent.name,
       slug: eventSlug,
       event_type: 'points_race',
-      start_date: new Date(data.firstEvent.date).toISOString(),
+      event_date: new Date(data.firstEvent.date).toISOString(),
       status: 'draft',
       is_public: false,
       featured: false,

@@ -1,9 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { formatDateShort, getPositionSuffix } from '@/lib/utils'
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { EventActions } from './event-actions'
 import { RegistrationPanel } from './registration-panel'
-import { THE_HANDLE_TENANT } from '@/lib/constants/tenant'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
   heat: 'Heat Race',
@@ -27,8 +27,9 @@ export default async function EventDetailPage({
 }) {
   const { id } = await params
   const supabase = createAdminClient()
+  const activeTenantId = await getActiveTenantId()
 
-  const [eventResult, entriesResult, racesResult, eventClassesResult] = await Promise.all([
+  const [eventResult, entriesResult, racesResult, eventClassesResult, tenantResult] = await Promise.all([
     supabase.from('events').select('*').eq('id', id).single(),
     supabase
       .from('entries')
@@ -45,6 +46,7 @@ export default async function EventDetailPage({
       .select('*, classes(id, name, sort_order)')
       .eq('event_id', id)
       .order('created_at'),
+    supabase.from('tenants').select('slug').eq('id', activeTenantId).single(),
   ])
 
   if (!eventResult.data) notFound()
@@ -53,6 +55,7 @@ export default async function EventDetailPage({
   const entries = entriesResult.data ?? []
   const races = racesResult.data ?? []
   const eventClasses = eventClassesResult.data ?? []
+  const trackSlug = (tenantResult.data?.slug as string | null) ?? 'the-handle'
 
   const statusColor: Record<string, string> = {
     open: 'bg-green-950/60 text-green-400 border border-green-900/40',
@@ -83,8 +86,7 @@ export default async function EventDetailPage({
           <div>
             <h1 className="text-2xl font-black text-white">{event.name}</h1>
             <p className="text-zinc-500 mt-1">
-              {/* events table uses start_date */}
-              {formatDateShort((event as { start_date?: string }).start_date ?? null)}
+              {formatDateShort((event as { event_date?: string }).event_date ?? null)}
               <span className="mx-2">·</span>
               {EVENT_TYPE_LABEL[event.event_type] ?? event.event_type.replace(/_/g, ' ')}
               {entries.length > 0 && (
@@ -115,7 +117,7 @@ export default async function EventDetailPage({
       <RegistrationPanel
         eventId={event.id}
         eventSlug={(event as { slug?: string }).slug ?? null}
-        trackSlug={THE_HANDLE_TENANT.slug}
+        trackSlug={trackSlug}
         eventStatus={event.status}
         eventName={event.name}
         entries={entries as Parameters<typeof RegistrationPanel>[0]['entries']}
