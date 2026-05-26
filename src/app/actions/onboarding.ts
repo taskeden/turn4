@@ -165,10 +165,11 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
   const tenantInsert = {
     name: data.track.name,
     slug,
-    type: 'kart_track',
+    type: 'track',
     country: 'US',
     is_active: true,
-    surface: data.track.surface === 'both' ? 'dirt' : (data.track.surface as 'dirt' | 'asphalt' | 'concrete' | null),
+    plan: 'starter',
+    surface: (['dirt', 'asphalt', 'both'].includes(data.track.surface) ? data.track.surface : 'dirt') as 'dirt' | 'asphalt' | 'both',
     shape: 'oval',
     city: data.track.city || null,
     state: data.track.state || null,
