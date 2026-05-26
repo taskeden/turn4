@@ -31,10 +31,33 @@ export interface TrackData {
   slug: string
 }
 
+export interface SessionConfig {
+  enabled: boolean
+  laps: number
+}
+
+export interface FormatSessions {
+  hot_laps: SessionConfig
+  qualifying: SessionConfig
+  heat_races: SessionConfig
+  dash: SessionConfig
+  semi: SessionConfig
+  b_main: SessionConfig
+  c_main: SessionConfig
+  lcq: SessionConfig
+  consolation: SessionConfig
+  feature: SessionConfig
+}
+
 export interface FormatData {
-  raceFormat: string
-  heatLaps: string
-  featureLaps: string
+  sessions: FormatSessions
+  qualifyingMethod: string
+  invertOption: string
+  invertCustom: number
+  heatTransfers: number
+  bMainTransfers: number
+  cMainTransfers: number
+  lcqTransfers: number
   hasPointsSeason: boolean
   hasFinancialTracking: boolean
 }
@@ -65,6 +88,30 @@ export interface WizardState {
   firstEvent: FirstEventData
 }
 
+const DEFAULT_FORMAT: FormatData = {
+  sessions: {
+    hot_laps:    { enabled: true,  laps: 3 },
+    qualifying:  { enabled: false, laps: 2 },
+    heat_races:  { enabled: true,  laps: 10 },
+    dash:        { enabled: false, laps: 5 },
+    semi:        { enabled: false, laps: 12 },
+    b_main:      { enabled: true,  laps: 12 },
+    c_main:      { enabled: false, laps: 10 },
+    lcq:         { enabled: false, laps: 8 },
+    consolation: { enabled: false, laps: 8 },
+    feature:     { enabled: true,  laps: 20 },
+  },
+  qualifyingMethod: 'pill_draw',
+  invertOption: 'none',
+  invertCustom: 6,
+  heatTransfers: 6,
+  bMainTransfers: 4,
+  cMainTransfers: 4,
+  lcqTransfers: 2,
+  hasPointsSeason: true,
+  hasFinancialTracking: false,
+}
+
 const INITIAL_STATE: WizardState = {
   step: 1,
   userId: null,
@@ -75,19 +122,13 @@ const INITIAL_STATE: WizardState = {
     city: '',
     state: 'IN',
     surface: 'dirt',
-    length: '1/8',
+    length: '',
     primaryColor: '#22C55E',
     logoUrl: '',
     websiteUrl: '',
     slug: '',
   },
-  format: {
-    raceFormat: 'pill_heat_bmain_feature',
-    heatLaps: '8',
-    featureLaps: '20',
-    hasPointsSeason: true,
-    hasFinancialTracking: false,
-  },
+  format: DEFAULT_FORMAT,
   classes: [
     { localId: '1', name: 'Kid Kart', shortName: 'KID', color: '#6366f1' },
     { localId: '2', name: 'Box Stock Predator', shortName: 'BSP', color: '#f59e0b' },
@@ -104,7 +145,6 @@ const INITIAL_STATE: WizardState = {
   },
 }
 
-// Steps: 1=Account, 2=Track, 3=Format, 4=Classes, 5=Review
 const TOTAL_STEPS = 5
 
 export function Wizard() {
@@ -130,6 +170,8 @@ export function Wizard() {
             ...(parsed.account ?? prev.account),
             password: '',
           },
+          // If saved format is old shape (no sessions), reset to defaults
+          format: parsed.format?.sessions ? parsed.format : DEFAULT_FORMAT,
         }))
       }
     } catch {
@@ -196,7 +238,7 @@ export function Wizard() {
         name: '',
         date: '',
         entryFee: '',
-        featureLaps: state.format.featureLaps,
+        featureLaps: String(state.format.sessions.feature.laps),
         selectedClassNames: [],
       },
     })
@@ -207,7 +249,6 @@ export function Wizard() {
     }
     localStorage.removeItem('turn4_onboarding')
     setLaunchResult({ slug: result.slug! })
-    // Redirect to dashboard after a short delay
     setTimeout(() => router.push('/dashboard'), 2500)
   }
 

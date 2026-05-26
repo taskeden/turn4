@@ -26,10 +26,33 @@ export interface TrackData {
   slug: string
 }
 
+export interface SessionConfig {
+  enabled: boolean
+  laps: number
+}
+
+export interface FormatSessions {
+  hot_laps: SessionConfig
+  qualifying: SessionConfig
+  heat_races: SessionConfig
+  dash: SessionConfig
+  semi: SessionConfig
+  b_main: SessionConfig
+  c_main: SessionConfig
+  lcq: SessionConfig
+  consolation: SessionConfig
+  feature: SessionConfig
+}
+
 export interface FormatData {
-  raceFormat: string
-  heatLaps: string
-  featureLaps: string
+  sessions: FormatSessions
+  qualifyingMethod: string
+  invertOption: string
+  invertCustom: number
+  heatTransfers: number
+  bMainTransfers: number
+  cMainTransfers: number
+  lcqTransfers: number
   hasPointsSeason: boolean
   hasFinancialTracking: boolean
 }
@@ -111,12 +134,39 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     }
   }
 
+  // Build the settings JSONB — stores format config and anything that doesn't fit a DB column
+  const settings = {
+    track_length: data.track.length || null,
+    race_format: {
+      hot_laps:    data.format.sessions.hot_laps,
+      qualifying:  data.format.sessions.qualifying,
+      heat_races:  data.format.sessions.heat_races,
+      dash:        data.format.sessions.dash,
+      semi:        data.format.sessions.semi,
+      b_main:      data.format.sessions.b_main,
+      c_main:      data.format.sessions.c_main,
+      lcq:         data.format.sessions.lcq,
+      consolation: data.format.sessions.consolation,
+      feature:     data.format.sessions.feature,
+    },
+    qualifying_method: data.format.qualifyingMethod,
+    invert: data.format.invertOption,
+    invert_custom: data.format.invertCustom,
+    transfers: {
+      heat_to_feature: data.format.heatTransfers,
+      b_main_to_feature: data.format.bMainTransfers,
+      c_main_to_b_main: data.format.cMainTransfers,
+      lcq_to_feature: data.format.lcqTransfers,
+    },
+    has_points_season: data.format.hasPointsSeason,
+    has_financial_tracking: data.format.hasFinancialTracking,
+  }
+
   const tenantInsert = {
     name: data.track.name,
     slug,
-    track_type: 'dirt_oval',
+    type: 'kart_track',
     country: 'US',
-    timezone: 'America/Chicago',
     is_active: true,
     surface: data.track.surface === 'both' ? 'dirt' : (data.track.surface as 'dirt' | 'asphalt' | 'concrete' | null),
     shape: 'oval',
@@ -128,6 +178,7 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     email: data.account.email || null,
     description: null,
     primary_color: data.track.primaryColor || null,
+    settings,
   }
 
   const { data: tenant, error: tenantError } = await supabase
@@ -174,75 +225,6 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       max_age: null,
     }
     await supabase.from('classes').insert(classInsert as object)
-  }
-
-  if (!data.firstEvent.skip && data.firstEvent.name && data.firstEvent.date) {
-    const eventSlug = toSlug(data.firstEvent.name) + '-' + Date.now()
-
-    const eventInsert = {
-      tenant_id: tenant.id,
-      name: data.firstEvent.name,
-      slug: eventSlug,
-      event_type: 'points_race',
-      event_date: new Date(data.firstEvent.date).toISOString(),
-      status: 'draft',
-      is_public: false,
-      featured: false,
-      description: null,
-      end_date: null,
-      gates_open_at: null,
-      hot_laps_at: null,
-      racing_starts_at: null,
-      surface_condition: null,
-      weather_temp_f: null,
-      weather_notes: null,
-      registration_opens_at: null,
-      registration_closes_at: null,
-      max_entries: null,
-      pit_passes_available: null,
-      spectator_capacity: null,
-      pit_pass_price: null,
-      spectator_price: null,
-      spectator_price_child: null,
-      total_purse: null,
-      flyer_url: null,
-      hero_image_url: null,
-      sanctioning_body: null,
-      sanction_number: null,
-      notes: null,
-    }
-
-    const { data: event, error: eventError } = await supabase
-      .from('events')
-      .insert(eventInsert as object)
-      .select('id')
-      .single()
-
-    if (!eventError && event) {
-      const { data: createdClasses } = await supabase
-        .from('classes')
-        .select('id,name')
-        .eq('tenant_id', tenant.id)
-
-      if (createdClasses) {
-        for (const cls of createdClasses) {
-          const clsName = cls.name as string
-          if (data.firstEvent.selectedClassNames.includes(clsName)) {
-            const ecInsert = {
-              event_id: event.id,
-              tenant_id: tenant.id,
-              class_id: cls.id,
-              entry_fee: data.firstEvent.entryFee ? parseFloat(data.firstEvent.entryFee) : null,
-              max_entries: null,
-              laps: data.firstEvent.featureLaps ? parseInt(data.firstEvent.featureLaps, 10) : null,
-              purse: null,
-              session_minutes: null,
-            }
-            await supabase.from('event_classes').insert(ecInsert as object)
-          }
-        }
-      }
-    }
   }
 
   // Set the active tenant cookie so the dashboard immediately scopes to this track

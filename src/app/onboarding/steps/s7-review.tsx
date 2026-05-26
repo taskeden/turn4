@@ -1,6 +1,6 @@
 'use client'
 
-import type { WizardState } from '../wizard'
+import type { WizardState, FormatSessions } from '../wizard'
 
 interface Props {
   state: WizardState
@@ -11,14 +11,28 @@ interface Props {
   accentColor: string
 }
 
-const FORMAT_LABELS: Record<string, string> = {
-  pill_heat_bmain_feature: 'Pill Draw → Heats → B-Main → Feature',
-  pill_heat_feature: 'Pill Draw → Heats → Feature',
-  feature_only: 'Feature Only',
+const SESSION_LABELS: Partial<Record<keyof FormatSessions, string>> = {
+  hot_laps: 'Hot Laps',
+  qualifying: 'Qualifying',
+  heat_races: 'Heats',
+  dash: 'Dash',
+  semi: 'Semi',
+  b_main: 'B-Main',
+  c_main: 'C-Main',
+  lcq: 'LCQ',
+  consolation: 'Consolation',
+  feature: 'Feature',
 }
+
+const SESSION_ORDER: (keyof FormatSessions)[] = [
+  'hot_laps', 'qualifying', 'heat_races', 'dash', 'semi',
+  'b_main', 'c_main', 'lcq', 'consolation', 'feature',
+]
 
 export function S7Review({ state, onBack, onLaunch, launching, error, accentColor }: Props) {
   const { track, format, classes, firstEvent, account } = state
+
+  const enabledSessions = SESSION_ORDER.filter(k => format.sessions[k]?.enabled)
 
   return (
     <div className="flex items-start justify-center min-h-screen p-6 pt-16">
@@ -27,10 +41,11 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
           ← Back
         </button>
 
-        <h2 className="text-2xl font-black text-white mb-1">Review & launch</h2>
+        <h2 className="text-2xl font-black text-white mb-1">Review &amp; launch</h2>
         <p className="text-zinc-500 text-sm mb-8">Everything look right? Let&apos;s go.</p>
 
         <div className="space-y-3">
+          {/* Track */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Track</p>
             <div className="space-y-1">
@@ -39,10 +54,14 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
               {(track.city || track.state) && (
                 <p className="text-xs text-zinc-500">{[track.city, track.state].filter(Boolean).join(', ')}</p>
               )}
-              <div className="flex items-center gap-3 mt-2">
+              <div className="flex items-center gap-3 mt-2 flex-wrap">
                 <span className="text-xs text-zinc-500 capitalize">{track.surface}</span>
-                <span className="text-zinc-700">·</span>
-                <span className="text-xs text-zinc-500">{track.length}</span>
+                {track.length && (
+                  <>
+                    <span className="text-zinc-700">·</span>
+                    <span className="text-xs text-zinc-500">{track.length}</span>
+                  </>
+                )}
                 <span className="text-zinc-700">·</span>
                 <div className="flex items-center gap-1">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: track.primaryColor }} />
@@ -52,20 +71,32 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
             </div>
           </div>
 
+          {/* Format */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Format</p>
-            <div className="space-y-1">
-              <p className="text-sm text-white">{FORMAT_LABELS[format.raceFormat] ?? format.raceFormat}</p>
-              <div className="flex gap-4 mt-1">
-                {format.raceFormat !== 'feature_only' && (
-                  <span className="text-xs text-zinc-500">Heats: {format.heatLaps} laps</span>
-                )}
-                <span className="text-xs text-zinc-500">Feature: {format.featureLaps} laps</span>
-                <span className="text-xs text-zinc-500">Points: {format.hasPointsSeason ? 'Yes' : 'No'}</span>
-              </div>
+            <div className="flex flex-wrap gap-2">
+              {enabledSessions.map(key => {
+                const session = format.sessions[key]
+                return (
+                  <span
+                    key={key}
+                    className="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 flex items-center gap-1.5"
+                  >
+                    <span className="font-semibold">{SESSION_LABELS[key]}</span>
+                    <span className="text-zinc-600">{session.laps}L</span>
+                  </span>
+                )
+              })}
+            </div>
+            <div className="flex gap-4 mt-3">
+              <span className="text-xs text-zinc-500">Points: {format.hasPointsSeason ? 'Yes' : 'No'}</span>
+              {format.heatTransfers > 0 && format.sessions.heat_races.enabled && (
+                <span className="text-xs text-zinc-500">Transfers: {format.heatTransfers} from heats</span>
+              )}
             </div>
           </div>
 
+          {/* Classes */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Classes ({classes.length})</p>
             <div className="flex flex-wrap gap-2">
@@ -78,23 +109,7 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
             </div>
           </div>
 
-          <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">First Event</p>
-            {firstEvent.skip ? (
-              <p className="text-sm text-zinc-500">No first event set up</p>
-            ) : (
-              <div className="space-y-1">
-                <p className="text-sm text-white font-semibold">{firstEvent.name || '—'}</p>
-                {firstEvent.date && (
-                  <p className="text-xs text-zinc-500">{new Date(firstEvent.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                )}
-                {firstEvent.entryFee && (
-                  <p className="text-xs text-zinc-500">Entry fee: ${firstEvent.entryFee}</p>
-                )}
-              </div>
-            )}
-          </div>
-
+          {/* Account */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Account</p>
             <div className="space-y-1">
