@@ -2,7 +2,6 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { type TrackOption } from '@/components/track-selector'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { DashboardLayoutClient } from '@/components/dashboard-layout-client'
 
 export default async function DashboardLayout({
@@ -28,6 +27,11 @@ export default async function DashboardLayout({
   // Check impersonation (admin only)
   const impersonatingId = cookieStore.get('impersonating_tenant_id')?.value ?? null
   const isImpersonating = profile?.role === 'admin' && !!impersonatingId
+
+  // Platform admin with no impersonation has no business on /dashboard
+  if (profile?.role === 'admin' && !isImpersonating) {
+    redirect('/admin')
+  }
 
   let tracks: TrackOption[] = []
 
@@ -66,14 +70,8 @@ export default async function DashboardLayout({
     }
   }
 
-  if (tracks.length === 0) {
-    tracks = [{
-      id: THE_HANDLE_TENANT_ID,
-      name: 'YardKartz — The Handle',
-      track_type: 'dirt_oval',
-      primary_color: '#22C55E',
-    }]
-  }
+  // No track found and not impersonating — nothing to show
+  if (tracks.length === 0) redirect('/admin')
 
   const activeTenantId = isImpersonating
     ? impersonatingId!

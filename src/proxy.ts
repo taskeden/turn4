@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 
 const DASHBOARD_PREFIXES = [
@@ -82,15 +83,18 @@ export async function proxy(request: NextRequest) {
     return makeRedirect(loginUrl.toString(), request, supabaseResponse)
   }
 
-  // ── Authenticated: fetch role for routing decisions ──────────────────────────
-  // Uses anon client — users can read their own profile row via RLS
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-
-  const role = profile?.role as string | undefined
+  // ── Authenticated: fetch role using service key (bypasses RLS) ──────────────
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  let role: string | undefined
+  if (supabaseUrl && serviceKey) {
+    const db = createServiceClient(supabaseUrl, serviceKey)
+    const { data: profile } = await db
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+    role = profile?.role as string | undefined
+  }
 
   // ── Platform admin → lives at /admin ────────────────────────────────────────
   if (role === 'admin') {
