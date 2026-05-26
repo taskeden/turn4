@@ -21,8 +21,8 @@ export default async function AdminPage() {
     admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
     admin.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
     admin.from('events').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
-    admin.from('results').select('*', { count: 'exact', head: true }).eq('is_official', true),
-    admin.from('tenants').select('id, name, slug, city, state, primary_color, is_active, plan, created_at').order('created_at', { ascending: false }),
+    admin.from('results').select('*', { count: 'exact', head: true }),
+    admin.from('tenants').select('id, name, slug, city, state, primary_color, is_active, created_at').order('created_at', { ascending: false }),
     admin.from('drivers').select('id, first_name, last_name, created_at').order('created_at', { ascending: false }).limit(10),
   ])
 
@@ -58,7 +58,7 @@ export default async function AdminPage() {
             { label: 'Active Tracks', value: tracksCount ?? 0 },
             { label: 'Total Drivers', value: driversCount ?? 0 },
             { label: 'Race Nights Run', value: racesCount ?? 0 },
-            { label: 'Official Results', value: resultsCount ?? 0 },
+            { label: 'Total Results', value: resultsCount ?? 0 },
           ].map(stat => (
             <div key={stat.label} className="bg-gray-900 border border-gray-800 rounded-xl p-6">
               <div className="text-4xl font-bold mb-2 text-[#22C55E]">
@@ -108,14 +108,9 @@ export default async function AdminPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-600 bg-gray-800 px-2 py-1 rounded">
-                      {(track.plan as string | null) ?? 'free'}
-                    </span>
-                    <a href={`/${track.slug as string}`} className="text-green-500 text-xs hover:text-green-400">
-                      View →
-                    </a>
-                  </div>
+                  <a href={`/${track.slug as string}`} className="text-green-500 text-xs hover:text-green-400 flex-shrink-0">
+                    View →
+                  </a>
                 </div>
               ))}
               {(!tracks || tracks.length === 0) && (
