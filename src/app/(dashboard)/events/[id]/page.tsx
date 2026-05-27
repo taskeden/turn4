@@ -4,6 +4,7 @@ import { formatDateShort, getPositionSuffix } from '@/lib/utils'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { EventActions } from './event-actions'
 import { RegistrationPanel } from './registration-panel'
+import { NotifyPanel } from './notify-panel'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
   heat: 'Heat Race',
@@ -57,6 +58,14 @@ export default async function EventDetailPage({
   const eventClasses = eventClassesResult.data ?? []
   const trackSlug = (tenantResult.data?.slug as string | null) ?? 'the-handle'
 
+  // Count entries that have an email in their notes JSON
+  const emailCount = entries.filter(e => {
+    try {
+      const n = JSON.parse((e as { notes?: string }).notes ?? '{}') as Record<string, unknown>
+      return typeof n.email === 'string' && n.email.includes('@')
+    } catch { return false }
+  }).length
+
   const statusColor: Record<string, string> = {
     open: 'bg-green-950/60 text-green-400 border border-green-900/40',
     in_progress: 'bg-yellow-950/60 text-yellow-400 border border-yellow-900/40',
@@ -95,6 +104,7 @@ export default async function EventDetailPage({
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
+            <NotifyPanel eventId={event.id} eventName={event.name} emailCount={emailCount} />
             <a href={`/events/${event.id}/settings`} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-colors">
               ⚙ Settings
             </a>
@@ -134,6 +144,19 @@ export default async function EventDetailPage({
             const raceLabel = RACE_TYPE_LABEL[race.race_type] ?? race.race_type.replace(/_/g, ' ')
             const isFeature = race.race_type === 'feature'
 
+            // Hard charger: most positions gained (starting - finishing), feature only, not P1
+            let hardChargerDriverId: string | null = null
+            if (isFeature) {
+              let maxGain = 0
+              for (const r of results as { driver_id?: string; starting_position?: number | null; finishing_position?: number | null }[]) {
+                const gain = (r.starting_position ?? 0) - (r.finishing_position ?? 0)
+                if (gain > maxGain && r.finishing_position != null && r.starting_position != null && r.finishing_position > 1) {
+                  maxGain = gain
+                  hardChargerDriverId = r.driver_id ?? null
+                }
+              }
+            }
+
             return (
               <div
                 key={race.id}
@@ -149,6 +172,14 @@ export default async function EventDetailPage({
                     {race.scheduled_laps && (
                       <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
                     )}
+                    {hardChargerDriverId && (() => {
+                      const hc = (results as { driver_id?: string; drivers?: { first_name: string; last_name: string } | null }[]).find(r => r.driver_id === hardChargerDriverId)
+                      return hc?.drivers ? (
+                        <span className="text-[10px] font-black text-[#F5C518] bg-[#F5C518]/10 border border-[#F5C518]/25 px-2 py-0.5 rounded-full">
+                          🔥 HC: {hc.drivers.first_name} {hc.drivers.last_name}
+                        </span>
+                      ) : null
+                    })()}
                   </div>
                   <span className={`text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide ${
                     race.race_status === 'completed' ? 'text-zinc-500 bg-zinc-800' :
@@ -176,6 +207,7 @@ export default async function EventDetailPage({
                     <tbody className="divide-y divide-white/[0.03]">
                       {results.map((result: {
                         id: string
+                        driver_id?: string
                         finishing_position: number | null
                         laps_completed: number
                         status: string
@@ -183,8 +215,9 @@ export default async function EventDetailPage({
                         drivers: { first_name: string; last_name: string } | null
                       }) => {
                         const isWinner = result.finishing_position === 1 && isFeature
+                        const isHC = isFeature && result.driver_id === hardChargerDriverId
                         return (
-                          <tr key={result.id} className={isWinner ? 'bg-yellow-950/20' : ''}>
+                          <tr key={result.id} className={isWinner ? 'bg-yellow-950/20' : isHC ? 'bg-[#F5C518]/5' : ''}>
                             <td className="px-6 py-3">
                               <span className={`font-bold ${isWinner ? 'text-yellow-400' : result.finishing_position && result.finishing_position <= 3 ? 'text-white' : 'text-zinc-500'}`}>
                                 {result.finishing_position
@@ -196,6 +229,7 @@ export default async function EventDetailPage({
                               <span className={`font-semibold ${isWinner ? 'text-yellow-300' : 'text-white'}`}>
                                 {result.drivers ? `${result.drivers.first_name} ${result.drivers.last_name}` : 'Unknown'}
                               </span>
+                              {isHC && <span className="ml-2 text-[10px] font-black text-[#F5C518] bg-[#F5C518]/15 px-1.5 py-0.5 rounded uppercase">HC</span>}
                             </td>
                             <td className="px-6 py-3 text-right text-zinc-500">{result.laps_completed}</td>
                             {isFeature && (

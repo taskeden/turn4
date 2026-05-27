@@ -122,45 +122,90 @@ export default async function PublicResultsPage({
         )}
 
         {/* Traditional race results */}
-        {!isKartEvent && allRaces.map((race) => (
+        {!isKartEvent && allRaces.map((race) => {
+          // @ts-ignore
+          const sortedResults = [...(race.results ?? [])].sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
+          const isFeature = race.race_type === 'feature'
+
+          // Hard charger: most positions gained (starting_pos - finishing_pos), feature only
+          let hardChargerId: string | null = null
+          if (isFeature) {
+            let maxGain = 0
+            for (const r of sortedResults) {
+              // @ts-ignore
+              const gain = (r.starting_position ?? 0) - (r.finishing_position ?? 0)
+              // @ts-ignore
+              if (gain > maxGain && r.finishing_position != null && r.starting_position != null && r.finishing_position > 1) {
+                maxGain = gain
+                // @ts-ignore
+                hardChargerId = r.driver_id ?? null
+              }
+            }
+          }
+
+          return (
           <div key={race.id} className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden mb-4">
-            <div className="px-6 py-4 border-b border-zinc-800">
+            <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
               <h2 className="text-base font-semibold capitalize">
                 {/* @ts-ignore */}
                 {race.event_classes?.classes?.name} — {race.race_type.replace(/_/g, ' ')}
               </h2>
+              {hardChargerId && (() => {
+                // @ts-ignore
+                const hc = sortedResults.find(r => r.driver_id === hardChargerId)
+                if (!hc) return null
+                return (
+                  <span className="text-xs font-bold text-[#F5C518] bg-[#F5C518]/10 border border-[#F5C518]/30 px-2.5 py-1 rounded-full">
+                    {/* @ts-ignore */}
+                    🔥 HC: {hc.drivers?.first_name} {hc.drivers?.last_name}
+                  </span>
+                )
+              })()}
             </div>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-800">
                   <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider w-12">Pos</th>
+                  {isFeature && <th className="text-left px-4 py-3 text-xs font-medium text-zinc-600 uppercase tracking-wider w-12">Start</th>}
                   <th className="text-left px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Driver</th>
                   <th className="text-right px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Best Lap</th>
                   <th className="text-right px-6 py-3 text-xs font-medium text-zinc-400 uppercase tracking-wider">Laps</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800">
-                {/* @ts-ignore */}
-                {(race.results ?? [])
-                  .sort((a: { finishing_position: number }, b: { finishing_position: number }) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
-                  .map((result: { id: string; finishing_position: number | null; best_lap: number | null; laps_completed: number; drivers: { first_name: string; last_name: string } }) => (
-                    <tr key={result.id} className={result.finishing_position === 1 ? 'bg-yellow-950/20' : ''}>
-                      <td className="px-6 py-3 font-medium text-zinc-400">
-                        {result.finishing_position ? getPositionSuffix(result.finishing_position) : '—'}
-                      </td>
-                      <td className="px-6 py-3 text-white font-medium">
-                        {result.drivers?.first_name} {result.drivers?.last_name}
-                      </td>
-                      <td className="px-6 py-3 text-right font-mono text-zinc-300">
-                        {result.best_lap ? formatLapTime(Number(result.best_lap)) : '—'}
-                      </td>
-                      <td className="px-6 py-3 text-right text-zinc-400">{result.laps_completed}</td>
-                    </tr>
-                  ))}
+                {sortedResults.map((result) => {
+                  // @ts-ignore
+                  const isHC = result.driver_id === hardChargerId
+                  return (
+                  // @ts-ignore
+                  <tr key={result.id} className={result.finishing_position === 1 ? 'bg-yellow-950/20' : isHC ? 'bg-[#F5C518]/5' : ''}>
+                    <td className="px-6 py-3 font-medium text-zinc-400">
+                      {/* @ts-ignore */}
+                      {result.finishing_position ? getPositionSuffix(result.finishing_position) : '—'}
+                    </td>
+                    {isFeature && (
+                      // @ts-ignore
+                      <td className="px-4 py-3 text-zinc-600 text-xs">{result.starting_position ?? '—'}</td>
+                    )}
+                    <td className="px-6 py-3 text-white font-medium flex items-center gap-2">
+                      {/* @ts-ignore */}
+                      {result.drivers?.first_name} {result.drivers?.last_name}
+                      {isHC && <span className="text-[10px] font-black text-[#F5C518] bg-[#F5C518]/15 px-1.5 py-0.5 rounded uppercase tracking-wide">HC</span>}
+                    </td>
+                    <td className="px-6 py-3 text-right font-mono text-zinc-300">
+                      {/* @ts-ignore */}
+                      {result.best_lap ? formatLapTime(Number(result.best_lap)) : '—'}
+                    </td>
+                    {/* @ts-ignore */}
+                    <td className="px-6 py-3 text-right text-zinc-400">{result.laps_completed}</td>
+                  </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
-        ))}
+          )
+        })}
       </main>
     </div>
   )
