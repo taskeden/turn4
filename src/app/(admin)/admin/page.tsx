@@ -71,7 +71,7 @@ export default async function AdminOverviewPage() {
             href={s.href}
             className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 hover:border-zinc-600 transition-colors group"
           >
-            <p className="text-4xl font-black text-[#22C55E] tabular-nums mb-2 group-hover:scale-105 transition-transform origin-left">
+            <p className="text-4xl font-black text-[#E8651A] tabular-nums mb-2 group-hover:scale-105 transition-transform origin-left">
               {s.value.toLocaleString()}
             </p>
             <p className="text-zinc-400 text-sm">{s.label}</p>
@@ -88,7 +88,7 @@ export default async function AdminOverviewPage() {
             { label: 'New Drivers', value: newDriversMonth ?? 0 },
             { label: 'New Events', value: newEventsMonth ?? 0 },
           ].map((s) => (
-            <div key={s.label} className="bg-zinc-950 border border-zinc-800 rounded-xl p-5 flex items-center justify-between">
+            <div key={s.label} className="bg-[#111111] border border-zinc-800 rounded-xl p-5 flex items-center justify-between">
               <p className="text-zinc-500 text-sm">{s.label}</p>
               <p className="text-2xl font-black text-white tabular-nums">{s.value}</p>
             </div>
@@ -100,7 +100,7 @@ export default async function AdminOverviewPage() {
       <div>
         <h2 className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-3">Quick Actions</h2>
         <div className="flex flex-wrap gap-3">
-          <a href="/onboarding" className="bg-[#22C55E] hover:bg-[#16a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors">
+          <a href="/onboarding" className="bg-[#E8651A] hover:bg-[#16a34a] text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors">
             + Onboard New Track
           </a>
           <a href="/admin/announcements" className="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors">
@@ -130,7 +130,7 @@ export default async function AdminOverviewPage() {
                 <div className="flex items-center gap-2 mb-1">
                   <div
                     className="w-2 h-2 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: ev.tenants?.primary_color ?? '#22C55E' }}
+                    style={{ backgroundColor: ev.tenants?.primary_color ?? '#E8651A' }}
                   />
                   <p className="text-xs text-zinc-500 truncate">{ev.tenants?.name ?? 'Unknown track'}</p>
                 </div>
@@ -177,7 +177,7 @@ export default async function AdminOverviewPage() {
                 <div className="flex items-center gap-2">
                   <div
                     className="w-2 h-2 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: (t.primary_color as string | null) ?? '#22C55E' }}
+                    style={{ backgroundColor: (t.primary_color as string | null) ?? '#E8651A' }}
                   />
                   <div>
                     <p className="text-sm font-semibold text-white">{t.name as string}</p>
@@ -188,7 +188,7 @@ export default async function AdminOverviewPage() {
                     )}
                   </div>
                 </div>
-                <a href={`/${t.slug as string}`} className="text-xs text-[#22C55E] hover:text-green-400">
+                <a href={`/${t.slug as string}`} className="text-xs text-[#E8651A] hover:text-green-400">
                   View →
                 </a>
               </div>

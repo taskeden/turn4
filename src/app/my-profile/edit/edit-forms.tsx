@@ -10,7 +10,7 @@ interface Car { id: string; car_number: string; color: string | null; make: stri
 
 function Toast({ msg, error }: { msg: string; error?: boolean }) {
   return (
-    <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-2xl ${error ? 'bg-red-900 text-red-100 border border-red-700' : 'bg-[#22C55E] text-black'}`}>
+    <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-2xl ${error ? 'bg-red-900 text-red-100 border border-red-700' : 'bg-[#E8651A] text-black'}`}>
       {msg}
     </div>
   )
@@ -28,8 +28,8 @@ export function EditForms({ driver, car }: { driver: Driver; car: Car | null }) 
   const [personalPending, startPersonal] = useTransition()
 
   // Kart state
-  const [color, setColor] = useState(car?.color ?? '#22C55E')
-  const [hexInput, setHexInput] = useState(car?.color ?? '#22C55E')
+  const [color, setColor] = useState(car?.color ?? '#E8651A')
+  const [hexInput, setHexInput] = useState(car?.color ?? '#E8651A')
   const [make, setMake] = useState(car?.make ?? '')
   const [kartToast, setKartToast] = useState<{ msg: string; error?: boolean } | null>(null)
   const [kartPending, startKart] = useTransition()
@@ -64,7 +64,7 @@ export function EditForms({ driver, car }: { driver: Driver; car: Car | null }) 
     })
   }
 
-  const inputCls = 'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#22C55E] transition-colors'
+  const inputCls = 'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
   const labelCls = 'block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider'
 
   return (
@@ -119,7 +119,7 @@ export function EditForms({ driver, car }: { driver: Driver; car: Car | null }) 
           <button
             onClick={savePersonal}
             disabled={personalPending}
-            className="bg-[#22C55E] hover:bg-green-400 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
+            className="bg-[#E8651A] hover:bg-green-400 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
           >
             {personalPending ? 'Saving...' : 'Save Personal Info'}
           </button>
@@ -153,7 +153,7 @@ export function EditForms({ driver, car }: { driver: Driver; car: Car | null }) 
                 className={`${inputCls} w-36 font-mono`}
                 value={hexInput}
                 onChange={e => syncHex(e.target.value)}
-                placeholder="#22C55E"
+                placeholder="#E8651A"
                 maxLength={7}
               />
             </div>
@@ -167,7 +167,7 @@ export function EditForms({ driver, car }: { driver: Driver; car: Car | null }) 
           <button
             onClick={saveKart}
             disabled={kartPending}
-            className="bg-[#22C55E] hover:bg-green-400 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
+            className="bg-[#E8651A] hover:bg-green-400 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
           >
             {kartPending ? 'Saving...' : 'Save Kart Info'}
           </button>

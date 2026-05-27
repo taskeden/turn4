@@ -10,12 +10,6 @@ const NAV_ITEMS = [
     path: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
   },
   {
-    href: '/race-night',
-    label: 'Race Night',
-    path: 'M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z',
-    accent: true,
-  },
-  {
     href: '/events',
     label: 'Events',
     path: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5',
@@ -41,11 +35,6 @@ const NAV_ITEMS = [
     path: 'M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941',
   },
   {
-    href: '/profile',
-    label: 'My Profile',
-    path: 'M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z',
-  },
-  {
     href: '/settings',
     label: 'Settings',
     path: 'M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
@@ -62,8 +51,8 @@ export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksPr
   const isSidebar = variant === 'sidebar'
 
   return (
-    <nav className={`flex-1 py-4 space-y-0.5 ${isSidebar ? 'px-2 lg:px-3' : 'px-3'}`}>
-      {NAV_ITEMS.map(({ href, label, path, accent }) => {
+    <nav className={`flex-1 py-3 space-y-0.5 ${isSidebar ? 'px-2 lg:px-3' : 'px-3'}`}>
+      {NAV_ITEMS.map(({ href, label, path }) => {
         const isActive = href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(href)
         return (
           <Link
@@ -71,32 +60,33 @@ export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksPr
             href={href}
             title={isSidebar ? label : undefined}
             onClick={onNavigate}
-            className={`flex items-center rounded-lg text-sm transition-all group ${
+            className={`flex items-center rounded text-sm transition-all group ${
               isSidebar
                 ? 'gap-3 py-2.5 justify-center lg:justify-start lg:px-3'
                 : 'gap-3 px-3 py-2.5'
-            } ${
-              isActive
-                ? 'bg-white/5 text-white'
-                : accent
-                  ? 'text-[#22C55E] hover:text-red-300 hover:bg-[#22C55E]/5'
-                  : 'text-zinc-500 hover:text-white hover:bg-white/5'
             }`}
+            style={
+              isActive
+                ? { background: 'rgba(232,101,26,0.12)', color: '#F5F0E8' }
+                : { color: 'rgba(232,224,208,0.45)' }
+            }
           >
             <svg
-              className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                isActive ? 'text-[#22C55E]' : accent ? 'text-[#22C55E]' : 'text-zinc-600 group-hover:text-zinc-400'
-              }`}
-              fill={accent && !isActive ? 'currentColor' : 'none'}
+              className="w-4 h-4 flex-shrink-0 transition-colors"
+              style={{ color: isActive ? '#E8651A' : 'rgba(232,224,208,0.35)' }}
+              fill="none"
               viewBox="0 0 24 24"
-              stroke={accent && !isActive ? 'none' : 'currentColor'}
+              stroke="currentColor"
               strokeWidth={1.5}
             >
               <path strokeLinecap="round" strokeLinejoin="round" d={path} />
             </svg>
             <span className={`font-medium ${isSidebar ? 'hidden lg:inline' : ''}`}>{label}</span>
             {isActive && (
-              <span className={`w-1.5 h-1.5 rounded-full bg-[#22C55E] flex-shrink-0 ${isSidebar ? 'hidden lg:flex ml-auto' : 'ml-auto'}`} />
+              <span
+                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isSidebar ? 'hidden lg:flex ml-auto' : 'ml-auto'}`}
+                style={{ background: '#E8651A' }}
+              />
             )}
           </Link>
         )

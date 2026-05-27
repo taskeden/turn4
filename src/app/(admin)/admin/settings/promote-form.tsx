@@ -36,7 +36,7 @@ export function PromoteSuperAdminForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="bg-[#22C55E] hover:bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors flex-shrink-0"
+        className="bg-[#E8651A] hover:bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors flex-shrink-0"
       >
         {isPending ? 'Promoting…' : 'Promote'}
       </button>

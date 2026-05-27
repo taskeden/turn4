@@ -66,7 +66,7 @@ export async function GET(request: Request) {
       id: raw.id,
       name: `${raw.first_name} ${raw.last_name}`,
       carNumber: car?.car_number ?? null,
-      carColor: car?.color ?? '#22C55E',
+      carColor: car?.color ?? '#E8651A',
       trackName: track?.name ?? null,
       trackSlug: track?.slug ?? null,
     }

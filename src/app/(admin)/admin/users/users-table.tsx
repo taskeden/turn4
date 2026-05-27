@@ -119,7 +119,7 @@ function UserActions({ user }: { user: UserRow }) {
                     onClick={() => handleRoleChange(r)}
                     className={`w-full text-left text-xs px-2 py-1.5 rounded transition-colors ${
                       user.role === r
-                        ? 'text-[#22C55E] bg-[#22C55E]/10'
+                        ? 'text-[#E8651A] bg-[#E8651A]/10'
                         : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
                     }`}
                   >
@@ -207,7 +207,7 @@ export function UsersTable({ users, roleCounts }: { users: UserRow[]; roleCounts
             key={role}
             onClick={() => setRoleFilter(roleFilter === role ? 'all' : role)}
             className={`bg-zinc-900 border rounded-xl p-4 text-left transition-all ${
-              roleFilter === role ? 'border-[#22C55E]/40 bg-[#22C55E]/5' : 'border-zinc-800 hover:border-zinc-700'
+              roleFilter === role ? 'border-[#E8651A]/40 bg-[#E8651A]/5' : 'border-zinc-800 hover:border-zinc-700'
             }`}
           >
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1.5">{ROLE_LABELS[role]}</p>

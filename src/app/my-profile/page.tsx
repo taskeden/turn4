@@ -71,7 +71,7 @@ export default async function MyProfilePage() {
   if (!driver) redirect('/drivers/join')
 
   const car = carRes.data as { id: string; car_number: string; color: string | null; make: string | null } | null
-  const carColor = (car?.color as string) || '#22C55E'
+  const carColor = (car?.color as string) || '#E8651A'
   const carNumber = (car?.car_number as string) || '?'
 
   type ResultRow = {
@@ -101,10 +101,10 @@ export default async function MyProfilePage() {
   const publicUrl = `${siteUrl}/driver/${driverId}`
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#1A1A1A]">
 
       {/* ── Hero ── */}
-      <div className="relative" style={{ background: `linear-gradient(135deg, ${carColor}15 0%, #0a0a0a 55%)` }}>
+      <div className="relative" style={{ background: `linear-gradient(135deg, ${carColor}15 0%, #1A1A1A 55%)` }}>
         <div className="max-w-4xl mx-auto px-6 pt-10 pb-8">
           <div className="flex flex-col sm:flex-row items-start gap-8">
             {/* Number / photo */}
@@ -147,7 +147,7 @@ export default async function MyProfilePage() {
               <div className="flex flex-wrap items-center gap-3 mt-5">
                 <a
                   href="/my-profile/edit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#22C55E] text-[#22C55E] text-sm font-bold rounded-lg hover:bg-[#22C55E] hover:text-black transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#E8651A] text-[#E8651A] text-sm font-bold rounded-lg hover:bg-[#E8651A] hover:text-black transition-colors"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
@@ -196,7 +196,7 @@ export default async function MyProfilePage() {
                 <span className="text-zinc-600 text-xs font-mono">{carColor}</span>
               </div>
             </div>
-            <a href="/my-profile/edit#kart" className="text-sm text-[#22C55E] hover:text-green-400 transition-colors font-medium flex-shrink-0">
+            <a href="/my-profile/edit#kart" className="text-sm text-[#E8651A] hover:text-green-400 transition-colors font-medium flex-shrink-0">
               Edit →
             </a>
           </div>
@@ -208,7 +208,7 @@ export default async function MyProfilePage() {
           {standings.length > 0 ? (
             <div className="space-y-3">
               {standings.map((s, i) => {
-                const trackColor = (s.tenants?.primary_color as string) ?? '#22C55E'
+                const trackColor = (s.tenants?.primary_color as string) ?? '#E8651A'
                 return (
                   <div
                     key={i}
@@ -233,7 +233,7 @@ export default async function MyProfilePage() {
                       {s.tenants && (
                         <a
                           href={`/${s.tenants.slug}/standings`}
-                          className="text-xs text-[#22C55E] hover:text-green-400 transition-colors font-medium whitespace-nowrap"
+                          className="text-xs text-[#E8651A] hover:text-green-400 transition-colors font-medium whitespace-nowrap"
                         >
                           Full Standings →
                         </a>
@@ -271,7 +271,7 @@ export default async function MyProfilePage() {
                       const pos = r.finishing_position
                       const posColor =
                         pos === 1 ? 'text-yellow-400' :
-                        pos != null && pos <= 3 ? 'text-[#22C55E]' :
+                        pos != null && pos <= 3 ? 'text-[#E8651A]' :
                         pos != null && pos <= 5 ? 'text-zinc-200' : 'text-zinc-500'
                       return (
                         <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
@@ -283,7 +283,7 @@ export default async function MyProfilePage() {
                           </td>
                           <td className="px-3 py-3 hidden sm:table-cell">
                             {event?.tenants && (
-                              <a href={`/${event.tenants.slug}`} className="text-xs text-zinc-400 hover:text-[#22C55E] transition-colors">
+                              <a href={`/${event.tenants.slug}`} className="text-xs text-zinc-400 hover:text-[#E8651A] transition-colors">
                                 {event.tenants.name}
                               </a>
                             )}

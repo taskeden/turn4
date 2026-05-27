@@ -20,7 +20,7 @@ export default function HeroBackground() {
       <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
-          backgroundImage: 'radial-gradient(circle, #22C55E 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(circle, #E8651A 1px, transparent 1px)',
           backgroundSize: '40px 40px',
         }}
       />
@@ -34,7 +34,7 @@ export default function HeroBackground() {
             width: `${line.width}px`,
             top: `${line.top}%`,
             left: '-350px',
-            background: 'linear-gradient(to right, transparent, #22C55E, transparent)',
+            background: 'linear-gradient(to right, transparent, #E8651A, transparent)',
             opacity: 0.12,
             animation: `turn4-speedline ${line.duration}s linear ${line.delay}s infinite`,
           }}
@@ -45,12 +45,12 @@ export default function HeroBackground() {
       <div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] opacity-[0.06]"
         style={{
-          background: 'radial-gradient(ellipse at center bottom, #22C55E, transparent 70%)',
+          background: 'radial-gradient(ellipse at center bottom, #E8651A, transparent 70%)',
         }}
       />
 
       {/* Dark fade at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#1A1A1A] to-transparent" />
     </div>
   )
 }

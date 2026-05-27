@@ -72,7 +72,7 @@ export default async function TracksPage() {
     slug: t.slug as string,
     city: t.city as string | null,
     state: t.state as string | null,
-    color: (t.primary_color as string | null) ?? '#22C55E',
+    color: (t.primary_color as string | null) ?? '#E8651A',
     surface: t.surface as string | null,
     shape: t.shape as string | null,
     website: t.website as string | null,
@@ -82,11 +82,11 @@ export default async function TracksPage() {
   }))
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <header className="border-b border-white/[0.05] bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
+      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
           <a href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
               <span className="text-black font-black text-[11px] tracking-tight">T4</span>
             </div>
             <span className="font-black text-white tracking-tight text-sm">TURN4</span>
@@ -107,7 +107,7 @@ export default async function TracksPage() {
 
       <main className="max-w-7xl mx-auto px-5 py-12">
         <div className="mb-10">
-          <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-2">Network</p>
+          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Network</p>
           <h1 className="text-4xl font-black text-white mb-3">
             Tracks on Turn4
           </h1>
@@ -121,7 +121,7 @@ export default async function TracksPage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#22C55E]">Turn4</span>
+          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
         </a>
       </footer>
     </div>

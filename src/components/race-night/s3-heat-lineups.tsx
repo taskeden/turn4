@@ -93,7 +93,7 @@ export function Stage3HeatLineups({ data }: Props) {
                       <button
                         onClick={() => buildHeats(ec)}
                         disabled={pending || classEntries.length === 0}
-                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25 disabled:opacity-40 transition-all"
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40 transition-all"
                       >
                         Generate
                       </button>

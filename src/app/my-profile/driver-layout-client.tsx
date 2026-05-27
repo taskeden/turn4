@@ -27,15 +27,15 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
   const pathname = usePathname()
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-56 flex-col bg-zinc-950 border-r border-white/[0.05] z-30">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 w-56 flex-col bg-[#111111] border-r border-white/[0.05] z-30">
         <div className="h-14 flex items-center px-5 border-b border-white/[0.05] gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center flex-shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center flex-shrink-0">
             <span className="text-black font-black text-[11px]">T4</span>
           </div>
           <span className="font-black text-white text-sm tracking-tight">TURN4</span>
-          <span className="ml-auto text-[9px] font-black tracking-wider uppercase text-[#22C55E] bg-[#22C55E]/10 border border-[#22C55E]/20 px-1.5 py-0.5 rounded">Driver</span>
+          <span className="ml-auto text-[9px] font-black tracking-wider uppercase text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-1.5 py-0.5 rounded">Driver</span>
         </div>
 
         <nav className="flex-1 py-4 px-3 space-y-0.5">
@@ -46,7 +46,7 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
                 key={item.href}
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  active ? 'text-[#22C55E] bg-[#22C55E]/10' : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
+                  active ? 'text-[#E8651A] bg-[#E8651A]/10' : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 {item.icon}
@@ -70,17 +70,17 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
       </aside>
 
       {/* Mobile top bar */}
-      <header className="md:hidden sticky top-0 z-40 border-b border-white/[0.05] bg-[#0a0a0a]/90 backdrop-blur-md">
+      <header className="md:hidden sticky top-0 z-40 border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 h-12">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#22C55E] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-[#E8651A] flex items-center justify-center">
               <span className="text-black font-black text-[10px]">T4</span>
             </div>
             <span className="text-xs font-black text-white">TURN4</span>
           </div>
           <div className="flex items-center gap-4">
             {NAV.slice(0, 2).map(item => (
-              <Link key={item.href} href={item.href} className={`${(item.exact ? pathname === item.href : pathname.startsWith(item.href)) ? 'text-[#22C55E]' : 'text-zinc-500'}`}>
+              <Link key={item.href} href={item.href} className={`${(item.exact ? pathname === item.href : pathname.startsWith(item.href)) ? 'text-[#E8651A]' : 'text-zinc-500'}`}>
                 {item.icon}
               </Link>
             ))}

@@ -76,11 +76,11 @@ export default async function ResultsPage() {
   type TenantShape = { id: string; name: string; slug: string; primary_color: string | null }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <header className="border-b border-white/[0.05] bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
+      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
           <a href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
               <span className="text-black font-black text-[11px] tracking-tight">T4</span>
             </div>
             <span className="font-black text-white tracking-tight text-sm">TURN4</span>
@@ -101,7 +101,7 @@ export default async function ResultsPage() {
 
       <main className="max-w-4xl mx-auto px-5 py-12">
         <div className="mb-10">
-          <p className="text-[11px] font-black text-[#22C55E] tracking-[0.18em] uppercase mb-2">Network</p>
+          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Network</p>
           <h1 className="text-4xl font-black text-white mb-3">Recent Results</h1>
           <p className="text-zinc-500 text-sm">Feature results across the Turn4 network</p>
         </div>
@@ -114,7 +114,7 @@ export default async function ResultsPage() {
           <div className="space-y-4">
             {events.map(ev => {
               const tenant = ev.tenants as unknown as TenantShape | null
-              const trackColor = tenant?.primary_color ?? '#22C55E'
+              const trackColor = tenant?.primary_color ?? '#E8651A'
               const featureRace = featureRaceByEventId[ev.id as string]
               const topResults = featureRace ? (resultsByRace[featureRace.id] ?? []) : []
               const winner = topResults[0] ?? null
@@ -135,7 +135,7 @@ export default async function ResultsPage() {
                         <span className="text-zinc-700">·</span>
                         <span className="text-[10px] text-zinc-500">{fmtDate(ev.event_date as string)}</span>
                       </div>
-                      <h3 className="font-black text-white text-sm leading-tight truncate group-hover:text-[#22C55E] transition-colors">
+                      <h3 className="font-black text-white text-sm leading-tight truncate group-hover:text-[#E8651A] transition-colors">
                         {ev.name as string}
                       </h3>
                     </div>
@@ -182,7 +182,7 @@ export default async function ResultsPage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#22C55E]">Turn4</span>
+          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
         </a>
       </footer>
     </div>

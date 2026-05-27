@@ -49,7 +49,7 @@ export default async function DashboardLayout({
         id: impTenant.id as string,
         name: impTenant.name as string,
         track_type: 'kart_track',
-        primary_color: (impTenant.primary_color as string | null) ?? '#22C55E',
+        primary_color: (impTenant.primary_color as string | null) ?? '#E8651A',
       }]
     }
   }
@@ -68,7 +68,7 @@ export default async function DashboardLayout({
         id: cookieTenant.id as string,
         name: cookieTenant.name as string,
         track_type: 'kart_track',
-        primary_color: (cookieTenant.primary_color as string | null) ?? '#22C55E',
+        primary_color: (cookieTenant.primary_color as string | null) ?? '#E8651A',
       }]
     }
   }

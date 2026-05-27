@@ -24,7 +24,7 @@ export function RegistrationForm({ tenant, event, classes, canRegister }: Props)
 
   if (state?.success) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
@@ -67,7 +67,7 @@ export function RegistrationForm({ tenant, event, classes, canRegister }: Props)
 
   if (!canRegister) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
           <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center mx-auto mb-6">
             <svg className="w-8 h-8 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -85,7 +85,7 @@ export function RegistrationForm({ tenant, event, classes, canRegister }: Props)
   const e = state?.fieldErrors ?? {}
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#1A1A1A]">
       {/* Header */}
       <div className="border-b border-white/[0.06]" style={{ background: 'linear-gradient(135deg, #F26419 0%, #c44e0e 100%)' }}>
         <div className="max-w-lg mx-auto px-4 py-5 flex items-center gap-3">

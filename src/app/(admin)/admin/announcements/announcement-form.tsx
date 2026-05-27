@@ -70,7 +70,7 @@ export function AnnouncementForm({ userId }: { userId: string }) {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Season finale schedule update"
             disabled={isPending}
-            className="w-full px-3 py-2.5 bg-zinc-950 border border-zinc-700 rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50"
+            className="w-full px-3 py-2.5 bg-[#111111] border border-zinc-700 rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50"
           />
         </div>
 
@@ -83,7 +83,7 @@ export function AnnouncementForm({ userId }: { userId: string }) {
             value={audience}
             onChange={(e) => setAudience(e.target.value as AudienceValue)}
             disabled={isPending}
-            className="w-full px-3 py-2.5 bg-zinc-950 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50"
+            className="w-full px-3 py-2.5 bg-[#111111] border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50"
           >
             {AUDIENCE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -104,7 +104,7 @@ export function AnnouncementForm({ userId }: { userId: string }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your announcement here..."
             disabled={isPending}
-            className="w-full px-3 py-2.5 bg-zinc-950 border border-zinc-700 rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50 resize-none"
+            className="w-full px-3 py-2.5 bg-[#111111] border border-zinc-700 rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors disabled:opacity-50 resize-none"
           />
         </div>
 

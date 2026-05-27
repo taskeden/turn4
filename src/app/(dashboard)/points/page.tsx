@@ -125,8 +125,8 @@ export default async function PointsPage() {
       </div>
 
       {narrative && (
-        <div className="bg-zinc-900/50 border border-[#22C55E]/20 rounded-2xl px-6 py-4">
-          <p className="text-[10px] font-bold text-[#22C55E]/60 uppercase tracking-widest mb-1">Season Narrative</p>
+        <div className="bg-zinc-900/50 border border-[#E8651A]/20 rounded-2xl px-6 py-4">
+          <p className="text-[10px] font-bold text-[#E8651A]/60 uppercase tracking-widest mb-1">Season Narrative</p>
           <p className="text-sm font-semibold text-zinc-200 leading-relaxed">{narrative}</p>
         </div>
       )}

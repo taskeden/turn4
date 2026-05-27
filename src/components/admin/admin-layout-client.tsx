@@ -102,12 +102,12 @@ function NavItem({
       href={href}
       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all relative group ${
         isActive
-          ? 'text-[#22C55E] bg-[#22C55E]/10'
+          ? 'text-[#E8651A] bg-[#E8651A]/10'
           : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
       }`}
     >
       {isActive && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#22C55E] rounded-r-full" />
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#E8651A] rounded-r-full" />
       )}
       <Icon className="w-4 h-4 flex-shrink-0" />
       <span>{label}</span>
@@ -122,18 +122,18 @@ export function AdminLayoutClient({ children, userEmail, userName }: Props) {
   const initial = (userName?.[0] ?? userEmail?.[0] ?? 'A').toUpperCase()
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex">
+    <div className="min-h-screen flex" style={{ background: '#1A1A1A' }}>
       {/* Sidebar */}
-      <aside className="w-60 flex-shrink-0 flex flex-col bg-zinc-950 border-r border-white/[0.05] fixed inset-y-0 left-0 z-30">
+      <aside className="w-60 flex-shrink-0 flex flex-col border-r border-white/[0.06] fixed inset-y-0 left-0 z-30" style={{ background: '#111111' }}>
         {/* Header */}
-        <div className="h-16 flex items-center px-5 border-b border-white/[0.05] gap-3 flex-shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-[#22C55E] flex items-center justify-center flex-shrink-0 shadow-lg shadow-[#22C55E]/20">
-            <span className="text-black font-black text-sm tracking-tight">T4</span>
+        <div className="h-16 flex items-center px-5 border-b border-white/[0.06] gap-3 flex-shrink-0">
+          <div className="w-9 h-9 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#E8651A' }}>
+            <span className="font-display text-white text-xl leading-none">T4</span>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-white font-black text-[15px] tracking-[0.1em] leading-none">TURN4</div>
-            <div className="text-[9px] font-bold tracking-[0.18em] uppercase leading-none mt-1 text-zinc-600">
-              Platform
+            <div className="font-display text-chalk text-2xl leading-none tracking-wide">TURN4</div>
+            <div className="text-[9px] font-bold tracking-[0.18em] uppercase leading-none mt-0.5" style={{ color: '#E8E0D0', opacity: 0.35 }}>
+              Platform Admin
             </div>
           </div>
           <span className="flex-shrink-0 text-[9px] font-black tracking-[0.14em] uppercase text-red-500 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded">

@@ -79,7 +79,7 @@ export default async function PublicDriverPage({
   ])
 
   const primaryCar = primaryCarRes.data
-  const carColor = (primaryCar?.color as string) ?? '#22C55E'
+  const carColor = (primaryCar?.color as string) ?? '#E8651A'
   const carNumber = (primaryCar?.car_number as string) ?? '?'
 
   type TrackEntry = { tenant_id: string; tenants: { id: string; name: string; slug: string } | null }
@@ -126,11 +126,11 @@ export default async function PublicDriverPage({
   const standings = (standingsRes.data ?? []) as unknown as StandingRow[]
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <header className="border-b border-white/[0.05] bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
+      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <a href="/" className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#22C55E] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-[#E8651A] flex items-center justify-center">
               <span className="text-black font-black text-[10px]">T4</span>
             </div>
             <span className="text-xs font-black text-zinc-400">TURN4</span>
@@ -192,7 +192,7 @@ export default async function PublicDriverPage({
             <p className="text-[10px] font-black text-zinc-600 uppercase tracking-widest mb-3">Tracks</p>
             <div className="flex flex-wrap gap-2">
               {tracks.map(t => (
-                <a key={t.id} href={`/${t.slug}`} className="text-xs font-bold px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-[#22C55E]/50 hover:text-white transition-colors">
+                <a key={t.id} href={`/${t.slug}`} className="text-xs font-bold px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-[#E8651A]/50 hover:text-white transition-colors">
                   {t.name}
                 </a>
               ))}
@@ -211,7 +211,7 @@ export default async function PublicDriverPage({
                   <span className="font-black text-lg tabular-nums w-6 text-zinc-400">{s.position ?? '—'}</span>
                   <div className="flex-1">
                     {s.tenants && (
-                      <a href={`/${s.tenants.slug}`} className="text-sm font-semibold text-white hover:text-[#22C55E] transition-colors">{s.tenants.name}</a>
+                      <a href={`/${s.tenants.slug}`} className="text-sm font-semibold text-white hover:text-[#E8651A] transition-colors">{s.tenants.name}</a>
                     )}
                   </div>
                   <span className="font-black text-white tabular-nums">{(s.points_total ?? 0).toLocaleString()} pts</span>
@@ -255,7 +255,7 @@ export default async function PublicDriverPage({
                         </td>
                         <td className="px-2 py-3 hidden sm:table-cell">
                           {event?.tenants && (
-                            <a href={`/${event.tenants.slug}`} className="text-xs text-zinc-400 hover:text-[#22C55E] transition-colors">{event.tenants.name}</a>
+                            <a href={`/${event.tenants.slug}`} className="text-xs text-zinc-400 hover:text-[#E8651A] transition-colors">{event.tenants.name}</a>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -281,7 +281,7 @@ export default async function PublicDriverPage({
 
       <footer className="border-t border-white/[0.05] py-6 px-4 text-center">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#22C55E]">Turn4</span>
+          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
         </a>
       </footer>
     </div>

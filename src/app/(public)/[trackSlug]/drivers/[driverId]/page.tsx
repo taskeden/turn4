@@ -41,7 +41,7 @@ export default async function PublicDriverPage({
   const wins = trackResults.filter(r => r.finishing_position === 1).length
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white">
+    <div className="min-h-screen bg-[#111111] text-white">
       <header className="border-b border-zinc-800">
         <div className="max-w-4xl mx-auto px-6 py-4">
           <a href={`/${trackSlug}`} className="text-sm text-zinc-500 hover:text-zinc-300">

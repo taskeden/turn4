@@ -67,7 +67,7 @@ export default async function LivePage({
             pos: l.starting_position,
             driverName: l.drivers ? `${l.drivers.first_name} ${l.drivers.last_name}` : 'Unknown',
             carNumber: car?.car_number ?? l.car_number ?? '?',
-            carColor: car?.color ?? '#22C55E',
+            carColor: car?.color ?? '#E8651A',
           }
         })
       initialRace = {
@@ -83,8 +83,8 @@ export default async function LivePage({
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <header className="border-b border-white/[0.05] bg-[#0a0a0a]/95 backdrop-blur-md sticky top-0 z-40">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
+      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/95 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
           <div>
             <h1 className="text-sm font-black text-white">{tenant.name as string}</h1>

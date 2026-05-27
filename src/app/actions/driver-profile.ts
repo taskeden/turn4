@@ -132,7 +132,7 @@ export async function createAndLinkDriver(
   await admin.from('cars').insert({
     driver_id: driver.id,
     car_number: '0',
-    color: '#22C55E',
+    color: '#E8651A',
     is_primary: true,
     is_active: true,
   } as object)

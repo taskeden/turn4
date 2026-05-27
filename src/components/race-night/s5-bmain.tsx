@@ -111,7 +111,7 @@ export function Stage5BMain({ data }: Props) {
                   )}
                   {(isLive || isCompleted) && !isActive && (
                     <button onClick={() => initDraft(race)}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25">
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25">
                       {isCompleted ? 'Edit Results' : 'Enter Results'}
                     </button>
                   )}
@@ -151,7 +151,7 @@ export function Stage5BMain({ data }: Props) {
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => submit(race.id)} disabled={pending}
-                      className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
+                      className="bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50">
                       {pending ? 'Saving…' : 'Save Results'}
                     </button>
                     <button onClick={() => setActiveRaceId(null)}
@@ -182,7 +182,7 @@ export function Stage5BMain({ data }: Props) {
 
               {/* Promote to Feature panel */}
               {isCompleted && !isActive && featureRace && !alreadyPromoted && (
-                <div className="px-5 py-4 border-t border-white/[0.04] bg-zinc-950/30">
+                <div className="px-5 py-4 border-t border-white/[0.04] bg-[#111111]/30">
                   <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-3">Add Transfers to Feature</p>
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ export function Stage5BMain({ data }: Props) {
                     <button
                       onClick={() => promoteToFeature(ecId, race.id)}
                       disabled={pending}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25 disabled:opacity-40"
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40"
                     >
                       {pending ? 'Adding…' : 'Add to Feature Lineup'}
                     </button>

@@ -142,7 +142,7 @@ function EventCard({ event, isPast }: { event: EventRow; isPast: boolean }) {
           {!isPast && (
             <a
               href={`/race-night/${event.id}`}
-              className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#22C55E] hover:bg-[#c0312a] px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#E8651A] hover:bg-[#c0312a] px-3 py-2 rounded-xl transition-colors"
             >
               <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
@@ -257,7 +257,7 @@ export default async function EventsPage() {
         </div>
         <a
           href="/events/new"
-          className="flex items-center gap-2 rounded-xl bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 text-sm transition-colors"
+          className="flex items-center gap-2 rounded-xl bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 text-sm transition-colors"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -271,7 +271,7 @@ export default async function EventsPage() {
           <p className="text-zinc-500 text-sm">No events scheduled yet.</p>
           <a
             href="/events/new"
-            className="inline-block mt-3 text-xs font-semibold text-[#22C55E] hover:text-red-400 transition-colors"
+            className="inline-block mt-3 text-xs font-semibold text-[#E8651A] hover:text-red-400 transition-colors"
           >
             Create your first event →
           </a>

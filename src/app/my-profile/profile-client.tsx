@@ -24,7 +24,7 @@ export function ProfileClient({ publicUrl, shareMode }: Props) {
     return (
       <button
         onClick={handleCopy}
-        className="w-full bg-[#22C55E] hover:bg-green-400 text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors"
+        className="w-full bg-[#E8651A] hover:bg-green-400 text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-colors"
       >
         {copied ? '✓ Copied!' : 'Copy Share Link'}
       </button>

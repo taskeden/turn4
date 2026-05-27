@@ -72,7 +72,7 @@ export default function HomeSearch() {
       <div className="relative">
         <div className="absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none">
           {loading ? (
-            <div className="w-5 h-5 border-2 border-zinc-600 border-t-[#22C55E] rounded-full animate-spin" />
+            <div className="w-5 h-5 border-2 border-zinc-600 border-t-[#E8651A] rounded-full animate-spin" />
           ) : (
             <svg className="w-5 h-5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -85,7 +85,7 @@ export default function HomeSearch() {
           onChange={e => setQuery(e.target.value)}
           onFocus={() => hasResults && setOpen(true)}
           placeholder="Search tracks, drivers..."
-          className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#22C55E] rounded-2xl pl-14 pr-6 py-5 text-white text-lg placeholder:text-zinc-600 outline-none transition-colors"
+          className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#E8651A] rounded-2xl pl-14 pr-6 py-5 text-white text-lg placeholder:text-zinc-600 outline-none transition-colors"
         />
       </div>
 
@@ -100,7 +100,7 @@ export default function HomeSearch() {
 
           {results.tracks.length > 0 && (
             <div>
-              <div className="px-5 py-2.5 bg-zinc-950/50 border-b border-zinc-800">
+              <div className="px-5 py-2.5 bg-[#111111]/50 border-b border-zinc-800">
                 <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Tracks</span>
               </div>
               {results.tracks.map(track => (
@@ -109,8 +109,8 @@ export default function HomeSearch() {
                   onClick={() => { router.push(`/${track.slug}`); setOpen(false); setQuery('') }}
                   className="w-full flex items-center gap-4 px-5 py-4 hover:bg-zinc-800 transition-colors text-left group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#22C55E]/10 border border-[#22C55E]/20 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="w-9 h-9 rounded-xl bg-[#E8651A]/10 border border-[#E8651A]/20 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <circle cx="12" cy="12" r="3" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
                     </svg>
@@ -123,7 +123,7 @@ export default function HomeSearch() {
                       </p>
                     )}
                   </div>
-                  <span className="text-xs text-zinc-600 group-hover:text-[#22C55E] transition-colors flex-shrink-0">View →</span>
+                  <span className="text-xs text-zinc-600 group-hover:text-[#E8651A] transition-colors flex-shrink-0">View →</span>
                 </button>
               ))}
             </div>
@@ -131,7 +131,7 @@ export default function HomeSearch() {
 
           {results.drivers.length > 0 && (
             <div className={results.tracks.length > 0 ? 'border-t border-zinc-800' : ''}>
-              <div className="px-5 py-2.5 bg-zinc-950/50 border-b border-zinc-800">
+              <div className="px-5 py-2.5 bg-[#111111]/50 border-b border-zinc-800">
                 <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Drivers</span>
               </div>
               {results.drivers.map(driver => {
@@ -162,7 +162,7 @@ export default function HomeSearch() {
                         <p className="text-xs text-zinc-500 mt-0.5">{driver.trackName}</p>
                       )}
                     </div>
-                    <span className="text-xs text-zinc-600 group-hover:text-[#22C55E] transition-colors flex-shrink-0">View →</span>
+                    <span className="text-xs text-zinc-600 group-hover:text-[#E8651A] transition-colors flex-shrink-0">View →</span>
                   </button>
                 )
               })}

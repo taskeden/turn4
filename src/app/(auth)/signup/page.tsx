@@ -8,7 +8,7 @@ export default async function SignupPage() {
   if (user) redirect('/dashboard')
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+    <div className="min-h-screen flex items-center justify-center bg-[#111111]">
       <div className="w-full max-w-md px-6 py-10">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-white tracking-tight">Turn4</h1>

@@ -46,10 +46,10 @@ export default async function DriversJoinPage() {
   }))
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-start pt-16 px-4">
+    <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col items-center justify-start pt-16 px-4">
       <div className="w-full max-w-lg">
         <div className="flex items-center gap-2 mb-8">
-          <div className="w-7 h-7 rounded-lg bg-[#22C55E] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
             <span className="text-black font-black text-[11px]">T4</span>
           </div>
           <span className="font-black text-white tracking-tight">TURN4</span>

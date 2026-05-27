@@ -45,7 +45,7 @@ export function TracksTable({ tracks }: { tracks: TrackRow[] }) {
         </div>
         <Link
           href="/onboarding"
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16a34a] text-black text-sm font-bold rounded-lg transition-colors flex-shrink-0 mt-1"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#E8651A] hover:bg-[#16a34a] text-black text-sm font-bold rounded-lg transition-colors flex-shrink-0 mt-1"
         >
           + Add Track
         </Link>
@@ -74,7 +74,7 @@ export function TracksTable({ tracks }: { tracks: TrackRow[] }) {
             {!search && (
               <Link
                 href="/onboarding"
-                className="inline-block mt-4 px-4 py-2 bg-[#22C55E] hover:bg-[#16a34a] text-black text-sm font-bold rounded-lg transition-colors"
+                className="inline-block mt-4 px-4 py-2 bg-[#E8651A] hover:bg-[#16a34a] text-black text-sm font-bold rounded-lg transition-colors"
               >
                 Add First Track
               </Link>
@@ -121,8 +121,8 @@ export function TracksTable({ tracks }: { tracks: TrackRow[] }) {
                   </td>
                   <td className="px-4 py-4">
                     {track.is_active ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#22C55E] bg-[#22C55E]/10 border border-[#22C55E]/20 px-2 py-0.5 rounded">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-2 py-0.5 rounded">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
                         Active
                       </span>
                     ) : (

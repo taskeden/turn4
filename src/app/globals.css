@@ -1,29 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #080808;
-  --foreground: #ededed;
+  /* Turn4 Racing Color Palette */
+  --color-racing-orange: #E8651A;
+  --color-chalk: #F5F0E8;
+  --color-asphalt: #1A1A1A;
+  --color-pit-gray: #2D2D2D;
+  --color-dust: #E8E0D0;
+  --color-racing-yellow: #F5C518;
+  --color-caution-red: #CC2222;
+  --color-green-flag: #2D5A1B;
+
+  --background: #1A1A1A;
+  --foreground: #F5F0E8;
 }
 
 @theme inline {
-  --color-brand: #22C55E;
+  /* Brand colors */
+  --color-brand: #E8651A;
+  --color-racing-orange: #E8651A;
+  --color-chalk: #F5F0E8;
+  --color-asphalt: #1A1A1A;
+  --color-pit-gray: #2D2D2D;
+  --color-dust: #E8E0D0;
+  --color-racing-yellow: #F5C518;
+  --color-caution-red: #CC2222;
+  --color-green-flag: #2D5A1B;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Fonts */
+  --font-display: var(--font-bebas-neue);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', Arial, sans-serif);
 }
 
-@keyframes turn4-speedline {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(calc(100vw + 400px)); }
+/* Bebas Neue utility */
+.font-display {
+  font-family: var(--font-bebas-neue, 'Bebas Neue', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.04em;
+}
+
+/* Checkered flag divider — CSS only */
+.checkered-divider {
+  height: 8px;
+  background-image:
+    repeating-conic-gradient(#E8E0D0 0% 25%, transparent 0% 50%) 0 0 / 8px 8px;
+  opacity: 0.15;
+}
+
+/* Diagonal racing stripe accent */
+.racing-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(232, 101, 26, 0.08) 8px,
+    rgba(232, 101, 26, 0.08) 16px
+  );
+}
+
+/* Dirt texture overlay for hero sections */
+.dirt-texture {
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(232, 101, 26, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(245, 197, 24, 0.04) 0%, transparent 50%),
+    linear-gradient(180deg, #1A1A1A 0%, #111111 100%);
+}
+
+/* Scoreboard number style */
+.scoreboard {
+  font-family: var(--font-bebas-neue, 'Bebas Neue', monospace);
+  font-variant-numeric: tabular-nums;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+@keyframes turn4-pulse-orange {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-race-pulse {
+  animation: turn4-pulse-orange 1.5s ease-in-out infinite;
 }

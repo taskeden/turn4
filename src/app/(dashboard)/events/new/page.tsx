@@ -25,13 +25,13 @@ export default function NewEventPage() {
 
           <div>
             <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-              Event Name <span className="text-[#22C55E]">*</span>
+              Event Name <span className="text-[#E8651A]">*</span>
             </label>
             <input
               name="name"
               type="text"
               placeholder="Saturday Night Points Race"
-              className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent transition-shadow ${
+              className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] focus:border-transparent transition-shadow ${
                 fe.name ? 'border-red-500' : 'border-zinc-700'
               }`}
             />
@@ -44,7 +44,7 @@ export default function NewEventPage() {
               <select
                 name="event_type"
                 defaultValue="points_race"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
               >
                 <option value="points_race">Points Race Night</option>
                 <option value="test_and_tune">Test &amp; Tune</option>
@@ -56,12 +56,12 @@ export default function NewEventPage() {
 
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                Date &amp; Time <span className="text-[#22C55E]">*</span>
+                Date &amp; Time <span className="text-[#E8651A]">*</span>
               </label>
               <input
                 name="event_date"
                 type="datetime-local"
-                className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E] ${
+                className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] ${
                   fe.event_date ? 'border-red-500' : 'border-zinc-700'
                 }`}
               />
@@ -80,7 +80,7 @@ export default function NewEventPage() {
                   step="0.01"
                   min="0"
                   placeholder="25.00"
-                  className="w-full rounded-xl bg-zinc-800 border border-zinc-700 pl-8 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
+                  className="w-full rounded-xl bg-zinc-800 border border-zinc-700 pl-8 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
                 />
               </div>
             </div>
@@ -91,7 +91,7 @@ export default function NewEventPage() {
                 type="number"
                 min="1"
                 placeholder="60"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function NewEventPage() {
               name="description"
               rows={3}
               placeholder="Optional — shown on the public event page..."
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E] resize-none"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
             />
           </div>
         </div>
@@ -125,7 +125,7 @@ export default function NewEventPage() {
             type="submit"
             disabled={isPending}
             className="rounded-xl text-white font-bold px-6 py-2.5 text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ background: '#22C55E' }}
+            style={{ background: '#E8651A' }}
           >
             {isPending ? 'Creating…' : 'Create Event'}
           </button>

@@ -33,7 +33,7 @@ function toDateOnly(iso: unknown): string {
 }
 
 const inputCls =
-  'w-full bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#22C55E]/40'
+  'w-full bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/40'
 const labelCls = 'block text-xs font-semibold text-zinc-400 mb-1.5'
 
 function Toggle({
@@ -47,7 +47,7 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors flex-shrink-0 ${checked ? 'bg-[#22C55E]' : 'bg-zinc-700'}`}
+      className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors flex-shrink-0 ${checked ? 'bg-[#E8651A]' : 'bg-zinc-700'}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-1'}`}
@@ -528,7 +528,7 @@ export function EventSettingsForm({
               return (
                 <div
                   key={ecId}
-                  className="bg-zinc-950/50 border border-white/[0.06] rounded-lg overflow-hidden"
+                  className="bg-[#111111]/50 border border-white/[0.06] rounded-lg overflow-hidden"
                 >
                   <div className="px-4 py-3 border-b border-white/[0.06]">
                     <p className="text-sm font-bold text-white">{className}</p>
@@ -746,28 +746,28 @@ export function EventSettingsForm({
           />
         </Field>
         <div className="grid grid-cols-2 gap-4 pt-2">
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">Allow walk-up registration on race night</p>
             <Toggle
               checked={form.allow_walkup_registration}
               onChange={(v) => upd({ allow_walkup_registration: v })}
             />
           </div>
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">Require emergency contact</p>
             <Toggle
               checked={form.require_emergency_contact}
               onChange={(v) => upd({ require_emergency_contact: v })}
             />
           </div>
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">Require driver weight</p>
             <Toggle
               checked={form.require_weight}
               onChange={(v) => upd({ require_weight: v })}
             />
           </div>
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">Require transponder ID</p>
             <Toggle
               checked={form.require_transponder}
@@ -812,11 +812,11 @@ export function EventSettingsForm({
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">B-Main</p>
             <Toggle checked={form.has_bmain} onChange={(v) => upd({ has_bmain: v })} />
           </div>
-          <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
             <p className="text-xs font-medium text-zinc-300">Dash</p>
             <Toggle checked={form.has_dash} onChange={(v) => upd({ has_dash: v })} />
           </div>
@@ -902,7 +902,7 @@ export function EventSettingsForm({
             />
           </Field>
         </div>
-        <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+        <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
           <p className="text-sm font-medium text-zinc-300">Series Event</p>
           <Toggle
             checked={form.is_series_event}
@@ -956,7 +956,7 @@ export function EventSettingsForm({
             placeholder="https://facebook.com/events/..."
           />
         </Field>
-        <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+        <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
           <div>
             <p className="text-sm font-medium text-zinc-300">Featured on Turn4 network</p>
             <p className="text-xs text-zinc-500">Highlighted in the event discovery feed</p>
@@ -975,7 +975,7 @@ export function EventSettingsForm({
       </Section>
 
       <Section id="section-9" title="Notifications">
-        <div className="flex items-center justify-between bg-zinc-950/40 rounded-lg px-4 py-3">
+        <div className="flex items-center justify-between bg-[#111111]/40 rounded-lg px-4 py-3">
           <div>
             <p className="text-sm font-medium text-zinc-300">Enable Reminders</p>
             <p className="text-xs text-zinc-500">Send automatic reminder to registered drivers</p>
@@ -1020,14 +1020,14 @@ export function EventSettingsForm({
           <h2 className="text-sm font-bold text-white">Registration Page Preview</h2>
         </div>
         <div className="p-6">
-          <div className="bg-zinc-950 border border-white/[0.06] rounded-xl p-6 space-y-5">
+          <div className="bg-[#111111] border border-white/[0.06] rounded-xl p-6 space-y-5">
             <div>
               <h3 className="text-2xl font-black text-white">{form.name || 'Event Name'}</h3>
               {form.subtitle && (
                 <p className="text-zinc-400 mt-1">{form.subtitle}</p>
               )}
               {form.start_date && (
-                <p className="text-[#22C55E] text-sm font-semibold mt-2">
+                <p className="text-[#E8651A] text-sm font-semibold mt-2">
                   {formatDateNice(form.start_date)}
                 </p>
               )}
@@ -1087,7 +1087,7 @@ export function EventSettingsForm({
             )}
 
             <div className="border-t border-white/[0.06] pt-4">
-              <div className="w-full py-3 rounded-lg bg-[#22C55E] text-white text-center font-bold text-sm cursor-not-allowed opacity-80">
+              <div className="w-full py-3 rounded-lg bg-[#E8651A] text-white text-center font-bold text-sm cursor-not-allowed opacity-80">
                 Register Now
               </div>
               <p className="text-center text-xs text-zinc-600 mt-2">Preview only — not interactive</p>
@@ -1096,7 +1096,7 @@ export function EventSettingsForm({
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-52 right-0 z-40 bg-zinc-950/95 backdrop-blur border-t border-white/[0.06] px-8 py-4">
+      <div className="fixed bottom-0 left-52 right-0 z-40 bg-[#111111]/95 backdrop-blur border-t border-white/[0.06] px-8 py-4">
         <div className="max-w-5xl flex items-center justify-between">
           <div className="text-xs text-zinc-500">
             {saving
@@ -1134,7 +1134,7 @@ export function EventSettingsForm({
               type="button"
               onClick={doSave}
               disabled={saving}
-              className="font-bold px-5 py-2 rounded-lg bg-[#22C55E] text-white hover:bg-[#c0312a] transition-colors disabled:opacity-50 text-sm"
+              className="font-bold px-5 py-2 rounded-lg bg-[#E8651A] text-white hover:bg-[#c0312a] transition-colors disabled:opacity-50 text-sm"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>

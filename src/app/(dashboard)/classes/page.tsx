@@ -26,7 +26,7 @@ export default async function ClassesPage() {
         </div>
         <button
           className="rounded-xl text-white font-bold px-4 py-2 text-sm transition-colors"
-          style={{ background: '#22C55E' }}
+          style={{ background: '#E8651A' }}
         >
           Add Class
         </button>

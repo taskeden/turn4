@@ -144,7 +144,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
               onClick={() => setRaceTypeFilter(opt.value)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 raceTypeFilter === opt.value
-                  ? 'bg-[#22C55E] text-black'
+                  ? 'bg-[#E8651A] text-black'
                   : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600'
               }`}
             >
@@ -230,7 +230,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
                     {/* Payout */}
                     <td className="px-6 py-4 text-right">
                       {payout ? (
-                        <span className="text-sm font-bold text-[#22C55E] tabular-nums">{payout}</span>
+                        <span className="text-sm font-bold text-[#E8651A] tabular-nums">{payout}</span>
                       ) : (
                         <span className="text-zinc-600 text-sm">—</span>
                       )}

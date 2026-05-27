@@ -175,7 +175,7 @@ export function DriversTable({ drivers, trackOptions }: Props) {
                   <td className="px-6 py-4 text-right">
                     <Link
                       href={`/driver/${driver.id}`}
-                      className="text-xs font-semibold text-[#22C55E] hover:text-green-400 transition-colors"
+                      className="text-xs font-semibold text-[#E8651A] hover:text-green-400 transition-colors"
                     >
                       View Profile →
                     </Link>

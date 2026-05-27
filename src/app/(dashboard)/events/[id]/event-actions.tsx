@@ -68,7 +68,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
         {/* Start Race Night — always visible */}
         <a
           href={`/race-night/${eventId}`}
-          className="flex items-center gap-2 bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
+          className="flex items-center gap-2 bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
@@ -112,7 +112,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
                 type="text"
                 value={entryForm.firstName}
                 onChange={e => setEntryForm(f => ({ ...f, firstName: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="First"
               />
             </div>
@@ -122,7 +122,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
                 type="text"
                 value={entryForm.lastName}
                 onChange={e => setEntryForm(f => ({ ...f, lastName: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="Last"
               />
             </div>
@@ -132,7 +132,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
                 type="text"
                 value={entryForm.carNumber}
                 onChange={e => setEntryForm(f => ({ ...f, carNumber: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="e.g. 7"
               />
             </div>
@@ -161,7 +161,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
             <button
               onClick={submitEntry}
               disabled={pending || eventClasses.length === 0}
-              className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50"
+              className="bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50"
             >
               {pending ? 'Adding…' : 'Add Entry'}
             </button>

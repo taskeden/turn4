@@ -54,7 +54,7 @@ export default async function AdminSettingsPage() {
         </div>
 
         {/* Add super admin */}
-        <div className="px-6 py-5 border-t border-zinc-800 bg-zinc-950/40">
+        <div className="px-6 py-5 border-t border-zinc-800 bg-[#111111]/40">
           <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Promote to Super Admin</p>
           <PromoteSuperAdminForm />
         </div>

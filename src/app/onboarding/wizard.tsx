@@ -123,7 +123,7 @@ const INITIAL_STATE: WizardState = {
     state: 'IN',
     surface: 'dirt',
     length: '',
-    primaryColor: '#22C55E',
+    primaryColor: '#E8651A',
     logoUrl: '',
     websiteUrl: '',
     slug: '',
@@ -240,10 +240,10 @@ export function Wizard() {
     setTimeout(() => router.push('/dashboard'), 2500)
   }
 
-  const accentColor = state.track.primaryColor || '#22C55E'
+  const accentColor = state.track.primaryColor || '#E8651A'
 
   return (
-    <div style={{ '--accent': accentColor } as React.CSSProperties} className="min-h-screen bg-[#080808] text-white">
+    <div style={{ '--accent': accentColor } as React.CSSProperties} className="min-h-screen bg-[#1A1A1A] text-white">
       <style>{`
         .step-enter {
           animation: stepEnter 0.2s ease-out;

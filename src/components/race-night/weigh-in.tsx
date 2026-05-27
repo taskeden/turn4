@@ -77,9 +77,9 @@ export function WeighIn({ raceType, drivers, savedResults, onSave }: Props) {
     <div className={`border rounded-xl overflow-hidden mt-4 ${
       allPassed ? 'border-green-900/30 bg-green-950/5' :
       anyFailed ? 'border-red-900/30' :
-      'border-[#22C55E]/20 bg-zinc-900/60'
+      'border-[#E8651A]/20 bg-zinc-900/60'
     }`}>
-      <div className="px-5 py-3 border-b border-[#22C55E]/10 flex items-center gap-2">
+      <div className="px-5 py-3 border-b border-[#E8651A]/10 flex items-center gap-2">
         <span className="text-lg">⚖️</span>
         <h3 className="text-sm font-bold text-white">Weigh-In</h3>
         <span className="text-xs text-zinc-500 ml-1">Top {topN} to scales</span>
@@ -111,7 +111,7 @@ export function WeighIn({ raceType, drivers, savedResults, onSave }: Props) {
                     placeholder="lbs"
                     value={r?.weight ?? ''}
                     onChange={e => setWeight(driver.driverId, e.target.value)}
-                    className="bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-1.5 text-sm text-white w-20 text-center focus:outline-none focus:border-[#22C55E]/40"
+                    className="bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-1.5 text-sm text-white w-20 text-center focus:outline-none focus:border-[#E8651A]/40"
                   />
                   {driver.classMinWeight && (
                     <span className="text-xs text-zinc-600">min {driver.classMinWeight} lbs</span>
@@ -162,7 +162,7 @@ export function WeighIn({ raceType, drivers, savedResults, onSave }: Props) {
         <button
           onClick={handleSave}
           disabled={pending}
-          className="text-xs font-bold px-4 py-2 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25 disabled:opacity-40 transition-all"
+          className="text-xs font-bold px-4 py-2 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40 transition-all"
         >
           {pending ? 'Saving…' : 'Save Weigh-In'}
         </button>

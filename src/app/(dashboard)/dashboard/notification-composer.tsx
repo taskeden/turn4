@@ -86,7 +86,7 @@ export function NotificationComposer({ trackName, driverCount }: Props) {
                 <select
                   value={audience}
                   onChange={e => setAudience(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
                 >
                   <option value="all">All drivers ({driverCount})</option>
                   <option value="next">Drivers registered for next event</option>
@@ -105,7 +105,7 @@ export function NotificationComposer({ trackName, driverCount }: Props) {
                   onChange={e => setMessage(e.target.value)}
                   maxLength={160}
                   placeholder="Type your message..."
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#22C55E] resize-none"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
                 />
               </div>
 
@@ -121,7 +121,7 @@ export function NotificationComposer({ trackName, driverCount }: Props) {
                   <button
                     onClick={handleSend}
                     disabled={pending || !message.trim()}
-                    className="flex-1 bg-[#22C55E] hover:brightness-110 text-white font-black py-3 rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="flex-1 bg-[#E8651A] hover:brightness-110 text-white font-black py-3 rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {pending ? (
                       <>

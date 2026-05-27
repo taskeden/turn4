@@ -7,7 +7,7 @@ export default async function RaceNightLayout({ children }: { children: React.Re
   if (!user) redirect('/login')
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
       {children}
     </div>
   )

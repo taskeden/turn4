@@ -64,7 +64,7 @@ export default async function PublicTrackPage({
   const tenantId = tenant.id as string
   const today = new Date().toISOString().slice(0, 10)
   const yearStart = `${new Date().getFullYear()}-01-01`
-  const color = (tenant.primary_color as string | null) ?? '#22C55E'
+  const color = (tenant.primary_color as string | null) ?? '#E8651A'
 
   // Fetch tenant_config for social links
   const { data: tenantConfigRow } = await admin
@@ -209,10 +209,10 @@ export default async function PublicTrackPage({
     }))
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#1A1A1A] text-white">
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/[0.06]" style={{ borderBottomColor: `${color}20` }}>
+      <header className="sticky top-0 z-40 bg-[#1A1A1A]/95 backdrop-blur-md border-b border-white/[0.06]" style={{ borderBottomColor: `${color}20` }}>
         <div className="max-w-4xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -531,7 +531,7 @@ export default async function PublicTrackPage({
       <footer className="border-t border-white/[0.05] mt-8 py-6 px-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-            Powered by <span className="font-bold text-[#22C55E]">Turn4</span>
+            Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
           </a>
           <p className="text-[11px] text-zinc-700 italic">Racing Never Stops</p>
         </div>

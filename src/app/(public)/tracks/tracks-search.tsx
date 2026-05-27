@@ -62,7 +62,7 @@ export default function TracksSearch({
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by track name, city, or state…"
-            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#22C55E]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function TracksSearch({
               {/* Track name + location */}
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-black text-white text-lg leading-tight truncate group-hover:text-[#22C55E] transition-colors">
+                  <h3 className="font-black text-white text-lg leading-tight truncate group-hover:text-[#E8651A] transition-colors">
                     {track.name}
                   </h3>
                   {(track.city || track.state) && (

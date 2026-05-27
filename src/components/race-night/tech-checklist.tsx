@@ -66,7 +66,7 @@ export function TechChecklist({ entryId, driverName, carNumber, initialState = {
 
       {/* Checklist */}
       {expanded && (
-        <div className="bg-zinc-950/60">
+        <div className="bg-[#111111]/60">
           <div className="divide-y divide-white/[0.03]">
             {TECH_CHECKLIST.map(item => {
               const result = state[item.id] ?? null
@@ -116,7 +116,7 @@ export function TechChecklist({ entryId, driverName, carNumber, initialState = {
             <button
               onClick={save}
               disabled={pending}
-              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25 disabled:opacity-40 transition-all"
+              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40 transition-all"
             >
               {pending ? 'Saving…' : 'Save'}
             </button>

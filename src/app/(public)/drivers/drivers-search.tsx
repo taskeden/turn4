@@ -45,7 +45,7 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by name or car number…"
-            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#22C55E]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
 
                 {/* Info */}
                 <div className="px-3 py-3 border-t border-zinc-800">
-                  <p className="font-bold text-white text-sm leading-tight truncate group-hover:text-[#22C55E] transition-colors">
+                  <p className="font-bold text-white text-sm leading-tight truncate group-hover:text-[#E8651A] transition-colors">
                     {d.firstName} {d.lastName}
                   </p>
                   {location && (

@@ -59,7 +59,7 @@ export async function GET(
         pos: l.starting_position,
         driverName: l.drivers ? `${l.drivers.first_name} ${l.drivers.last_name}` : 'Unknown',
         carNumber: car?.car_number ?? l.car_number ?? '?',
-        carColor: car?.color ?? '#22C55E',
+        carColor: car?.color ?? '#E8651A',
       }
     })
 

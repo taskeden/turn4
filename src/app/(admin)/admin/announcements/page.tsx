@@ -96,7 +96,7 @@ export default async function AnnouncementsPage() {
             </code>{' '}
             table does not exist yet. Run the following SQL in Supabase to create it:
           </p>
-          <pre className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 text-[12px] font-mono text-zinc-300 overflow-x-auto whitespace-pre">
+          <pre className="bg-[#111111] border border-zinc-800 rounded-lg p-4 text-[12px] font-mono text-zinc-300 overflow-x-auto whitespace-pre">
             {MIGRATION_SQL}
           </pre>
         </div>

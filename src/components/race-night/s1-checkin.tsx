@@ -234,7 +234,7 @@ export function Stage1Checkin({ data }: Props) {
               placeholder="Search driver or car #..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#22C55E]/50 w-56"
+              className="bg-zinc-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/50 w-56"
             />
           )}
           <button
@@ -248,7 +248,7 @@ export function Stage1Checkin({ data }: Props) {
 
       {/* Walk-Up Entry Form */}
       {showWalkUp && (
-        <div className="mb-5 bg-zinc-900/80 border border-[#22C55E]/30 rounded-xl p-5">
+        <div className="mb-5 bg-zinc-900/80 border border-[#E8651A]/30 rounded-xl p-5">
           <h2 className="text-sm font-bold text-white mb-4">Add Walk-Up Entry</h2>
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
@@ -257,7 +257,7 @@ export function Stage1Checkin({ data }: Props) {
                 type="text"
                 value={walkUpForm.firstName}
                 onChange={e => setWalkUpForm(f => ({ ...f, firstName: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="First"
               />
             </div>
@@ -267,7 +267,7 @@ export function Stage1Checkin({ data }: Props) {
                 type="text"
                 value={walkUpForm.lastName}
                 onChange={e => setWalkUpForm(f => ({ ...f, lastName: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="Last"
               />
             </div>
@@ -277,7 +277,7 @@ export function Stage1Checkin({ data }: Props) {
                 type="text"
                 value={walkUpForm.carNumber}
                 onChange={e => setWalkUpForm(f => ({ ...f, carNumber: e.target.value }))}
-                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 placeholder="e.g. 7"
               />
             </div>
@@ -287,7 +287,7 @@ export function Stage1Checkin({ data }: Props) {
                 <select
                   value={walkUpForm.classId}
                   onChange={e => setWalkUpForm(f => ({ ...f, classId: e.target.value }))}
-                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#22C55E]/50"
+                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
                 >
                   {eventClasses.map(ec => (
                     <option key={ec.class_id as string} value={ec.class_id as string}>
@@ -307,7 +307,7 @@ export function Stage1Checkin({ data }: Props) {
             <button
               onClick={submitWalkUp}
               disabled={walkUpPending}
-              className="bg-[#22C55E] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50"
+              className="bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-50"
             >
               {walkUpPending ? 'Adding…' : 'Add Entry'}
             </button>
@@ -415,7 +415,7 @@ export function Stage1Checkin({ data }: Props) {
                               ? 'bg-zinc-800 text-zinc-500 cursor-default'
                               : checkedCount === 0
                               ? 'bg-zinc-800/50 text-zinc-700 cursor-not-allowed'
-                              : 'bg-[#22C55E]/15 text-[#22C55E] hover:bg-[#22C55E]/25'
+                              : 'bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25'
                           }`}
                         >
                           {pillLocked ? '🎱 Pills Drawn' : 'Draw Pills'}
@@ -474,7 +474,7 @@ export function Stage1Checkin({ data }: Props) {
                 })
               }}
               disabled={hotLapsPending || data.checkedInCount === 0}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#22C55E] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {hotLapsPending ? (
                 <>
