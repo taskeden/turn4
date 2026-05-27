@@ -213,10 +213,11 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       status: 'active',
     } as object)
 
-  // STEP 5 — Create classes
+  // STEP 5 — Create classes (capture IDs for points programs)
+  const classIds: string[] = []
   for (let i = 0; i < data.classes.length; i++) {
     const cls = data.classes[i]
-    await admin.from('classes').insert({
+    const { data: created } = await admin.from('classes').insert({
       tenant_id: tenant.id,
       name: cls.name,
       short_name: cls.shortName || null,
@@ -228,7 +229,35 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       max_weight: null,
       min_age: null,
       max_age: null,
-    } as object)
+    } as object).select('id').single()
+    if (created) classIds.push(created.id as string)
+  }
+
+  // STEP 6 — Auto-create series + points programs if track wants points tracking
+  if (data.format.hasPointsSeason && classIds.length > 0) {
+    const year = new Date().getFullYear()
+    const { data: series } = await admin
+      .from('series')
+      .insert({
+        tenant_id: tenant.id,
+        name: `${year} ${data.track.name} Championship`,
+        year,
+        is_active: true,
+        description: null,
+      } as object)
+      .select('id')
+      .single()
+
+    if (series) {
+      for (let i = 0; i < classIds.length; i++) {
+        await admin.from('points_programs').insert({
+          series_id: series.id as string,
+          class_id: classIds[i],
+          name: `${year} ${data.classes[i].name}`,
+          points_structure: null,
+        } as object)
+      }
+    }
   }
 
   // Sign the user in so the session cookie is set before they hit the dashboard
