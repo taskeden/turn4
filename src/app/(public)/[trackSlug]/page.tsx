@@ -113,7 +113,7 @@ export default async function PublicTrackPage({
     trackRecordsRes,
   ] = await Promise.all([
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'in_progress').maybeSingle(),
-    admin.from('events').select('id, name, event_date, status').eq('tenant_id', tenantId).eq('is_public', true).gte('event_date', today).neq('status', 'completed').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(4),
+    admin.from('events').select('id, name, slug, event_date, status').eq('tenant_id', tenantId).eq('is_public', true).gte('event_date', today).neq('status', 'completed').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(4),
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'completed').gte('event_date', yearStart).order('event_date', { ascending: false }).limit(3),
     admin.from('classes').select('id, name, sort_order').eq('tenant_id', tenantId).eq('status', 'active').order('sort_order'),
     admin.from('series').select('id, name, year, points_programs(id, classes(name, sort_order), points_standings(id, position, points_total, wins, driver_id))').eq('tenant_id', tenantId).eq('is_active', true).order('year', { ascending: false }).limit(1),
@@ -362,13 +362,15 @@ export default async function PublicTrackPage({
                   ))}
                 </div>
               )}
-              <a
-                href={`/${trackSlug}/register/${nextEvent.id}`}
-                className="inline-flex items-center gap-2 mt-4 text-sm font-black px-5 py-2.5 rounded-xl transition-colors"
-                style={{ background: color, color: '#000' }}
-              >
-                Register Now →
-              </a>
+              {nextEvent.slug && (
+                <a
+                  href={`/${trackSlug}/register/${nextEvent.slug as string}`}
+                  className="inline-flex items-center gap-2 mt-4 text-sm font-black px-5 py-2.5 rounded-xl transition-colors"
+                  style={{ background: color, color: '#000' }}
+                >
+                  Register Now →
+                </a>
+              )}
             </div>
           </div>
         )}
@@ -460,20 +462,33 @@ export default async function PublicTrackPage({
               <h2 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Upcoming</h2>
             </div>
             <div className="divide-y divide-white/[0.03]">
-              {upcomingEvents.map(ev => (
-                <div key={ev.id as string} className="flex items-center px-4 py-3 gap-3">
-                  <div className="text-center w-9 flex-shrink-0">
-                    <div className="text-[9px] font-bold text-zinc-700 uppercase">{new Date(`${ev.event_date}T12:00:00`).toLocaleDateString('en-US', { month: 'short' })}</div>
-                    <div className="text-xl font-black text-white leading-tight">{new Date(`${ev.event_date}T12:00:00`).getDate()}</div>
+              {upcomingEvents.map(ev => {
+                const isOpen = (ev.status as string) === 'open' || (ev.status as string) === 'registration_open'
+                return (
+                  <div key={ev.id as string} className="flex items-center px-4 py-3 gap-3">
+                    <div className="text-center w-9 flex-shrink-0">
+                      <div className="text-[9px] font-bold text-zinc-700 uppercase">{new Date(`${ev.event_date}T12:00:00`).toLocaleDateString('en-US', { month: 'short' })}</div>
+                      <div className="text-xl font-black text-white leading-tight">{new Date(`${ev.event_date}T12:00:00`).getDate()}</div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-white truncate">{ev.name as string}</p>
+                    </div>
+                    {isOpen && ev.slug ? (
+                      <a
+                        href={`/${trackSlug}/register/${ev.slug as string}`}
+                        className="text-[10px] font-black px-2.5 py-1 rounded flex-shrink-0 transition-colors"
+                        style={{ background: `${color}18`, color, borderWidth: 1, borderStyle: 'solid', borderColor: `${color}30` }}
+                      >
+                        Register →
+                      </a>
+                    ) : (
+                      <span className="text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0 bg-zinc-800 text-zinc-500">
+                        Upcoming
+                      </span>
+                    )}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">{ev.name as string}</p>
-                  </div>
-                  <span className={`text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0 ${(ev.status as string) === 'open' || (ev.status as string) === 'registration_open' ? 'bg-green-900/40 text-green-400' : 'bg-zinc-800 text-zinc-500'}`}>
-                    {(ev.status as string) === 'open' || (ev.status as string) === 'registration_open' ? 'Open' : 'Upcoming'}
-                  </span>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         )}
