@@ -237,7 +237,7 @@ export function Wizard() {
     }
     localStorage.removeItem('turn4_onboarding')
     setLaunchResult({ slug: result.slug! })
-    setTimeout(() => router.push('/dashboard'), 2500)
+    setTimeout(() => { window.location.href = '/dashboard' }, 2500)
   }
 
   const accentColor = state.track.primaryColor || '#E8651A'

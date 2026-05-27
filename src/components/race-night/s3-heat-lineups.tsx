@@ -24,7 +24,7 @@ export function Stage3HeatLineups({ data }: Props) {
     return init
   })
 
-  const confirmedIds = new Set(entries.filter(e => e.status === 'confirmed').map(e => e.id))
+  const confirmedIds = new Set(entries.filter(e => ['confirmed', 'checked_in'].includes(e.status as string)).map(e => e.id))
   const existingHeatClassIds = new Set(races.filter(r => r.race_type === 'heat').map(r => r.event_class_id))
 
   function buildHeats(ec: RaceNightData['eventClasses'][0]) {

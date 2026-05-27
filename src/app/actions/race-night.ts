@@ -17,18 +17,15 @@ async function getTenantId(): Promise<string> {
 }
 
 async function getEvent(eventId: string) {
-  const { data } = await getSupabase().from('events').select('notes').eq('id', eventId).single()
-  return data
+  const { data } = await getSupabase().from('events').select('settings').eq('id', eventId).single()
+  return data as { settings: Record<string, unknown> | null } | null
 }
 
-function parseMeta(notes: string | null): RaceNightMeta {
-  if (!notes) return defaultMeta()
-  try {
-    const parsed = JSON.parse(notes)
-    return parsed.raceNight ?? defaultMeta()
-  } catch {
-    return defaultMeta()
-  }
+function parseMeta(settings: Record<string, unknown> | null | undefined): RaceNightMeta {
+  if (!settings) return defaultMeta()
+  const raceNight = settings.raceNight as Partial<RaceNightMeta> | undefined
+  if (!raceNight) return defaultMeta()
+  return { ...defaultMeta(), ...raceNight }
 }
 
 function defaultMeta(): RaceNightMeta {
@@ -43,13 +40,9 @@ function defaultMeta(): RaceNightMeta {
   }
 }
 
-async function saveMeta(eventId: string, meta: RaceNightMeta, existingNotes: string | null) {
-  let base: Record<string, unknown> = {}
-  if (existingNotes) {
-    try { base = JSON.parse(existingNotes) } catch { /* ignore */ }
-  }
-  const notes = JSON.stringify({ ...base, raceNight: meta })
-  await getSupabase().from('events').update({ notes }).eq('id', eventId)
+async function saveMeta(eventId: string, meta: RaceNightMeta, existingSettings: Record<string, unknown> | null) {
+  const settings = { ...(existingSettings ?? {}), raceNight: meta }
+  await getSupabase().from('events').update({ settings } as object).eq('id', eventId)
 }
 
 function stageToClassStatus(stage: RaceNightStage): string {
@@ -68,9 +61,9 @@ function stageToClassStatus(stage: RaceNightStage): string {
 export async function setStage(eventId: string, stage: RaceNightStage) {
   const activeTenantId = await getTenantId()
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   meta.stage = stage
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
   // Sync event_classes.status so the page can derive stage from DB
   await getSupabase()
     .from('event_classes')
@@ -106,9 +99,9 @@ export async function advanceToHotLaps(eventId: string): Promise<{ error?: strin
   await supabase.from('events').update({ status: 'in_progress' }).eq('id', eventId)
 
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   meta.stage = 'hotlaps'
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
 
   revalidatePath(`/race-night/${eventId}`)
   return {}
@@ -136,9 +129,9 @@ export async function advanceToHeats(
   if (classError) return { error: classError.message }
 
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   meta.stage = 'heat_lineups'
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
 
   revalidatePath(`/race-night/${eventId}`)
   return {}
@@ -154,7 +147,7 @@ export async function checkInEntry(eventId: string, entryId: string, checked: bo
 
 export async function lockPillDraw(eventId: string, classId: string, entryIds: string[]) {
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
 
   const nums = Array.from({ length: entryIds.length }, (_, i) => i + 1)
   for (let i = nums.length - 1; i > 0; i--) {
@@ -164,23 +157,23 @@ export async function lockPillDraw(eventId: string, classId: string, entryIds: s
   entryIds.forEach((id, idx) => { meta.pillDraw[id] = nums[idx] })
   meta.pillDrawLocked[classId] = true
 
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
   revalidatePath(`/race-night/${eventId}`)
 }
 
 export async function setTechStatus(eventId: string, entryId: string, status: 'passed' | 'failed' | 'pending') {
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   meta.techStatus[entryId] = status
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
   revalidatePath(`/race-night/${eventId}`)
 }
 
 export async function setHotLaps(eventId: string, condition: string, notes: string) {
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   meta.hotLaps = { condition, notes }
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
   revalidatePath(`/race-night/${eventId}`)
 }
 
@@ -585,15 +578,64 @@ export async function saveResults(
 
 export async function saveWeighIn(eventId: string, raceId: string, results: WeighInResult[]) {
   const event = await getEvent(eventId)
-  const meta = parseMeta(event?.notes ?? null)
+  const meta = parseMeta(event?.settings ?? null)
   if (!meta.weighIn) meta.weighIn = {}
   meta.weighIn[raceId] = results
-  await saveMeta(eventId, meta, event?.notes ?? null)
+  await saveMeta(eventId, meta, event?.settings ?? null)
   revalidatePath(`/race-night/${eventId}`)
+}
+
+const DEFAULT_POINTS_SCHEDULE: Record<number, number> = {
+  1: 175, 2: 170, 3: 165, 4: 160, 5: 155,
+  6: 150, 7: 146, 8: 142, 9: 138, 10: 134,
+  11: 130, 12: 127, 13: 124, 14: 121, 15: 118,
+  16: 115, 17: 112, 18: 109, 19: 106, 20: 103,
+}
+
+async function calculatePointsForEvent(eventId: string): Promise<void> {
+  const supabase = getSupabase()
+  const { data: featureRaces } = await supabase
+    .from('races')
+    .select('id, event_class_id, results(id, driver_id, finishing_position, status)')
+    .eq('event_id', eventId)
+    .eq('race_type', 'feature')
+    .eq('race_status', 'completed')
+
+  if (!featureRaces?.length) return
+
+  for (const race of featureRaces) {
+    let pointsStructure: Record<number, number> = DEFAULT_POINTS_SCHEDULE
+
+    const { data: eventClass } = await supabase
+      .from('event_classes')
+      .select('class_id')
+      .eq('id', race.event_class_id)
+      .single()
+
+    if (eventClass?.class_id) {
+      const { data: program } = await supabase
+        .from('points_programs')
+        .select('points_structure')
+        .eq('class_id', eventClass.class_id)
+        .maybeSingle()
+      if (program?.points_structure) {
+        pointsStructure = program.points_structure as Record<number, number>
+      }
+    }
+
+    for (const result of (race.results ?? [])) {
+      const pos = result.finishing_position
+      const pts = pos != null
+        ? (pointsStructure[pos] ?? Math.max(0, 103 - (pos - 20) * 3))
+        : 0
+      await supabase.from('results').update({ points_earned: pts }).eq('id', result.id)
+    }
+  }
 }
 
 export async function markEventComplete(eventId: string) {
   await getSupabase().from('events').update({ status: 'completed' }).eq('id', eventId)
+  await calculatePointsForEvent(eventId)
   revalidatePath(`/race-night/${eventId}`)
 }
 

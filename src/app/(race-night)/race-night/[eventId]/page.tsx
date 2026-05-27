@@ -4,14 +4,10 @@ import { RaceNightClient } from './client'
 import type { RaceNightData, RaceNightMeta, RaceNightStage } from '@/components/race-night/types'
 import { DEFAULT_META } from '@/components/race-night/types'
 
-function parseMeta(notes: string | null): RaceNightMeta {
-  if (!notes) return { ...DEFAULT_META }
-  try {
-    const parsed = JSON.parse(notes)
-    return parsed.raceNight ?? { ...DEFAULT_META }
-  } catch {
-    return { ...DEFAULT_META }
-  }
+function parseMeta(settings: Record<string, unknown> | null | undefined): RaceNightMeta {
+  if (!settings) return { ...DEFAULT_META }
+  const raceNight = settings.raceNight as Partial<RaceNightMeta> | undefined
+  return raceNight ? { ...DEFAULT_META, ...raceNight } : { ...DEFAULT_META }
 }
 
 function deriveStage(classStatus: string | null | undefined, meta: RaceNightMeta): RaceNightStage {
@@ -57,8 +53,7 @@ export default async function RaceNightPage({
           color
         )
       `)
-      .eq('event_id', eventId)
-      .eq('tenant_id', 'b2000000-0000-0000-0000-000000000001'),
+      .eq('event_id', eventId),
     supabase
       .from('races')
       .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight))')
@@ -68,7 +63,7 @@ export default async function RaceNightPage({
 
   if (!eventResult.data) notFound()
 
-  const meta = parseMeta(eventResult.data.notes)
+  const meta = parseMeta(eventResult.data.settings)
   const eventClasses = (eventClassesResult.data ?? []) as unknown as RaceNightData['eventClasses']
   const rawEntries = (entriesResult.data ?? []) as RaceNightData['entries']
 

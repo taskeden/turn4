@@ -209,6 +209,8 @@ export interface Event {
   is_public: boolean
   flyer_url: string | null
   notes: string | null
+  weather_notes: string | null
+  settings: Record<string, unknown> | null
   created_at: string
   updated_at: string
 }
