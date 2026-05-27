@@ -1,13 +1,14 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { SettingsForm } from './settings-form'
+import { EmbedSection } from './embed-section'
 
 export default async function SettingsPage() {
   const supabase = createAdminClient()
   const activeTenantId = await getActiveTenantId()
 
   const [tenantResult, configResult] = await Promise.all([
-    supabase.from('tenants').select('name, city, state, description, website, phone, email, logo_url, primary_color').eq('id', activeTenantId).single(),
+    supabase.from('tenants').select('name, slug, city, state, description, website, phone, email, logo_url, primary_color').eq('id', activeTenantId).single(),
     supabase.from('tenant_config').select('config').eq('tenant_id', activeTenantId).maybeSingle(),
   ])
 
@@ -54,6 +55,9 @@ export default async function SettingsPage() {
         <p className="text-zinc-500 mt-1 text-sm">Your track profile, branding, and public page configuration.</p>
       </div>
       <SettingsForm tenant={tenantData} config={configData} />
+      {tenant?.slug && (
+        <EmbedSection slug={tenant.slug as string} />
+      )}
     </div>
   )
 }
