@@ -14,14 +14,32 @@ export async function generateMetadata({
   const admin = createAdminClient()
   const { data: tenant } = await admin
     .from('tenants')
-    .select('name, city, state')
+    .select('id, name, city, state')
     .eq('slug', trackSlug)
     .single()
+  const title = tenant
+    ? `${tenant.name}${tenant.city ? ` — ${tenant.city}, ${tenant.state ?? ''}` : ''} | Turn4`
+    : 'Track — Turn4'
+  const description = `Live race results, standings, and schedule for ${tenant?.name ?? 'this track'}. Powered by Turn4.`
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://turn4.live'
+  const ogImage = tenant ? `${siteUrl}/api/og/track/${tenant.id}` : null
   return {
-    title: tenant
-      ? `${tenant.name}${tenant.city ? ` — ${tenant.city}, ${tenant.state ?? ''}` : ''} | Turn4`
-      : 'Track — Turn4',
-    description: `Live race results, standings, and schedule for ${tenant?.name ?? 'this track'}. Powered by Turn4.`,
+    title,
+    description,
+    ...(ogImage && {
+      openGraph: {
+        title,
+        description,
+        images: [{ url: ogImage, width: 1200, height: 630 }],
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [ogImage],
+      },
+    }),
   }
 }
 

@@ -1,6 +1,50 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import { formatDateShort, formatLapTime, getPositionSuffix, calculateGap } from '@/lib/utils'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ trackSlug: string; eventId: string }>
+}): Promise<Metadata> {
+  const { trackSlug, eventId } = await params
+  const admin = createAdminClient()
+  const { data: event } = await admin
+    .from('events')
+    .select('name, event_date, tenants(name)')
+    .eq('id', eventId)
+    .single()
+  if (!event) return { title: 'Race Results — Turn4' }
+  const tenantRaw = event.tenants as unknown
+  const tenantArr = Array.isArray(tenantRaw) ? tenantRaw : tenantRaw ? [tenantRaw] : []
+  const tenant = (tenantArr[0] ?? null) as { name: string } | null
+  const trackName = tenant?.name ?? 'Turn4'
+  const eventName = event.name as string
+  const dateStr = event.event_date
+    ? new Date(`${event.event_date as string}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : ''
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://turn4.live'
+  const ogImage = `${siteUrl}/api/og/event/${eventId}`
+  const title = `${eventName} Results — ${trackName}`
+  const description = `Official race results from ${eventName}${dateStr ? ` on ${dateStr}` : ''} at ${trackName}. Powered by Turn4.`
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
+  }
+}
 
 export default async function PublicResultsPage({
   params,
