@@ -8,7 +8,7 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@turn4.live'
 const FROM_DISPLAY = `Turn4 <${FROM}>`
 
-export type NotificationType = 'rainout' | 'postponed' | 'reminder' | 'custom'
+export type NotificationType = 'rainout' | 'postponed' | 'reminder' | 'results' | 'custom'
 
 export async function notifyEventDrivers(
   eventId: string,
@@ -126,6 +126,12 @@ function buildMessage(
         subject: `Reminder — ${eventName} is ${eventDate}`,
         headline: "See You at the Track!",
         body: `Just a reminder that <strong>${eventName}</strong> is coming up on <strong>${eventDate}</strong> at ${trackName}. Check in at the pit gate when you arrive.<br><br>${custom ?? ''}`,
+      }
+    case 'results':
+      return {
+        subject: `Official results posted — ${eventName}`,
+        headline: 'Results Are In',
+        body: `The official results for <strong>${eventName}</strong> have been posted. Visit your track page to see full standings and results.${custom ? `<br><br>${custom}` : ''}`,
       }
     case 'custom':
       return {

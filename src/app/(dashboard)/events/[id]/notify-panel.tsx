@@ -4,9 +4,10 @@ import { useState, useTransition } from 'react'
 import { notifyEventDrivers, type NotificationType } from '@/app/actions/notifications'
 
 const NOTIFICATION_TYPES: { id: NotificationType; label: string; desc: string; color: string }[] = [
-  { id: 'rainout', label: 'Rain-out', desc: 'Event cancelled due to weather', color: '#3B82F6' },
-  { id: 'postponed', label: 'Postponed', desc: 'New date TBD', color: '#F5C518' },
+  { id: 'results', label: 'Results Posted', desc: 'Send official results link', color: '#F5C518' },
   { id: 'reminder', label: 'Reminder', desc: "See you at the track!", color: '#2D5A1B' },
+  { id: 'rainout', label: 'Rain-out', desc: 'Event cancelled due to weather', color: '#3B82F6' },
+  { id: 'postponed', label: 'Postponed', desc: 'New date TBD', color: '#888' },
   { id: 'custom', label: 'Custom', desc: 'Write your own message', color: '#E8651A' },
 ]
 

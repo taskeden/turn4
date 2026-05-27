@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { sendResultsPosted } from '@/lib/email'
 import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
 
@@ -776,13 +777,151 @@ async function rebuildStandingsForProgram(programId: string): Promise<void> {
   }
 }
 
+async function sendResultsEmails(eventId: string, featureRaces: unknown[]) {
+  const supabase = getSupabase()
+
+  // Fetch event + tenant info
+  const { data: eventRow } = await supabase
+    .from('events')
+    .select('name, event_date, tenant_id, tenants(name, slug)')
+    .eq('id', eventId)
+    .single()
+  if (!eventRow) return
+
+  const tenantRaw = eventRow.tenants as unknown
+  const tenantArr = Array.isArray(tenantRaw) ? tenantRaw : tenantRaw ? [tenantRaw] : []
+  const tenant = (tenantArr[0] ?? null) as { name: string; slug: string } | null
+  if (!tenant) return
+
+  const eventName = eventRow.name as string
+  const eventDate = eventRow.event_date as string | null
+
+  // Collect feature winners
+  const winners: { className: string; driverName: string; carNumber: string }[] = []
+  const winnerDriverIds: string[] = []
+
+  for (const race of featureRaces) {
+    const r = race as Record<string, unknown>
+    const results = (r.results as Record<string, unknown>[] | null) ?? []
+    const ecRaw = r.event_classes as unknown
+    const ecArr = Array.isArray(ecRaw) ? ecRaw : ecRaw ? [ecRaw] : []
+    const ec = (ecArr[0] ?? null) as Record<string, unknown> | null
+    const clsRaw = ec?.classes as unknown
+    const clsArr = Array.isArray(clsRaw) ? clsRaw : clsRaw ? [clsRaw] : []
+    const cls = (clsArr[0] ?? null) as { name: string } | null
+    const className = cls?.name ?? 'Feature'
+
+    const winner = results
+      .filter(res => (res.finishing_position as number) === 1)
+      .map(res => ({ driverId: res.driver_id as string, pos: res.finishing_position as number }))[0]
+
+    if (winner) winnerDriverIds.push(winner.driverId)
+  }
+
+  // Fetch winner driver names + car numbers
+  const driverMap = new Map<string, { name: string; carNumber: string }>()
+  if (winnerDriverIds.length > 0) {
+    const { data: winnerDrivers } = await supabase
+      .from('drivers')
+      .select('id, first_name, last_name, cars(car_number, is_primary)')
+      .in('id', winnerDriverIds)
+    for (const d of winnerDrivers ?? []) {
+      const dRow = d as Record<string, unknown>
+      const carsArr = Array.isArray(dRow.cars) ? (dRow.cars as Record<string, unknown>[]) : []
+      const primaryCar = carsArr.find(c => c.is_primary) ?? carsArr[0]
+      driverMap.set(dRow.id as string, {
+        name: `${dRow.first_name} ${dRow.last_name}`,
+        carNumber: (primaryCar?.car_number as string) ?? '?',
+      })
+    }
+  }
+
+  // Rebuild winners list with names
+  for (const race of featureRaces) {
+    const r = race as Record<string, unknown>
+    const results = (r.results as Record<string, unknown>[] | null) ?? []
+    const ecRaw = r.event_classes as unknown
+    const ecArr = Array.isArray(ecRaw) ? ecRaw : ecRaw ? [ecRaw] : []
+    const ec = (ecArr[0] ?? null) as Record<string, unknown> | null
+    const clsRaw = ec?.classes as unknown
+    const clsArr = Array.isArray(clsRaw) ? clsRaw : clsRaw ? [clsRaw] : []
+    const cls = (clsArr[0] ?? null) as { name: string } | null
+    const className = cls?.name ?? 'Feature'
+
+    const winnerResult = results.find(res => (res.finishing_position as number) === 1)
+    if (winnerResult) {
+      const dId = winnerResult.driver_id as string
+      const info = driverMap.get(dId)
+      if (info) winners.push({ className, driverName: info.name, carNumber: info.carNumber })
+    }
+  }
+
+  // Collect emails + driver positions from entries
+  const { data: entries } = await supabase
+    .from('entries')
+    .select('id, driver_id, event_class_id, notes, drivers(first_name, last_name)')
+    .eq('event_id', eventId)
+
+  // Build driver → finishing position map from feature results
+  const positionByDriver = new Map<string, { pos: number; className: string }>()
+  for (const race of featureRaces) {
+    const r = race as Record<string, unknown>
+    const results = (r.results as Record<string, unknown>[] | null) ?? []
+    const ecRaw = r.event_classes as unknown
+    const ecArr = Array.isArray(ecRaw) ? ecRaw : ecRaw ? [ecRaw] : []
+    const ec = (ecArr[0] ?? null) as Record<string, unknown> | null
+    const clsRaw = ec?.classes as unknown
+    const clsArr = Array.isArray(clsRaw) ? clsRaw : clsRaw ? [clsRaw] : []
+    const cls = (clsArr[0] ?? null) as { name: string } | null
+    for (const res of results) {
+      const pos = res.finishing_position as number | null
+      if (pos != null) {
+        positionByDriver.set(res.driver_id as string, { pos, className: cls?.name ?? '' })
+      }
+    }
+  }
+
+  // Send to each driver who has an email in their entry notes
+  for (const entry of entries ?? []) {
+    const e = entry as Record<string, unknown>
+    let email: string | null = null
+    try {
+      const notes = JSON.parse((e.notes as string) ?? '{}') as Record<string, unknown>
+      if (typeof notes.email === 'string' && notes.email.includes('@')) {
+        email = notes.email
+      }
+    } catch { /* skip */ }
+    if (!email) continue
+
+    const driverRaw = e.drivers as unknown
+    const driverArr = Array.isArray(driverRaw) ? driverRaw : driverRaw ? [driverRaw] : []
+    const driver = (driverArr[0] ?? null) as { first_name: string; last_name: string } | null
+    const driverName = driver ? `${driver.first_name} ${driver.last_name}` : 'Driver'
+
+    const myResult = positionByDriver.get(e.driver_id as string)
+
+    await sendResultsPosted({
+      to: email,
+      driverName,
+      driverPosition: myResult?.pos ?? null,
+      driverClass: myResult?.className ?? null,
+      winners,
+      eventName,
+      eventDate,
+      trackName: tenant.name,
+      trackSlug: tenant.slug,
+      eventId,
+    })
+  }
+}
+
 export async function markEventComplete(eventId: string) {
   const supabase = getSupabase()
 
   // Mark all completed feature race results as official before calculating points
   const { data: featureRaces } = await supabase
     .from('races')
-    .select('id')
+    .select('id, event_class_id, results(id, driver_id, finishing_position), event_classes(classes(name))')
     .eq('event_id', eventId)
     .eq('race_type', 'feature')
     .eq('race_status', 'completed')
@@ -794,6 +933,10 @@ export async function markEventComplete(eventId: string) {
 
   await supabase.from('events').update({ status: 'completed' }).eq('id', eventId)
   await calculatePointsForEvent(eventId)
+
+  // Fire results emails in the background — non-blocking
+  void sendResultsEmails(eventId, featureRaces ?? [])
+
   revalidatePath(`/race-night/${eventId}`)
   revalidatePath('/points')
   revalidatePath('/dashboard')
