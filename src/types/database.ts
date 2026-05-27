@@ -314,6 +314,8 @@ export interface Result {
   status: EntryStatus
   points_earned: number | null
   payout: number | null
+  payout_paid: boolean
+  is_official: boolean
   created_at: string
   updated_at: string
 }

@@ -777,11 +777,36 @@ async function rebuildStandingsForProgram(programId: string): Promise<void> {
 }
 
 export async function markEventComplete(eventId: string) {
-  await getSupabase().from('events').update({ status: 'completed' }).eq('id', eventId)
+  const supabase = getSupabase()
+
+  // Mark all completed feature race results as official before calculating points
+  const { data: featureRaces } = await supabase
+    .from('races')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('race_type', 'feature')
+    .eq('race_status', 'completed')
+
+  if (featureRaces?.length) {
+    const raceIds = featureRaces.map(r => (r as Record<string, unknown>).id as string)
+    await supabase.from('results').update({ is_official: true } as object).in('race_id', raceIds)
+  }
+
+  await supabase.from('events').update({ status: 'completed' }).eq('id', eventId)
   await calculatePointsForEvent(eventId)
   revalidatePath(`/race-night/${eventId}`)
   revalidatePath('/points')
   revalidatePath('/dashboard')
+}
+
+export async function togglePayoutPaid(resultId: string, paid: boolean, eventId: string): Promise<{ error?: string }> {
+  const { error } = await getSupabase()
+    .from('results')
+    .update({ payout_paid: paid } as object)
+    .eq('id', resultId)
+  if (error) return { error: error.message }
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
 }
 
 export async function updateEventStatus(eventId: string, status: string) {
