@@ -2,7 +2,8 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { AnnouncementForm } from './announcement-form'
 
 interface AnnouncementSender {
-  full_name: string | null
+  first_name: string | null
+  last_name: string | null
   email: string | null
 }
 
@@ -56,7 +57,7 @@ export default async function AnnouncementsPage() {
   try {
     const { data, error } = await admin
       .from('announcements')
-      .select('id, title, message, audience, created_at, profiles(full_name, email)')
+      .select('id, title, message, audience, created_at, profiles(first_name, last_name, email)')
       .order('created_at', { ascending: false })
       .limit(50)
 
@@ -124,8 +125,9 @@ export default async function AnnouncementsPage() {
             {announcements.map((a) => {
               const badgeClass = AUDIENCE_BADGE[a.audience] ?? AUDIENCE_BADGE.all
               const audienceLabel = AUDIENCE_LABEL[a.audience] ?? a.audience
-              const senderName =
-                a.profiles?.full_name ?? a.profiles?.email ?? 'Unknown'
+              const senderName = a.profiles?.first_name
+                ? `${a.profiles.first_name} ${a.profiles.last_name ?? ''}`.trim()
+                : (a.profiles?.email ?? 'Unknown')
               const preview =
                 a.message.length > 100
                   ? a.message.slice(0, 100) + '…'

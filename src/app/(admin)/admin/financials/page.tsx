@@ -2,9 +2,9 @@ import { createAdminClient } from '@/lib/supabase/server'
 
 const PLAN_PRICING: Record<string, number> = {
   free: 0,
-  starter: 49,
-  pro: 149,
-  elite: 299,
+  starter: 99,
+  pro: 249,
+  elite: 499,
 }
 
 const PLAN_STYLES: Record<string, string> = {

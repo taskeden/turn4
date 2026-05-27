@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import NavSearch from '@/components/public/nav-search'
 
 export const revalidate = 30
 
@@ -250,6 +251,7 @@ export default async function PublicTrackPage({
               )}
               <a href={`/${trackSlug}/standings`} className="hover:text-white transition-colors hidden sm:inline">Standings</a>
               <a href="/" className="hover:text-white transition-colors hidden sm:inline">Turn4</a>
+              <NavSearch />
             </nav>
           </div>
           {nextEvent && nextCountdown && (

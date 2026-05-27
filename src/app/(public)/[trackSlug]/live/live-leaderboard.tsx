@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
 
 interface RaceEntry {
   pos: number
@@ -36,8 +37,11 @@ export default function LiveLeaderboard({ tenantId, tenantName, tenantSlug, init
   const [race, setRace] = useState<LiveRace | null>(initialRace)
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [loading, setLoading] = useState(false)
+  const fetchingRef = useRef(false)
 
   const fetchLive = useCallback(async () => {
+    if (fetchingRef.current) return
+    fetchingRef.current = true
     try {
       setLoading(true)
       const res = await fetch(`/api/live/${tenantId}`, { cache: 'no-store' })
@@ -48,13 +52,31 @@ export default function LiveLeaderboard({ tenantId, tenantName, tenantSlug, init
       // silent
     } finally {
       setLoading(false)
+      fetchingRef.current = false
     }
   }, [tenantId])
 
   useEffect(() => {
-    const interval = setInterval(fetchLive, 5000)
-    return () => clearInterval(interval)
-  }, [fetchLive])
+    // Supabase Realtime subscription — fires on any race/lineup change for this tenant
+    const supabase = createClient()
+    const channel = supabase
+      .channel(`live-${tenantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'races', filter: `tenant_id=eq.${tenantId}` }, () => {
+        fetchLive()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lineups', filter: `tenant_id=eq.${tenantId}` }, () => {
+        fetchLive()
+      })
+      .subscribe()
+
+    // Fallback polling every 30s in case WebSocket drops
+    const interval = setInterval(fetchLive, 30000)
+
+    return () => {
+      supabase.removeChannel(channel)
+      clearInterval(interval)
+    }
+  }, [tenantId, fetchLive])
 
   if (!race) {
     return (

@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import NavSearch from '@/components/public/nav-search'
 
 export const revalidate = 60
 
@@ -135,7 +136,10 @@ export default async function PublicDriverPage({
             </div>
             <span className="text-xs font-black text-zinc-400">TURN4</span>
           </a>
-          <a href="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">← Back</a>
+          <div className="flex items-center gap-3">
+            <NavSearch />
+            <a href="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">← Back</a>
+          </div>
         </div>
       </header>
 

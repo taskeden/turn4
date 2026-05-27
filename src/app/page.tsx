@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import HomeSearch from '@/components/public/home-search'
 import HeroBackground from '@/components/public/hero-background'
+import NavSearch from '@/components/public/nav-search'
 
 export const metadata: Metadata = {
   title: 'Turn4 — Grassroots Racing Lives Here',
@@ -43,7 +44,7 @@ interface SpotlightDriver {
   name: string
   carNumber: string
   carColor: string
-  hometown: string | null
+  city: string | null
   trackName: string | null
   trackSlug: string | null
   wins: number
@@ -115,7 +116,7 @@ export default async function HomePage() {
       .eq('is_active', true)
       .order('year', { ascending: false }),
     admin.from('drivers')
-      .select('id, first_name, last_name, hometown, photo_url, cars(car_number, color, is_primary)')
+      .select('id, first_name, last_name, city, avatar_url, cars(car_number, color, is_primary)')
       .eq('is_active', true)
       .limit(6),
   ])
@@ -336,7 +337,7 @@ export default async function HomePage() {
     winsByDriver[r.driver_id] = (winsByDriver[r.driver_id] ?? 0) + 1
   }
   const driverSpotlight: SpotlightDriver[] = rawSpotlightDrivers.map(d => {
-    type DriverWithCars = { id: string; first_name: string; last_name: string; hometown: string | null; photo_url?: string | null; cars?: { car_number: string; color: string | null; is_primary: boolean }[] }
+    type DriverWithCars = { id: string; first_name: string; last_name: string; city: string | null; avatar_url?: string | null; cars?: { car_number: string; color: string | null; is_primary: boolean }[] }
     const drv = d as unknown as DriverWithCars
     const cars = drv.cars ?? []
     const car = cars.find(c => c.is_primary) ?? cars[0]
@@ -347,7 +348,7 @@ export default async function HomePage() {
       name: `${drv.first_name} ${drv.last_name}`,
       carNumber: car?.car_number ?? '?',
       carColor: car?.color ?? '#E8651A',
-      hometown: drv.hometown ?? null,
+      city: drv.city ?? null,
       trackName: tenant?.name ?? null,
       trackSlug: tenant?.slug ?? null,
       wins: winsByDriver[drv.id] ?? 0,
@@ -374,13 +375,16 @@ export default async function HomePage() {
             <a href="/drivers" className="hover:text-white transition-colors font-medium">Drivers</a>
             <a href="/results" className="hover:text-white transition-colors font-medium">Results</a>
           </nav>
-          {/* Sign In */}
-          <a
-            href="/login"
-            className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors flex-shrink-0"
-          >
-            Sign In
-          </a>
+          {/* Search + Sign In */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <NavSearch />
+            <a
+              href="/login"
+              className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors"
+            >
+              Sign In
+            </a>
+          </div>
         </div>
       </header>
 

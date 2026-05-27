@@ -4,30 +4,34 @@ import { UsersTable, type UserRow } from './users-table'
 export default async function AdminUsersPage() {
   const admin = createAdminClient()
 
-  const { data: rawProfiles } = await admin
-    .from('profiles')
-    .select('id, full_name, email, role, tenant_id, created_at')
-    .order('created_at', { ascending: false })
+  const [profilesRes, membershipsRes] = await Promise.all([
+    admin
+      .from('profiles')
+      .select('id, first_name, last_name, email, role, created_at')
+      .order('created_at', { ascending: false }),
+    admin
+      .from('tenant_memberships')
+      .select('profile_id, tenant_id, tenants(id, name, slug)')
+      .eq('status', 'active'),
+  ])
 
-  const profiles = rawProfiles ?? []
-  const tenantIds = [...new Set(profiles.map((p) => p.tenant_id).filter(Boolean))]
+  const profiles = profilesRes.data ?? []
 
-  let tenantMap: Record<string, { name: string; slug: string }> = {}
-  if (tenantIds.length > 0) {
-    const { data: tenants } = await admin
-      .from('tenants')
-      .select('id, name, slug')
-      .in('id', tenantIds as string[])
-    for (const t of tenants ?? []) {
-      tenantMap[t.id] = { name: t.name, slug: t.slug }
+  type MembershipRow = { profile_id: string; tenant_id: string; tenants: { id: string; name: string; slug: string } | null }
+  const tenantByProfile: Record<string, { name: string; slug: string }> = {}
+  for (const m of (membershipsRes.data ?? []) as unknown as MembershipRow[]) {
+    if (m.tenants && !tenantByProfile[m.profile_id]) {
+      tenantByProfile[m.profile_id] = { name: m.tenants.name, slug: m.tenants.slug }
     }
   }
 
   const users: UserRow[] = profiles.map((p) => {
-    const tenant = p.tenant_id ? tenantMap[p.tenant_id as string] : null
+    const tenant = tenantByProfile[p.id as string] ?? null
     return {
       id: p.id,
-      fullName: p.full_name as string | null,
+      fullName: p.first_name
+        ? `${p.first_name} ${(p.last_name as string | null) ?? ''}`.trim()
+        : null,
       email: p.email as string | null,
       role: p.role as string,
       trackName: tenant?.name ?? null,
@@ -36,7 +40,6 @@ export default async function AdminUsersPage() {
     }
   })
 
-  // Count by role for stat cards
   const roleCounts: Record<string, number> = {}
   for (const u of users) {
     roleCounts[u.role] = (roleCounts[u.role] ?? 0) + 1

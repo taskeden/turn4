@@ -15,16 +15,20 @@ export default async function AdminLayout({
   const admin = createAdminClient()
   const { data: profile } = await admin
     .from('profiles')
-    .select('role, full_name, email')
+    .select('role, first_name, last_name, email')
     .eq('id', user.id)
     .single()
 
   if (profile?.role !== 'super_admin') redirect('/admin/login')
 
+  const userName = profile.first_name
+    ? `${profile.first_name} ${profile.last_name ?? ''}`.trim()
+    : null
+
   return (
     <AdminLayoutClient
       userEmail={user.email}
-      userName={profile.full_name as string | null}
+      userName={userName}
     >
       {children}
     </AdminLayoutClient>
