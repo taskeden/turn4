@@ -4,15 +4,12 @@ import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { EventSettings } from '@/app/actions/event-settings'
 import { EventSettingsForm } from './settings-form'
 
-function parseSettings(notes: unknown): EventSettings {
-  if (!notes) return {}
-  try {
-    const str = typeof notes === 'string' ? notes : JSON.stringify(notes)
-    const parsed = JSON.parse(str)
-    return parsed.eventSettings ?? {}
-  } catch {
-    return {}
-  }
+function parseSettings(settings: unknown): EventSettings {
+  if (!settings || typeof settings !== 'object') return {}
+  const s = settings as Record<string, unknown>
+  const eventSettings = s.eventSettings
+  if (!eventSettings || typeof eventSettings !== 'object') return {}
+  return eventSettings as EventSettings
 }
 
 export default async function EventSettingsPage({
@@ -38,7 +35,7 @@ export default async function EventSettingsPage({
 
   const event = eventResult.data as Record<string, unknown>
   const eventClasses = (eventClassesResult.data ?? []) as Array<Record<string, unknown>>
-  const settings = parseSettings(event.description)
+  const settings = parseSettings(event.settings)
 
   const { data: tenantRow } = await supabase.from('tenants').select('slug').eq('id', activeTenantId).single()
   const trackSlug = (tenantRow?.slug as string | null) ?? 'the-handle'

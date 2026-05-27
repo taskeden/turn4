@@ -32,9 +32,8 @@ export async function createEvent(
   const start_date = formData.get('event_date') as string
   const max_entries = formData.get('max_entries') as string
   const description = (formData.get('description') as string)?.trim()
-  const total_purse = formData.get('total_purse') as string
-  const spectator_price = formData.get('spectator_price') as string
-  const pit_pass_price = formData.get('pit_pass_price') as string
+  const entry_fee = formData.get('entry_fee') as string
+  const classIds = formData.getAll('class_ids') as string[]
 
   const fieldErrors: Record<string, string> = {}
   if (!name) fieldErrors.name = 'Event name is required'
@@ -44,51 +43,46 @@ export async function createEvent(
   const supabase = createAdminClient()
   const activeTenantId = await getTenantId()
 
-  // Unique slug: base + timestamp suffix to avoid collisions
   const slugBase = toSlug(name)
   const slug = `${slugBase}-${Date.now()}`
-
-  const insert = {
-    tenant_id: activeTenantId,
-    name,
-    slug,
-    description: description || null,
-    event_type,
-    event_date: new Date(start_date).toISOString(),
-    end_date: null,
-    gates_open_at: null,
-    hot_laps_at: null,
-    racing_starts_at: null,
-    status: 'draft',
-    surface_condition: null,
-    weather_temp_f: null,
-    weather_notes: null,
-    registration_opens_at: null,
-    registration_closes_at: null,
-    max_entries: max_entries ? parseInt(max_entries, 10) : null,
-    pit_passes_available: null,
-    spectator_capacity: null,
-    pit_pass_price: pit_pass_price ? parseFloat(pit_pass_price) : null,
-    spectator_price: spectator_price ? parseFloat(spectator_price) : null,
-    spectator_price_child: null,
-    total_purse: total_purse ? parseFloat(total_purse) : null,
-    flyer_url: null,
-    hero_image_url: null,
-    is_public: false,
-    featured: false,
-    sanctioning_body: null,
-    sanction_number: null,
-  }
+  const entryFeeNum = entry_fee ? parseFloat(entry_fee) : null
 
   const { data: event, error: insertError } = await supabase
     .from('events')
-    .insert(insert)
+    .insert({
+      tenant_id: activeTenantId,
+      name,
+      slug,
+      description: description || null,
+      event_type,
+      event_date: new Date(start_date).toISOString(),
+      status: 'draft',
+      max_entries: max_entries ? parseInt(max_entries, 10) : null,
+      is_public: false,
+    } as object)
     .select('id')
     .single()
 
   if (insertError) {
     console.error('[createEvent] insert failed:', insertError)
     return { error: `Failed to create event: ${insertError.message}` }
+  }
+
+  // Create event_classes for each selected class
+  if (classIds.length > 0) {
+    const eventClassInserts = classIds.map(classId => ({
+      event_id: event.id,
+      class_id: classId,
+      tenant_id: activeTenantId,
+      status: 'check_in',
+      entry_fee: entryFeeNum,
+    }))
+    const { error: classError } = await supabase
+      .from('event_classes')
+      .insert(eventClassInserts as object[])
+    if (classError) {
+      console.error('[createEvent] event_classes insert failed:', classError)
+    }
   }
 
   redirect(`/events/${event.id}`)

@@ -48,7 +48,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/profile') ||
     pathname.startsWith('/my-profile') ||
     pathname.startsWith('/drivers/join') ||
-    pathname.startsWith('/import')
+    pathname.startsWith('/import') ||
+    pathname.startsWith('/classes')
 
   // Unauthenticated on protected route → login
   if (!user && isProtected) {

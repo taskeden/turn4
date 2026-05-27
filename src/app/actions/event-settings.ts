@@ -100,6 +100,15 @@ export async function saveEventSettings(
   const cookieStore = await cookies()
   const activeTenantId = cookieStore.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
 
+  // Read current settings to preserve raceNight sub-key written by race night actions
+  const { data: currentEvent } = await supabase
+    .from('events')
+    .select('settings')
+    .eq('id', payload.eventId)
+    .single()
+  const currentSettings = ((currentEvent as { settings?: Record<string, unknown> | null } | null)?.settings) ?? {}
+  const mergedSettings = { ...currentSettings, eventSettings: payload.settings }
+
   const eventUpdate = {
     name: payload.name.trim(),
     description: payload.description || null,
@@ -122,6 +131,7 @@ export async function saveEventSettings(
     weather_notes: payload.weather_notes || null,
     sanctioning_body: payload.sanctioning_body || null,
     sanction_number: payload.sanction_number || null,
+    settings: mergedSettings,
   }
 
   const { error: updateError } = await supabase
