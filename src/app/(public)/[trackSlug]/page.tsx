@@ -25,6 +25,13 @@ export async function generateMetadata({
   }
 }
 
+function fmtLap(ms: number) {
+  const secs = ms / 1000
+  const m = Math.floor(secs / 60)
+  const s = (secs % 60).toFixed(3)
+  return m > 0 ? `${m}:${s.padStart(6, '0')}` : `${s}s`
+}
+
 function fmtDate(d: string) {
   return new Date(`${d}T12:00:00`).toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
@@ -85,6 +92,7 @@ export default async function PublicTrackPage({
     driverHistoryRes,
     statsDriversRes,
     statsRacesRes,
+    trackRecordsRes,
   ] = await Promise.all([
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'in_progress').maybeSingle(),
     admin.from('events').select('id, name, event_date, status').eq('tenant_id', tenantId).eq('is_public', true).gte('event_date', today).neq('status', 'completed').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(4),
@@ -94,6 +102,7 @@ export default async function PublicTrackPage({
     admin.from('driver_track_history').select('driver_id').eq('tenant_id', tenantId),
     admin.from('driver_track_history').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId),
     admin.from('events').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'completed').gte('event_date', yearStart),
+    admin.from('results').select('best_lap, driver_id, event_class_id, event_classes(class_id, classes(id, name))').eq('tenant_id', tenantId).eq('is_official', true).not('best_lap', 'is', null).order('best_lap', { ascending: true }).limit(200),
   ])
 
   const liveEvent = liveEventRes.data
@@ -193,6 +202,24 @@ export default async function PublicTrackPage({
     carNumber: carMap[did]?.number ?? '?',
     carColor: carMap[did]?.color ?? color,
   }))
+
+  // Track records — best lap per class (lowest best_lap wins)
+  type RecordRow = { best_lap: number | null; driver_id: string; event_class_id: string; event_classes: { class_id: string; classes: { id: string; name: string } | null } | null }
+  const seenClassIds = new Set<string>()
+  const trackRecords: { className: string; driverName: string; driverId: string; lapMs: number }[] = []
+  for (const r of ((trackRecordsRes.data ?? []) as unknown as RecordRow[])) {
+    if (!r.best_lap) continue
+    const ec = r.event_classes
+    const cls = ec?.classes
+    if (!cls?.id || seenClassIds.has(cls.id)) continue
+    seenClassIds.add(cls.id)
+    trackRecords.push({
+      className: cls.name,
+      driverName: driverNameMap[r.driver_id] ?? 'Unknown',
+      driverId: r.driver_id,
+      lapMs: r.best_lap,
+    })
+  }
 
   // First active program for standings
   const primaryProgram = programs.sort((a, b) => (a.classes?.sort_order ?? 99) - (b.classes?.sort_order ?? 99))[0]
@@ -427,6 +454,28 @@ export default async function PublicTrackPage({
                   <span className={`text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0 ${(ev.status as string) === 'open' || (ev.status as string) === 'registration_open' ? 'bg-green-900/40 text-green-400' : 'bg-zinc-800 text-zinc-500'}`}>
                     {(ev.status as string) === 'open' || (ev.status as string) === 'registration_open' ? 'Open' : 'Upcoming'}
                   </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TRACK RECORDS */}
+        {trackRecords.length > 0 && (
+          <div className="bg-zinc-900/60 border border-white/[0.06] rounded-2xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-white/[0.06]">
+              <h2 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Track Records</h2>
+            </div>
+            <div className="divide-y divide-white/[0.04]">
+              {trackRecords.map(rec => (
+                <div key={rec.className} className="flex items-center px-4 py-3 gap-3">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full border flex-shrink-0" style={{ color, borderColor: `${color}30`, background: `${color}10` }}>
+                    {rec.className}
+                  </span>
+                  <a href={`/drivers/${rec.driverId}`} className="flex-1 text-sm font-semibold text-zinc-200 hover:text-white transition-colors truncate">
+                    {rec.driverName}
+                  </a>
+                  <span className="font-black tabular-nums text-sm" style={{ color }}>{fmtLap(rec.lapMs)}</span>
                 </div>
               ))}
             </div>

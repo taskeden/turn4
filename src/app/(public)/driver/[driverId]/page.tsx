@@ -123,6 +123,29 @@ export default async function PublicDriverPage({
   const top5s = results.filter(r => (r.finishing_position ?? 99) <= 5).length
   const top10s = results.filter(r => (r.finishing_position ?? 99) <= 10).length
 
+  // Recent form — last 5 feature results (most recent first)
+  const recentForm = results.slice(0, 5).map(r => {
+    const pos = r.finishing_position
+    if (pos === 1) return { label: 'W', color: '#F5C518', title: '1st Place Win' }
+    if (pos != null && pos <= 3) return { label: 'P' + pos, color: '#E8651A', title: `${pos}nd/3rd Place` }
+    if (pos != null && pos <= 5) return { label: 'T5', color: '#aaa', title: `${pos}th Place` }
+    if (pos != null && pos <= 10) return { label: 'T10', color: '#555', title: `${pos}th Place` }
+    if (pos != null) return { label: String(pos), color: '#444', title: `${pos}th Place` }
+    return { label: 'DNF', color: '#CC2222', title: 'DNF/DNS' }
+  })
+
+  // Streak: count consecutive wins or top-5s from the most recent result
+  let winStreak = 0
+  let top5Streak = 0
+  for (const r of results) {
+    if (r.finishing_position === 1) winStreak++
+    else break
+  }
+  for (const r of results) {
+    if ((r.finishing_position ?? 99) <= 5) top5Streak++
+    else break
+  }
+
   type StandingRow = { position: number | null; points_total: number | null; wins: number | null; starts: number | null; tenant_id: string; tenants: { name: string; slug: string } | null }
   const standings = (standingsRes.data ?? []) as unknown as StandingRow[]
 
@@ -176,6 +199,34 @@ export default async function PublicDriverPage({
             </div>
           )}
         </div>
+
+        {recentForm.length > 0 && (
+          <div className="mb-6">
+            <p className="text-[10px] font-black text-zinc-600 uppercase tracking-widest mb-3">Recent Form</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              {recentForm.map((f, i) => (
+                <div
+                  key={i}
+                  title={f.title}
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-black border"
+                  style={{ color: f.color, borderColor: f.color, background: `${f.color}15` }}
+                >
+                  {f.label}
+                </div>
+              ))}
+              {winStreak >= 2 && (
+                <div className="ml-2 px-2.5 py-1 rounded-full border text-xs font-bold" style={{ color: '#F5C518', borderColor: '#F5C51840', background: '#F5C51810' }}>
+                  {winStreak}-race win streak
+                </div>
+              )}
+              {winStreak < 2 && top5Streak >= 3 && (
+                <div className="ml-2 px-2.5 py-1 rounded-full border text-xs font-bold" style={{ color: '#E8651A', borderColor: '#E8651A40', background: '#E8651A10' }}>
+                  {top5Streak} straight Top 5s
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-4 gap-3 mb-6">
           {[
