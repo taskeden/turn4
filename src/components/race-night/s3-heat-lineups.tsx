@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { createHeats } from '@/app/actions/race-night'
+import { createHeats, setStage } from '@/app/actions/race-night'
 import type { RaceNightData } from './types'
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 export function Stage3HeatLineups({ data }: Props) {
   const { event, entries, eventClasses, races, meta } = data
   const [pending, startTransition] = useTransition()
+  const [advancePending, startAdvanceTransition] = useTransition()
 
   // Per-class heat count config
   const [heatConfig, setHeatConfig] = useState<Record<string, number>>(() => {
@@ -157,6 +158,20 @@ export function Stage3HeatLineups({ data }: Props) {
             )
           })}
       </div>
+
+      {/* Advance to Heat Results */}
+      {existingHeatClassIds.size > 0 && (
+        <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
+          <p className="text-xs text-zinc-500">Lineups set. Start running heats.</p>
+          <button
+            onClick={() => startAdvanceTransition(() => setStage(event.id, 'heat_results'))}
+            disabled={advancePending}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+          >
+            {advancePending ? 'Loading…' : 'Start Heat Racing →'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -31,7 +31,8 @@ export function RaceNightShell({ event, currentStage, checkedInCount = 0, childr
           const result = await advanceToHotLaps(event.id)
           if (result?.error) setSidebarError(result.error)
         })
-        return
+      } else {
+        startTransition(async () => { await setStage(event.id, stage) })
       }
       return
     }
@@ -70,9 +71,9 @@ export function RaceNightShell({ event, currentStage, checkedInCount = 0, childr
               <button
                 key={stage}
                 onClick={() => handleStageClick(stage)}
-                disabled={locked || pending || (isNextStep && stage !== 'hotlaps')}
+                disabled={locked || pending}
                 className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded text-left transition-all text-xs font-semibold ${
-                  locked || (isNextStep && stage !== 'hotlaps')
+                  locked
                     ? 'cursor-not-allowed opacity-30'
                     : 'cursor-pointer'
                 }`}

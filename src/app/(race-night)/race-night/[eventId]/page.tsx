@@ -45,12 +45,16 @@ export default async function RaceNightPage({
         id,
         class_id,
         entry_fee,
+        purse,
+        laps,
         status,
         classes (
           id,
           name,
           short_name,
-          color
+          color,
+          sort_order,
+          min_weight
         )
       `)
       .eq('event_id', eventId),

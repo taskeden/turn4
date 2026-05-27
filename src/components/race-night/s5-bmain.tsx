@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { startRace, saveResults, addBMainTransfers } from '@/app/actions/race-night'
+import { startRace, saveResults, addBMainTransfers, setStage } from '@/app/actions/race-night'
 import type { RaceNightData } from './types'
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 export function Stage5BMain({ data }: Props) {
   const { event, races, eventClasses } = data
   const [pending, startTransition] = useTransition()
+  const [advancePending, startAdvanceTransition] = useTransition()
   const [activeRaceId, setActiveRaceId] = useState<string | null>(null)
   const [draftResults, setDraftResults] = useState<Record<string, { driverId: string; position: number | null; laps: number; status: string }[]>>({})
   const [transferCounts, setTransferCounts] = useState<Record<string, number>>({})
@@ -229,6 +230,32 @@ export function Stage5BMain({ data }: Props) {
           )
         })}
       </div>
+
+      {/* Advance to Feature */}
+      {bmains.every(r => r.race_status === 'completed') && bmains.length > 0 && (
+        <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
+          <p className="text-xs text-zinc-500">B-Main complete. Ready for the Feature.</p>
+          <button
+            onClick={() => startAdvanceTransition(() => setStage(event.id, 'feature'))}
+            disabled={advancePending}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+          >
+            {advancePending ? 'Loading…' : 'Continue to Feature →'}
+          </button>
+        </div>
+      )}
+      {bmains.length === 0 && (
+        <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
+          <p className="text-xs text-zinc-500">No B-Main. Go directly to the Feature.</p>
+          <button
+            onClick={() => startAdvanceTransition(() => setStage(event.id, 'feature'))}
+            disabled={advancePending}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+          >
+            {advancePending ? 'Loading…' : 'Skip to Feature →'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

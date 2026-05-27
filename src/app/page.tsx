@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import HomeSearch from '@/components/public/home-search'
 import HeroBackground from '@/components/public/hero-background'
-import NavSearch from '@/components/public/nav-search'
+import { PublicNavbar } from '@/components/nav/public-navbar'
 
 export const metadata: Metadata = {
   title: 'Turn4 — Grassroots Racing Lives Here',
@@ -359,34 +359,7 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white">
 
-      {/* ── Navigation ── */}
-      <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.05] backdrop-blur-md bg-[#1A1A1A]/90">
-        <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
-          {/* Logo */}
-          <a href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-              <span className="text-black font-black text-[11px] tracking-tight">T4</span>
-            </div>
-            <span className="font-black text-white tracking-tight text-sm">TURN4</span>
-          </a>
-          {/* Nav links */}
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-zinc-500">
-            <a href="/tracks" className="hover:text-white transition-colors font-medium">Tracks</a>
-            <a href="/drivers" className="hover:text-white transition-colors font-medium">Drivers</a>
-            <a href="/results" className="hover:text-white transition-colors font-medium">Results</a>
-          </nav>
-          {/* Search + Sign In */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <NavSearch />
-            <a
-              href="/login"
-              className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors"
-            >
-              Sign In
-            </a>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar currentPage="home" />
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex flex-col justify-center pt-14 overflow-hidden bg-[#1A1A1A]">

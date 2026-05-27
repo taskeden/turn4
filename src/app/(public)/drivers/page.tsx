@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import DriversSearch from './drivers-search'
+import { PublicNavbar } from '@/components/nav/public-navbar'
 
 export const metadata: Metadata = {
   title: 'Drivers — Turn4',
@@ -67,28 +68,7 @@ export default async function DriversPage() {
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white">
-      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
-          <a href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-              <span className="text-black font-black text-[11px] tracking-tight">T4</span>
-            </div>
-            <span className="font-black text-white tracking-tight text-sm">TURN4</span>
-          </a>
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-zinc-500">
-            <a href="/tracks" className="hover:text-white transition-colors">Tracks</a>
-            <a href="/drivers" className="text-white font-semibold transition-colors">Drivers</a>
-            <a href="/results" className="hover:text-white transition-colors">Results</a>
-            <a href="/drivers/compare" className="hover:text-white transition-colors">Head-to-Head</a>
-          </nav>
-          <a
-            href="/login"
-            className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors flex-shrink-0"
-          >
-            Sign In
-          </a>
-        </div>
-      </header>
+      <PublicNavbar currentPage="drivers" />
 
       <main className="max-w-7xl mx-auto px-5 py-12">
         <div className="mb-10">

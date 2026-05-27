@@ -1,6 +1,7 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { ProfileClient } from './profile-client'
+import { PublicNavbar } from '@/components/nav/public-navbar'
 
 function posLabel(p: number) {
   if (p === 1) return '1st'
@@ -102,6 +103,8 @@ export default async function MyProfilePage() {
 
   return (
     <div className="min-h-screen bg-[#1A1A1A]">
+
+      <PublicNavbar />
 
       {/* ── Hero ── */}
       <div className="relative" style={{ background: `linear-gradient(135deg, ${carColor}15 0%, #1A1A1A 55%)` }}>

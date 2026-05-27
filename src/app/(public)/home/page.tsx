@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { PublicNavbar } from '@/components/nav/public-navbar'
 
 export const metadata: Metadata = {
   title: 'Turn4 — Built for Dirt Oval Kart Racing',
@@ -80,29 +81,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white">
 
-      {/* Nav */}
-      <nav className="border-b border-white/[0.06] bg-[#1A1A1A]/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-              <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </div>
-            <span className="font-black text-[15px] tracking-[0.12em]">TURN4</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/login" className="text-sm text-zinc-400 hover:text-white transition-colors">Sign In</Link>
-            <Link
-              href="/login"
-              className="text-sm font-bold px-4 py-2 rounded-lg text-white transition-colors"
-              style={{ background: '#E8651A' }}
-            >
-              Get Started Free
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <PublicNavbar />
 
       {/* Hero */}
       <section className="pt-20 pb-16 px-6">

@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import NavSearch from '@/components/public/nav-search'
+import { PublicNavbar } from '@/components/nav/public-navbar'
 
 export const revalidate = 60
 
@@ -153,20 +153,7 @@ export default async function PublicDriverPage({
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white">
-      <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#E8651A] flex items-center justify-center">
-              <span className="text-black font-black text-[10px]">T4</span>
-            </div>
-            <span className="text-xs font-black text-zinc-400">TURN4</span>
-          </a>
-          <div className="flex items-center gap-3">
-            <NavSearch />
-            <a href="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">← Back</a>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
 
       <main className="max-w-2xl mx-auto px-4 pb-12">
         <div className="py-8">

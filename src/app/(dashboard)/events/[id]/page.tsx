@@ -192,6 +192,18 @@ export default async function EventDetailPage({
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <NotifyPanel eventId={event.id} eventName={event.name} emailCount={emailCount} />
+            {(event.status === 'open' || event.status === 'in_progress') && (
+              <a
+                href={`/race-night/${event.id}`}
+                className={`flex items-center gap-1.5 text-xs font-bold px-4 py-1.5 rounded-lg transition-colors ${
+                  event.status === 'in_progress'
+                    ? 'bg-yellow-500 text-black hover:bg-yellow-400'
+                    : 'bg-[#E8651A] text-white hover:bg-[#c0312a]'
+                }`}
+              >
+                {event.status === 'in_progress' ? '▶ Continue Race Night' : '▶ Start Race Night'}
+              </a>
+            )}
             <a href={`/events/${event.id}/settings`} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-colors">
               ⚙ Settings
             </a>

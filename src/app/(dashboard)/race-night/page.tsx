@@ -55,7 +55,7 @@ export default async function RaceNightPage() {
           <p className="text-zinc-400 mt-1">{formatDateShort(liveEvent.event_date)}</p>
           <div className="mt-6 flex gap-3">
             <Link
-              href={`/events/${liveEvent.id}`}
+              href={`/race-night/${liveEvent.id}`}
               className="flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-5 py-2.5 rounded-xl text-sm transition-colors"
             >
               Open Scoring
@@ -140,7 +140,7 @@ export default async function RaceNightPage() {
               return (
                 <Link
                   key={event.id}
-                  href={`/events/${event.id}`}
+                  href={`/race-night/${event.id}`}
                   className="flex items-center gap-5 px-6 py-4 hover:bg-white/[0.02] transition-colors group"
                 >
                   <div className="text-center w-9 flex-shrink-0">
@@ -153,15 +153,12 @@ export default async function RaceNightPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white truncate">{event.name}</p>
                     <p className="text-xs text-zinc-600 mt-0.5">
-                      {d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </p>
                   </div>
-                  <Link
-                    href={`/events/${event.id}`}
-                    className="text-xs font-semibold text-[#E8651A] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
+                  <span className="text-xs font-semibold text-[#E8651A] opacity-0 group-hover:opacity-100 transition-opacity">
                     Open →
-                  </Link>
+                  </span>
                 </Link>
               )
             })}

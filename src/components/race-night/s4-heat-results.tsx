@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { startRace, setRaceFlag, saveResults, saveWeighIn, buildBMainAndFeature } from '@/app/actions/race-night'
+import { startRace, setRaceFlag, saveResults, saveWeighIn, buildBMainAndFeature, setStage } from '@/app/actions/race-night'
 import { WeighIn } from './weigh-in'
 import type { RaceNightData, RaceWithLineupAndResults, WeighInResult } from './types'
 
@@ -19,6 +19,7 @@ interface DraftResult {
 export function Stage4HeatResults({ data }: Props) {
   const { event, races, eventClasses, meta } = data
   const [pending, startTransition] = useTransition()
+  const [advancePending, startAdvanceTransition] = useTransition()
   const [activeRaceId, setActiveRaceId] = useState<string | null>(null)
   const [draftResults, setDraftResults] = useState<Record<string, DraftResult[]>>({})
   const [buildError, setBuildError] = useState<string | null>(null)
@@ -303,13 +304,22 @@ export function Stage4HeatResults({ data }: Props) {
 
           if (bothExist) {
             return (
-              <div key={ec.id} className="bg-green-950/20 border border-green-900/30 rounded-xl px-5 py-4 flex items-center gap-3">
-                <span className="text-green-400 text-lg">✓</span>
-                <div>
-                  <p className="text-sm font-bold text-green-400">{className} — B-Main & Feature Built</p>
-                  {bMainExists && <p className="text-xs text-zinc-500 mt-0.5">B-Main and Feature lineups are set. Proceed to B-Main.</p>}
-                  {!bMainExists && <p className="text-xs text-zinc-500 mt-0.5">Feature lineup is set. No B-Main needed.</p>}
+              <div key={ec.id} className="bg-green-950/20 border border-green-900/30 rounded-xl px-5 py-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-green-400 text-lg">✓</span>
+                  <div>
+                    <p className="text-sm font-bold text-green-400">{className} — B-Main & Feature Built</p>
+                    {bMainExists && <p className="text-xs text-zinc-500 mt-0.5">B-Main and Feature lineups are set.</p>}
+                    {!bMainExists && <p className="text-xs text-zinc-500 mt-0.5">Feature lineup is set. No B-Main needed.</p>}
+                  </div>
                 </div>
+                <button
+                  onClick={() => startAdvanceTransition(() => setStage(event.id, bMainExists ? 'bmain' : 'feature'))}
+                  disabled={advancePending}
+                  className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+                >
+                  {advancePending ? 'Loading…' : bMainExists ? 'Continue to B-Main →' : 'Continue to Feature →'}
+                </button>
               </div>
             )
           }

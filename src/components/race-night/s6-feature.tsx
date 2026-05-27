@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition, useState } from 'react'
-import { startRace, setRaceFlag, saveResults, setTechStatus, saveWeighIn } from '@/app/actions/race-night'
+import { startRace, setRaceFlag, saveResults, setTechStatus, saveWeighIn, setStage } from '@/app/actions/race-night'
 import { getPositionSuffix } from '@/lib/utils'
 import { TechChecklist } from './tech-checklist'
 import { WeighIn } from './weigh-in'
@@ -16,6 +16,7 @@ interface Props {
 export function Stage6Feature({ data }: Props) {
   const { event, races, entries, meta } = data
   const [pending, startTransition] = useTransition()
+  const [advancePending, startAdvanceTransition] = useTransition()
   const [activeRaceId, setActiveRaceId] = useState<string | null>(null)
   const [draftResults, setDraftResults] = useState<Record<string, {
     driverId: string; position: number | null; laps: number; status: string; payout: number | null
@@ -26,7 +27,7 @@ export function Stage6Feature({ data }: Props) {
     .filter(r => r.race_type === 'feature')
     .sort((a, b) => (a.event_classes?.classes?.sort_order ?? 0) - (b.event_classes?.classes?.sort_order ?? 0))
 
-  const confirmedEntries = entries.filter(e => e.status === 'confirmed')
+  const confirmedEntries = entries.filter(e => e.status === 'confirmed' || e.status === 'checked_in')
 
   function initDraft(race: RaceNightData['races'][0]) {
     if (draftResults[race.id]) { setActiveRaceId(race.id); return }
@@ -336,6 +337,20 @@ export function Stage6Feature({ data }: Props) {
           </div>
         )
       })}
+
+      {/* Advance to Payouts */}
+      {features.every(r => r.race_status === 'completed') && features.length > 0 && (
+        <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
+          <p className="text-xs text-zinc-500">Feature complete. Proceed to payouts and close out.</p>
+          <button
+            onClick={() => startAdvanceTransition(() => setStage(event.id, 'payouts'))}
+            disabled={advancePending}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+          >
+            {advancePending ? 'Loading…' : 'Continue to Payouts →'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
