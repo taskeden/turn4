@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { PointsTable } from './points-table'
+import { SeasonSetupButton } from './season-setup'
 
 function buildNarrative(standingsWithData: {
   position: number
@@ -39,7 +40,7 @@ export default async function PointsPage() {
   const activeTenantId = await getActiveTenantId()
   const year = new Date().getFullYear()
 
-  const [standingsResult, seriesResult, completedEventsResult, tenantResult] = await Promise.all([
+  const [standingsResult, seriesResult, completedEventsResult, tenantResult, classesResult] = await Promise.all([
     supabase
       .from('points_standings')
       .select('*')
@@ -47,7 +48,7 @@ export default async function PointsPage() {
       .order('position', { ascending: true }),
     supabase
       .from('series')
-      .select('id, name, total_rounds, points_programs(id, classes(name))')
+      .select('id, name, year, description, total_rounds, points_programs(id, class_id, classes(name), points_structure)')
       .eq('tenant_id', activeTenantId)
       .eq('year', year)
       .eq('is_active', true)
@@ -64,6 +65,11 @@ export default async function PointsPage() {
       .select('name')
       .eq('id', activeTenantId)
       .single(),
+    supabase
+      .from('classes')
+      .select('id, name')
+      .eq('tenant_id', activeTenantId)
+      .order('sort_order', { ascending: true }),
   ])
 
   const standings = standingsResult.data
@@ -73,11 +79,23 @@ export default async function PointsPage() {
   const completedRounds = completedEventsResult.count ?? 0
   const totalRounds = (series?.total_rounds as number | null) ?? completedRounds + 4
   const tenantName = (tenantResult.data?.name as string | null) ?? ''
+  const classes = (classesResult.data ?? []) as { id: string; name: string }[]
 
   // Get class name from first points program
   const programs = (series?.points_programs as unknown[]) ?? []
-  const firstProgram = programs[0] as { classes: { name: string } | null } | undefined
+  const firstProgram = programs[0] as { id: string; classes: { name: string } | null; points_structure?: Record<string, number> | null } | undefined
   const className = firstProgram?.classes?.name ?? 'Championship'
+
+  // Build existing season data for the setup modal
+  const existingSeason = series ? {
+    id: series.id as string,
+    name: series.name as string,
+    year: series.year as number,
+    total_rounds: (series.total_rounds as number | null) ?? null,
+    description: (series.description as string | null) ?? null,
+    classId: firstProgram ? (firstProgram as Record<string, unknown>).class_id as string ?? null : null,
+    points_structure: firstProgram?.points_structure ?? null,
+  } : null
 
   const driverIds = standings?.map(s => (s as Record<string, unknown>).driver_id as string) ?? []
 
@@ -125,9 +143,12 @@ export default async function PointsPage() {
 
   return (
     <div className="p-6 md:p-8 max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-white">Points Standings</h1>
-        <p className="text-zinc-500 text-sm mt-1">{year} season — {className}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-white">Points Standings</h1>
+          <p className="text-zinc-500 text-sm mt-1">{year} season — {className}</p>
+        </div>
+        <SeasonSetupButton classes={classes} existing={existingSeason} year={year} />
       </div>
 
       {narrative && (
@@ -137,14 +158,23 @@ export default async function PointsPage() {
         </div>
       )}
 
-      <PointsTable
-        standings={standingsWithData}
-        className={className}
-        completedRounds={completedRounds}
-        totalRounds={totalRounds}
-        tenantName={tenantName}
-        year={year}
-      />
+      {!series && standingsWithData.length === 0 ? (
+        <div className="border border-dashed border-zinc-700 rounded-2xl px-8 py-16 text-center">
+          <div className="text-4xl mb-3">🏁</div>
+          <h3 className="text-lg font-bold text-white mb-1">No season configured</h3>
+          <p className="text-zinc-500 text-sm mb-5 max-w-sm mx-auto">Set up your championship series to start tracking points. Once configured, standings update automatically after each event.</p>
+          <SeasonSetupButton classes={classes} existing={null} year={year} />
+        </div>
+      ) : (
+        <PointsTable
+          standings={standingsWithData}
+          className={className}
+          completedRounds={completedRounds}
+          totalRounds={totalRounds}
+          tenantName={tenantName}
+          year={year}
+        />
+      )}
     </div>
   )
 }
