@@ -5,6 +5,7 @@ import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { EventActions } from './event-actions'
 import { RegistrationPanel } from './registration-panel'
 import { NotifyPanel } from './notify-panel'
+import { SummaryCopyCard } from './summary-panel'
 
 const RACE_TYPE_LABEL: Record<string, string> = {
   heat: 'Heat Race',
@@ -39,7 +40,7 @@ export default async function EventDetailPage({
       .order('created_at'),
     supabase
       .from('races')
-      .select('*, results(*, drivers(first_name, last_name))')
+      .select('*, results(*, drivers(first_name, last_name)), event_classes(classes(name))')
       .eq('event_id', id)
       .order('created_at'),
     supabase
@@ -47,7 +48,7 @@ export default async function EventDetailPage({
       .select('*, classes(id, name, sort_order)')
       .eq('event_id', id)
       .order('created_at'),
-    supabase.from('tenants').select('slug').eq('id', activeTenantId).single(),
+    supabase.from('tenants').select('slug, name').eq('id', activeTenantId).single(),
   ])
 
   if (!eventResult.data) notFound()
@@ -56,7 +57,93 @@ export default async function EventDetailPage({
   const entries = entriesResult.data ?? []
   const races = racesResult.data ?? []
   const eventClasses = eventClassesResult.data ?? []
-  const trackSlug = (tenantResult.data?.slug as string | null) ?? 'the-handle'
+  const trackSlug = (tenantResult.data?.slug as string | null) ?? ''
+  const trackName = (tenantResult.data?.name as string | null) ?? 'Turn4'
+
+  // Build post-race summary text (only for completed events with feature results)
+  let summaryText = ''
+  const isCompleted = event.status === 'completed'
+  if (isCompleted) {
+    const features = (races as unknown as {
+      race_type: string
+      race_status: string
+      scheduled_laps: number | null
+      results: { finishing_position: number | null; starting_position: number | null; driver_id: string; drivers: { first_name: string; last_name: string } | null; payout: number | null }[]
+      event_classes: { classes: { name: string } | { name: string }[] | null } | null
+    }[]).filter(r => r.race_type === 'feature' && r.race_status === 'completed')
+
+    if (features.length > 0) {
+      const eventDate = (event as { event_date?: string }).event_date
+        ? new Date(`${(event as { event_date: string }).event_date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        : ''
+
+      const lines: string[] = []
+      lines.push(`${trackName} — ${event.name}`)
+      if (eventDate) lines.push(eventDate)
+      lines.push('')
+
+      for (const race of features) {
+        const sortedResults = [...race.results].sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
+        const winner = sortedResults[0]
+        const clsRaw = race.event_classes?.classes
+        const clsArr = Array.isArray(clsRaw) ? clsRaw : clsRaw ? [clsRaw] : []
+        const className = (clsArr[0] as { name: string } | null)?.name ?? null
+        const label = className ? `${className} Feature` : 'Feature'
+
+        if (winner?.drivers) {
+          const winnerName = `${winner.drivers.first_name} ${winner.drivers.last_name}`
+          const laps = race.scheduled_laps ?? ''
+          lines.push(`${label}: ${winnerName} takes the win${laps ? ` in ${laps} laps` : ''}.`)
+        }
+
+        // Hard charger
+        let hcName: string | null = null
+        let hcGain = 0
+        for (const r of sortedResults) {
+          const gain = (r.starting_position ?? 0) - (r.finishing_position ?? 0)
+          if (gain > hcGain && r.finishing_position != null && r.finishing_position > 1) {
+            hcGain = gain
+            hcName = r.drivers ? `${r.drivers.first_name} ${r.drivers.last_name}` : null
+          }
+        }
+        if (hcName && hcGain > 0) {
+          lines.push(`Hard Charger: ${hcName} (+${hcGain} positions).`)
+        }
+      }
+
+      // Championship standings
+      const { data: standingsRows } = await supabase
+        .from('points_standings')
+        .select('position, points_total, points_behind_leader, driver_id, drivers(first_name, last_name)')
+        .eq('tenant_id', activeTenantId)
+        .order('position', { ascending: true })
+        .limit(3)
+
+      if (standingsRows && standingsRows.length > 0) {
+        lines.push('')
+        lines.push('Championship Standings:')
+        for (const s of standingsRows) {
+          const dRaw = s.drivers as unknown
+          const dArr = Array.isArray(dRaw) ? dRaw : dRaw ? [dRaw] : []
+          const d = (dArr[0] ?? null) as { first_name: string; last_name: string } | null
+          const name = d ? `${d.first_name} ${d.last_name}` : 'Unknown'
+          const pts = s.points_total ?? 0
+          const behind = s.points_behind_leader ?? 0
+          const pos = s.position ?? '—'
+          lines.push(behind > 0
+            ? `  ${pos}. ${name} — ${pts} pts (-${behind})`
+            : `  ${pos}. ${name} — ${pts} pts`
+          )
+        }
+      }
+
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://turn4.live'
+      lines.push('')
+      lines.push(`Full results: ${siteUrl}/${trackSlug}/results/${id}`)
+
+      summaryText = lines.join('\n')
+    }
+  }
 
   // Count entries that have an email in their notes JSON
   const emailCount = entries.filter(e => {
@@ -114,6 +201,14 @@ export default async function EventDetailPage({
           </div>
         </div>
       </div>
+
+      {/* Post-race summary — only for completed events with feature results */}
+      {isCompleted && summaryText && (
+        <SummaryCopyCard
+          text={summaryText}
+          resultsUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://turn4.live'}/${trackSlug}/results/${event.id}`}
+        />
+      )}
 
       {/* Action bar */}
       <EventActions
