@@ -116,7 +116,10 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
   const userId = authData.user?.id
   if (!userId) return { error: 'Failed to create account' }
 
-  // STEP 2 — Wait for the auth trigger to fire, then update the profile
+  // STEP 2 — Confirm email immediately so the user can sign in without waiting
+  await admin.auth.admin.updateUserById(userId, { email_confirm: true })
+
+  // Wait for the auth trigger to fire, then update the profile
   await new Promise(resolve => setTimeout(resolve, 500))
   await admin
     .from('profiles')

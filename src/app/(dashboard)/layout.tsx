@@ -18,7 +18,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await adminClient
     .from('profiles')
-    .select('tenant_id, role, full_name')
+    .select('role')
     .eq('id', user.id)
     .single()
 
@@ -54,25 +54,30 @@ export default async function DashboardLayout({
     }
   }
 
-  if (tracks.length === 0 && profile?.tenant_id) {
-    const { data: tenant } = await adminClient
+  // Try active_tenant_id cookie (set during onboarding and track switching)
+  const cookieActiveTenantId = cookieStore.get('active_tenant_id')?.value
+  if (tracks.length === 0 && cookieActiveTenantId) {
+    const { data: cookieTenant } = await adminClient
       .from('tenants')
       .select('id, name, primary_color')
-      .eq('id', profile.tenant_id as string)
+      .eq('id', cookieActiveTenantId)
       .single()
 
-    if (tenant) {
+    if (cookieTenant) {
       tracks = [{
-        id: tenant.id as string,
-        name: tenant.name as string,
+        id: cookieTenant.id as string,
+        name: cookieTenant.name as string,
         track_type: 'kart_track',
-        primary_color: (tenant.primary_color as string | null) ?? '#22C55E',
+        primary_color: (cookieTenant.primary_color as string | null) ?? '#22C55E',
       }]
     }
   }
 
-  // No track found and not impersonating — fall back to login
-  if (tracks.length === 0) redirect('/login')
+  // No track found — send track_admin to finish setup, others to login
+  if (tracks.length === 0) {
+    if (profile?.role === 'track_admin' || profile?.role === 'staff') redirect('/onboarding')
+    redirect('/login')
+  }
 
   const activeTenantId = isImpersonating
     ? impersonatingId!
