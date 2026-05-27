@@ -63,11 +63,13 @@ export default async function PublicDriverPage({
 
   const { data: driver } = await admin
     .from('drivers')
-    .select('id, first_name, last_name, city, state, bio, avatar_url, is_active')
+    .select('id, first_name, last_name, city, state, bio, avatar_url, is_active, profile_id')
     .eq('id', driverId)
     .single()
 
   if (!driver || !(driver.is_active as boolean)) notFound()
+
+  const isClaimed = !!(driver.profile_id as string | null)
 
   const [
     primaryCarRes,
@@ -333,6 +335,24 @@ export default async function PublicDriverPage({
           </div>
         )}
       </main>
+
+      {/* Claim CTA — only for unclaimed profiles */}
+      {!isClaimed && (
+        <div className="sticky bottom-0 z-30 border-t border-white/[0.08] bg-[#1A1A1A]/95 backdrop-blur-md">
+          <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <p className="text-sm text-zinc-400">
+              <span className="font-bold text-white">Is this you?</span> Claim your Turn4 profile to edit your bio, avatar, and car info.
+            </p>
+            <a
+              href={`/drivers/join?claim=${driverId}`}
+              className="flex-shrink-0 text-sm font-black px-4 py-2 rounded-xl text-black transition-all hover:brightness-110"
+              style={{ background: '#E8651A' }}
+            >
+              Claim Profile →
+            </a>
+          </div>
+        </div>
+      )}
 
       <footer className="border-t border-white/[0.05] py-6 px-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">

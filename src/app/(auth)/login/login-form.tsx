@@ -30,7 +30,9 @@ export default function LoginForm() {
         return
       }
 
-      window.location.assign('/')
+      const params = new URLSearchParams(window.location.search)
+      const next = params.get('next')
+      window.location.assign(next && next.startsWith('/') ? next : '/')
     } catch {
       setError('Network error — please try again.')
     } finally {

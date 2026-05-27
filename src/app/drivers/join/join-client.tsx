@@ -13,18 +13,16 @@ interface Candidate {
   car_number: string | null
 }
 
-interface Tenant { id: string; name: string; slug: string }
-
 interface Props {
   userId: string
   userEmail: string
   candidates: Candidate[]
-  tenants: Tenant[]
+  preselected?: Candidate | null
 }
 
-export function JoinClient({ userId, userEmail, candidates }: Props) {
+export function JoinClient({ userId, userEmail, candidates, preselected }: Props) {
   const [query, setQuery] = useState('')
-  const [mode, setMode] = useState<'claim' | 'new'>('claim')
+  const [mode, setMode] = useState<'claim' | 'new'>(preselected ? 'preselected' as 'claim' : 'claim')
   const [firstName, setFirstName] = useState(userEmail.split('@')[0] ?? '')
   const [lastName, setLastName] = useState('')
   const [pending, startTransition] = useTransition()
@@ -58,6 +56,43 @@ export function JoinClient({ userId, userEmail, candidates }: Props) {
   }
 
   const inputCls = 'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-3 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
+
+  // Pre-selected claim mode: driver came from ?claim= link
+  if (preselected) {
+    return (
+      <div className="space-y-5">
+        <div className="bg-zinc-900 border border-[#E8651A]/30 rounded-2xl p-5">
+          <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3">Driver Record</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xl font-black text-white">{preselected.first_name} {preselected.last_name}</p>
+              <p className="text-sm text-zinc-500 mt-1">
+                {preselected.car_number && <span className="mr-2 font-bold text-[#E8651A]">#{preselected.car_number}</span>}
+                {[preselected.city, preselected.state].filter(Boolean).join(', ')}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={() => claim(preselected.id)}
+          disabled={pending}
+          className="w-full bg-[#E8651A] hover:brightness-110 text-black font-black py-3.5 rounded-xl text-base transition-all disabled:opacity-50"
+        >
+          {pending ? 'Claiming…' : 'Yes, this is me — Claim Profile'}
+        </button>
+
+        <button
+          onClick={() => setMode('claim' as typeof mode)}
+          className="w-full text-zinc-500 text-sm hover:text-zinc-300 transition-colors py-2"
+        >
+          Not you? Search for a different record
+        </button>
+
+        {error && <p className="text-red-400 text-sm">{error}</p>}
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -104,9 +139,9 @@ export function JoinClient({ userId, userEmail, candidates }: Props) {
                   <button
                     onClick={() => claim(c.id)}
                     disabled={pending}
-                    className="bg-[#E8651A] hover:bg-green-400 text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
+                    className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
                   >
-                    {pending ? '...' : "That's me"}
+                    {pending ? '…' : "That's me"}
                   </button>
                 </div>
               ))}
@@ -137,9 +172,9 @@ export function JoinClient({ userId, userEmail, candidates }: Props) {
           <button
             onClick={createNew}
             disabled={pending}
-            className="w-full bg-[#E8651A] hover:bg-green-400 text-black font-bold py-3 rounded-lg text-sm transition-colors disabled:opacity-50"
+            className="w-full bg-[#E8651A] hover:brightness-110 text-black font-bold py-3 rounded-lg text-sm transition-colors disabled:opacity-50"
           >
-            {pending ? 'Creating...' : 'Create My Driver Profile'}
+            {pending ? 'Creating…' : 'Create My Driver Profile'}
           </button>
         </div>
       )}
