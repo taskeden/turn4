@@ -277,6 +277,18 @@ export function RegistrationForm({ tenant, event, classes, canRegister }: Props)
                 placeholder="(555) 000-0000"
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-400 mb-1.5">
+                Email <span className="text-zinc-600 font-normal normal-case">(for confirmation)</span>
+              </label>
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                className="w-full rounded-xl bg-zinc-900 border border-white/[0.08] px-3.5 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#F26419]/30 placeholder:text-zinc-600"
+                placeholder="you@example.com"
+              />
+            </div>
           </div>
 
           {/* Emergency */}

@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
+import { sendRegistrationConfirmation, sendNewRegistrationAlert } from '@/lib/email'
 
 export interface RegistrationState {
   success?: boolean
@@ -18,7 +19,11 @@ export async function registerForEvent(
 
   const eventId = formData.get('event_id') as string
   // Get tenant from the event so public registration always uses the correct tenant
-  const { data: eventRow } = await supabase.from('events').select('tenant_id').eq('id', eventId).single()
+  const { data: eventRow } = await supabase
+    .from('events')
+    .select('tenant_id, name, slug, start_date, event_classes(id, entry_fee, classes(name))')
+    .eq('id', eventId)
+    .single()
   const activeTenantId = (eventRow?.tenant_id as string | null) ?? THE_HANDLE_TENANT_ID
   const eventClassId = formData.get('event_class_id') as string
   const firstName = (formData.get('first_name') as string)?.trim()
@@ -31,6 +36,7 @@ export async function registerForEvent(
   const phone = (formData.get('phone') as string)?.trim() || null
   const emergencyContactName = (formData.get('emergency_contact_name') as string)?.trim() || null
   const emergencyContactPhone = (formData.get('emergency_contact_phone') as string)?.trim() || null
+  const email = (formData.get('email') as string)?.trim().toLowerCase() || null
   const waiverAgreed = formData.get('waiver_agreed') === 'on'
 
   const fieldErrors: Record<string, string> = {}
@@ -113,6 +119,7 @@ export async function registerForEvent(
     engine_type: engineType,
     driver_weight: driverWeight ? parseInt(driverWeight, 10) : null,
     phone,
+    email,
     emergency_contact_name: emergencyContactName,
     emergency_contact_phone: emergencyContactPhone,
     registered_via: 'public_form',
@@ -133,6 +140,53 @@ export async function registerForEvent(
 
   if (entryError) {
     return { error: `Registration failed: ${entryError.message}` }
+  }
+
+  // Fetch tenant info for emails (slug, name, contact email)
+  const { data: tenant } = await supabase
+    .from('tenants')
+    .select('name, slug, email')
+    .eq('id', activeTenantId)
+    .single()
+
+  // Resolve class name and entry fee from the event data
+  const eventClasses = (eventRow?.event_classes as Record<string, unknown>[] | null) ?? []
+  const matchedClass = eventClasses.find(
+    (ec: Record<string, unknown>) => ec.id === eventClassId
+  ) as Record<string, unknown> | undefined
+  const classRecord = matchedClass?.classes as Record<string, unknown> | null
+  const resolvedClassName = (classRecord?.name as string | null) ?? 'Unknown class'
+  const resolvedEntryFee = (matchedClass?.entry_fee as number | null) ?? null
+
+  // Send confirmation to driver if they provided email
+  if (email) {
+    await sendRegistrationConfirmation({
+      to: email,
+      driverName: `${firstName} ${lastName}`,
+      carNumber,
+      className: resolvedClassName,
+      eventName: (eventRow?.name as string) ?? 'Race Night',
+      eventDate: (eventRow?.start_date as string | null) ?? null,
+      entryFee: resolvedEntryFee,
+      trackName: (tenant?.name as string) ?? '',
+      trackSlug: (tenant?.slug as string) ?? '',
+      eventSlug: (eventRow?.slug as string) ?? '',
+    })
+  }
+
+  // Notify track admin about new registration
+  const trackEmail = tenant?.email as string | null
+  if (trackEmail) {
+    await sendNewRegistrationAlert({
+      to: trackEmail,
+      driverName: `${firstName} ${lastName}`,
+      carNumber,
+      className: resolvedClassName,
+      eventName: (eventRow?.name as string) ?? 'Race Night',
+      driverCity: city,
+      driverState: state,
+      phone,
+    })
   }
 
   revalidatePath(`/events/${eventId}`)

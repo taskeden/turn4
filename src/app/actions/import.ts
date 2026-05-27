@@ -1,13 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/server'
-import { cookies } from 'next/headers'
-import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
-
-async function getTenantId(): Promise<string> {
-  const store = await cookies()
-  return store.get('active_tenant_id')?.value ?? THE_HANDLE_TENANT_ID
-}
+import { getActiveTenantId } from '@/lib/get-tenant-id'
 
 export interface DriverRow {
   first_name: string
@@ -26,7 +20,7 @@ export interface ImportResult {
 
 export async function importDrivers(rows: DriverRow[]): Promise<ImportResult> {
   const supabase = createAdminClient()
-  const tenantId = await getTenantId()
+  const tenantId = await getActiveTenantId()
 
   let imported = 0
   let skipped = 0
