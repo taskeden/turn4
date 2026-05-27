@@ -334,10 +334,15 @@ export default async function PublicDriverPage({
         )}
       </main>
 
-      <footer className="border-t border-white/[0.05] py-6 px-4 text-center">
-        <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
-        </a>
+      <footer className="border-t border-white/[0.05] py-6 px-4">
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
+            Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+          </a>
+          <a href={`/drivers/compare?a=${driverId}`} className="text-[11px] text-zinc-600 hover:text-[#E8651A] transition-colors font-semibold">
+            Head-to-Head →
+          </a>
+        </div>
       </footer>
     </div>
   )

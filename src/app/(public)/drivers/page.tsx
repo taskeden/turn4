@@ -79,6 +79,7 @@ export default async function DriversPage() {
             <a href="/tracks" className="hover:text-white transition-colors">Tracks</a>
             <a href="/drivers" className="text-white font-semibold transition-colors">Drivers</a>
             <a href="/results" className="hover:text-white transition-colors">Results</a>
+            <a href="/drivers/compare" className="hover:text-white transition-colors">Head-to-Head</a>
           </nav>
           <a
             href="/login"
