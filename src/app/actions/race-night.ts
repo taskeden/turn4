@@ -675,7 +675,7 @@ async function rebuildStandingsForProgram(programId: string): Promise<void> {
 
   const { data: eventClassRows } = await supabase
     .from('event_classes')
-    .select('id, events(id, start_date, status)')
+    .select('id, events(id, event_date, status)')
     .eq('class_id', classId)
     .eq('tenant_id', tenantId)
 
@@ -685,7 +685,7 @@ async function rebuildStandingsForProgram(programId: string): Promise<void> {
       const evArr = Array.isArray(evRaw) ? evRaw : evRaw ? [evRaw] : []
       const ev = (evArr[0] ?? null) as Record<string, unknown> | null
       if (!ev) return false
-      const date = ev.start_date as string | null
+      const date = ev.event_date as string | null
       const status = ev.status as string
       if (status !== 'completed') return false
       if (!date) return false

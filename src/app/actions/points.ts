@@ -122,7 +122,7 @@ export async function recalculateStandings(): Promise<{ error?: string; updated?
 
     const { data: eventClassRows } = await supabase
       .from('event_classes')
-      .select('id, events(id, start_date, status)')
+      .select('id, events(id, event_date, status)')
       .eq('class_id', classId ?? '')
       .eq('tenant_id', seriesTenantId)
 
@@ -132,7 +132,7 @@ export async function recalculateStandings(): Promise<{ error?: string; updated?
         const evArr = Array.isArray(evRaw) ? evRaw : evRaw ? [evRaw] : []
         const ev = (evArr[0] ?? null) as Record<string, unknown> | null
         if (!ev) return false
-        const d = ev.start_date as string | null
+        const d = ev.event_date as string | null
         return ev.status === 'completed' && d && d >= yearStart && d <= yearEnd
       })
       .map(ec => ec.id as string)

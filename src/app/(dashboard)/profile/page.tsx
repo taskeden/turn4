@@ -1,5 +1,6 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { ProfileForm } from './profile-form'
 
 export default async function ProfilePage() {
@@ -30,12 +31,14 @@ export default async function ProfilePage() {
     car = carRaw as { car_number: string; color: string | null } | null
   }
 
-  // All unclaimed drivers at The Handle for the claiming flow
-  const { data: unclaimedRaw } = !driver
+  // All unclaimed drivers at this track for the claiming flow
+  const cookieStore = await cookies()
+  const activeTenantId = cookieStore.get('active_tenant_id')?.value ?? null
+  const { data: unclaimedRaw } = !driver && activeTenantId
     ? await admin
         .from('driver_track_history')
         .select('driver_id')
-        .eq('tenant_id', 'b2000000-0000-0000-0000-000000000001')
+        .eq('tenant_id', activeTenantId)
     : { data: null }
 
   const unclaimedDriverIds = unclaimedRaw?.map(r => (r as Record<string, unknown>).driver_id as string) ?? []
