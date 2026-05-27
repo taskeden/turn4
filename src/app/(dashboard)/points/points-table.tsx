@@ -17,6 +17,11 @@ interface StandingRow {
 
 interface Props {
   standings: StandingRow[]
+  className: string
+  completedRounds: number
+  totalRounds: number
+  tenantName: string
+  year: number
 }
 
 function PositionBadge({ pos }: { pos: number }) {
@@ -52,13 +57,15 @@ function PositionChange({ delta }: { delta: number }) {
   return <span className="text-zinc-700 text-sm">—</span>
 }
 
-export function PointsTable({ standings }: Props) {
+export function PointsTable({ standings, className, completedRounds, totalRounds, tenantName, year }: Props) {
+  const title = `${className} Championship`
+
   if (standings.length === 0) {
     return (
       <div>
         <div className="mb-8">
-          <h1 className="text-2xl font-black text-white">Points Standings</h1>
-          <p className="text-zinc-500 mt-1 text-sm">2026 Stock Predator Championship</p>
+          <h1 className="text-2xl font-black text-white">{title}</h1>
+          <p className="text-zinc-500 mt-1 text-sm">{year} Season</p>
         </div>
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl px-6 py-20 text-center">
           <p className="text-zinc-500 text-sm">
@@ -70,8 +77,6 @@ export function PointsTable({ standings }: Props) {
   }
 
   const totalDrivers = standings.length
-  const maxRounds = 8
-  const currentRound = 1
 
   return (
     <div>
@@ -79,11 +84,13 @@ export function PointsTable({ standings }: Props) {
       <div className="flex items-end justify-between mb-6 gap-4 flex-wrap">
         <div>
           <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#E8651A] mb-1">
-            2026 Season
+            {year} Season
           </p>
-          <h1 className="text-2xl font-black text-white">Stock Predator Championship</h1>
+          <h1 className="text-2xl font-black text-white">{title}</h1>
           <p className="text-zinc-500 text-sm mt-1">
-            After Round {currentRound} of {maxRounds}
+            {completedRounds > 0
+              ? `After Round ${completedRounds} of ${totalRounds}`
+              : `${totalRounds} rounds scheduled`}
             <span className="mx-2 text-zinc-700">·</span>
             {totalDrivers} drivers
           </p>
@@ -128,7 +135,6 @@ export function PointsTable({ standings }: Props) {
                         : 'bg-white/[0.015]'
                   } hover:bg-white/[0.04]`}
                 >
-                  {/* Position */}
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2">
                       {isLeader && (
@@ -139,13 +145,9 @@ export function PointsTable({ standings }: Props) {
                       <PositionBadge pos={row.position} />
                     </div>
                   </td>
-
-                  {/* Position change */}
                   <td className="px-2 py-3.5 text-center">
                     <PositionChange delta={row.position_change} />
                   </td>
-
-                  {/* Car number */}
                   <td className="px-3 py-3.5">
                     <span
                       className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border"
@@ -158,44 +160,30 @@ export function PointsTable({ standings }: Props) {
                       {row.car_number}
                     </span>
                   </td>
-
-                  {/* Driver name */}
                   <td className="px-3 py-3.5">
                     <span className={`font-semibold ${isTop3 ? 'text-white' : 'text-zinc-200'}`}>
                       {row.driver_name}
                     </span>
                   </td>
-
-                  {/* Starts */}
                   <td className="px-4 py-3.5 text-right text-zinc-400 tabular-nums hidden sm:table-cell">
                     {row.events_started}
                   </td>
-
-                  {/* Wins */}
                   <td className="px-4 py-3.5 text-right tabular-nums hidden md:table-cell">
                     <span className={row.wins > 0 ? 'text-yellow-400 font-bold' : 'text-zinc-600'}>
                       {row.wins}
                     </span>
                   </td>
-
-                  {/* Top 5s */}
                   <td className="px-4 py-3.5 text-right text-zinc-400 tabular-nums hidden lg:table-cell">
                     {row.top5s}
                   </td>
-
-                  {/* Top 10s */}
                   <td className="px-4 py-3.5 text-right text-zinc-400 tabular-nums hidden lg:table-cell">
                     {row.top10s}
                   </td>
-
-                  {/* Points */}
                   <td className="px-5 py-3.5 text-right tabular-nums">
                     <span className={`font-black text-base ${isLeader ? 'text-yellow-300' : 'text-white'}`}>
                       {row.points_total.toLocaleString()}
                     </span>
                   </td>
-
-                  {/* Behind leader */}
                   <td className="px-5 py-3.5 text-right tabular-nums hidden sm:table-cell">
                     {isLeader ? (
                       <span className="text-zinc-700 text-xs">—</span>
@@ -212,9 +200,11 @@ export function PointsTable({ standings }: Props) {
         </table>
       </div>
 
-      <p className="text-xs text-zinc-700 mt-4 text-center">
-        YardKartz — The Handle · 2026 Stock Predator Championship
-      </p>
+      {tenantName && (
+        <p className="text-xs text-zinc-700 mt-4 text-center">
+          {tenantName} · {year} {title}
+        </p>
+      )}
     </div>
   )
 }

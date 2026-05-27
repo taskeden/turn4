@@ -39,7 +39,7 @@ export default async function PointsPage() {
   const activeTenantId = await getActiveTenantId()
   const year = new Date().getFullYear()
 
-  const [standingsResult, seriesResult, completedEventsResult] = await Promise.all([
+  const [standingsResult, seriesResult, completedEventsResult, tenantResult] = await Promise.all([
     supabase
       .from('points_standings')
       .select('*')
@@ -59,6 +59,11 @@ export default async function PointsPage() {
       .eq('tenant_id', activeTenantId)
       .eq('status', 'completed')
       .gte('event_date', `${year}-01-01`),
+    supabase
+      .from('tenants')
+      .select('name')
+      .eq('id', activeTenantId)
+      .single(),
   ])
 
   const standings = standingsResult.data
@@ -67,6 +72,7 @@ export default async function PointsPage() {
   const series = seriesResult.data
   const completedRounds = completedEventsResult.count ?? 0
   const totalRounds = (series?.total_rounds as number | null) ?? completedRounds + 4
+  const tenantName = (tenantResult.data?.name as string | null) ?? ''
 
   // Get class name from first points program
   const programs = (series?.points_programs as unknown[]) ?? []
@@ -131,7 +137,14 @@ export default async function PointsPage() {
         </div>
       )}
 
-      <PointsTable standings={standingsWithData} />
+      <PointsTable
+        standings={standingsWithData}
+        className={className}
+        completedRounds={completedRounds}
+        totalRounds={totalRounds}
+        tenantName={tenantName}
+        year={year}
+      />
     </div>
   )
 }

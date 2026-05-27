@@ -26,9 +26,13 @@ export default async function SettingsPage() {
     primary_color: (tenant?.primary_color as string | null) ?? null,
   }
 
+  const tenantSettingsRow = await supabase.from('tenants').select('settings').eq('id', activeTenantId).single()
+  const tenantSettings = (tenantSettingsRow.data?.settings as Record<string, unknown>) ?? {}
+
   const configData = {
     track_length_desc: (config.track_length_desc as string | null) ?? null,
     race_director: (config.race_director as string | null) ?? null,
+    lapmonitor_track_id: (tenantSettings.lapmonitor_track_id as string | null) ?? null,
     race_format_defaults: (config.race_format_defaults as {
       heat_laps: number
       bmain_laps: number

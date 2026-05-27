@@ -18,6 +18,7 @@ interface TenantData {
 interface ConfigData {
   track_length_desc: string | null
   race_director: string | null
+  lapmonitor_track_id: string | null
   race_format_defaults: {
     heat_laps: number
     bmain_laps: number
@@ -275,6 +276,28 @@ export function SettingsForm({ tenant, config }: Props) {
               className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Timing Integration */}
+      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Timing Integration</h2>
+          <p className="text-xs text-zinc-600 mt-1">Connect your lap timing system for automatic results.</p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+            LapMonitor Track ID
+            <a href="https://lapmonitor.live" target="_blank" rel="noopener noreferrer" className="ml-2 text-xs text-[#E8651A] hover:text-green-400 transition-colors">lapmonitor.live ↗</a>
+          </label>
+          <input
+            name="lapmonitor_track_id"
+            type="text"
+            defaultValue={config.lapmonitor_track_id ?? ''}
+            placeholder="e.g. 199025113"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600 font-mono"
+          />
+          <p className="text-[10px] text-zinc-600 mt-1.5">Your track ID from the LapMonitor portal. Enables live lap time ingestion during race night.</p>
         </div>
       </div>
 

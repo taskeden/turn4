@@ -56,11 +56,27 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
 
   const baseConfig = (existingConfig?.config as Record<string, unknown>) ?? {}
 
+  const lapmonitorTrackId = formData.get('lapmonitor_track_id') as string
+
+  // Also persist lapmonitor_track_id in tenants.settings JSONB
+  const { data: tenantRow } = await supabase.from('tenants').select('settings').eq('id', tenantId).single()
+  const existingTenantSettings = (tenantRow?.settings as Record<string, unknown>) ?? {}
+  await supabase
+    .from('tenants')
+    .update({
+      settings: {
+        ...existingTenantSettings,
+        lapmonitor_track_id: lapmonitorTrackId || existingTenantSettings.lapmonitor_track_id || null,
+      },
+    } as object)
+    .eq('id', tenantId)
+
   const newConfig = {
     ...baseConfig,
     primary_color: primaryColor || baseConfig.primary_color,
     track_length_desc: trackLength || baseConfig.track_length_desc || null,
     race_director: raceDirector || baseConfig.race_director || null,
+    lapmonitor_track_id: lapmonitorTrackId || baseConfig.lapmonitor_track_id || null,
     social: {
       facebook: facebook || null,
       instagram: instagram || null,
