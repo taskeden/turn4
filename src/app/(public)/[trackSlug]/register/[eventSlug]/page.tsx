@@ -20,7 +20,7 @@ export default async function RegistrationPage({
 
   const { data: event } = await supabase
     .from('events')
-    .select('id, name, slug, status, start_date, description')
+    .select('id, name, slug, status, event_date, description')
     .eq('tenant_id', tenant.id)
     .eq('slug', eventSlug)
     .maybeSingle()
@@ -49,7 +49,7 @@ export default async function RegistrationPage({
         name: event.name,
         slug: event.slug,
         status: event.status,
-        start_date: event.start_date as string | null,
+        start_date: event.event_date as string | null,
       }}
       classes={classes}
       canRegister={canRegister}

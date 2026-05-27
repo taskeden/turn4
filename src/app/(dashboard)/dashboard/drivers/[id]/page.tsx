@@ -37,7 +37,7 @@ export default async function DriverProfilePage({
           race_type,
           events (
             name,
-            start_date
+            event_date
           )
         )
       `)
@@ -162,8 +162,8 @@ export default async function DriverProfilePage({
             <tbody className="divide-y divide-white/[0.03]">
               {results.map((result) => {
                 const rawRace = result.races as
-                  | { race_type: string; events: { name: string; start_date: string } | { name: string; start_date: string }[] | null }
-                  | { race_type: string; events: { name: string; start_date: string } | { name: string; start_date: string }[] | null }[]
+                  | { race_type: string; events: { name: string; event_date: string } | { name: string; event_date: string }[] | null }
+                  | { race_type: string; events: { name: string; event_date: string } | { name: string; event_date: string }[] | null }[]
                   | null
                 const race = Array.isArray(rawRace) ? rawRace[0] ?? null : rawRace
                 const rawEvent = race?.events ?? null
@@ -175,7 +175,7 @@ export default async function DriverProfilePage({
                     <td className="px-6 py-3">
                       <p className="text-white font-semibold">{event?.name ?? '—'}</p>
                       <p className="text-xs text-zinc-600 mt-0.5">
-                        {event?.start_date ? formatDateShort(event.start_date) : ''}
+                        {event?.event_date ? formatDateShort(event.event_date) : ''}
                       </p>
                     </td>
                     <td className="px-6 py-3 text-zinc-500 text-xs">

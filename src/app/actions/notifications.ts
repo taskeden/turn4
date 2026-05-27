@@ -21,7 +21,7 @@ export async function notifyEventDrivers(
   // Verify this event belongs to this tenant
   const { data: event } = await supabase
     .from('events')
-    .select('id, name, start_date, slug')
+    .select('id, name, event_date, slug')
     .eq('id', eventId)
     .eq('tenant_id', tenantId)
     .single()
@@ -36,8 +36,8 @@ export async function notifyEventDrivers(
 
   const trackName = (tenant?.name as string) ?? 'Your track'
   const eventName = event.name as string
-  const eventDate = event.start_date
-    ? new Date(event.start_date as string).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  const eventDate = event.event_date
+    ? new Date(event.event_date as string).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
     : 'TBD'
 
   // Fetch all entries with email from notes

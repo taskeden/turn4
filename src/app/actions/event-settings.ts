@@ -113,7 +113,7 @@ export async function saveEventSettings(
     name: payload.name.trim(),
     description: payload.description || null,
     event_type: payload.event_type,
-    start_date: dt(payload.start_date),
+    event_date: dt(payload.start_date),
     is_public: payload.is_public,
     featured: payload.featured,
     hero_image_url: payload.hero_image_url || null,

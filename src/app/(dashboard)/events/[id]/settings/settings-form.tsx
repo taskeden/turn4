@@ -106,7 +106,7 @@ export function EventSettingsForm({
     subtitle: settings.subtitle ?? '',
     description: (event.description as string) ?? '',
     event_type: (event.event_type as string) ?? 'points_race',
-    start_date: toDatetimeLocal(event.start_date),
+    start_date: toDatetimeLocal(event.event_date ?? event.start_date),
     round_number: settings.round_number?.toString() ?? '',
     is_public: (event.is_public as boolean) ?? false,
     featured: (event.featured as boolean) ?? false,

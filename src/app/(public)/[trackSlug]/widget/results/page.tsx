@@ -29,10 +29,10 @@ export default async function ResultsWidget({
   // Last 5 completed events
   const { data: events } = await supabase
     .from('events')
-    .select('id, name, start_date')
+    .select('id, name, event_date')
     .eq('tenant_id', tenant.id)
     .eq('status', 'completed')
-    .order('start_date', { ascending: false })
+    .order('event_date', { ascending: false })
     .limit(5)
 
   const eventList = events ?? []
@@ -110,7 +110,7 @@ export default async function ResultsWidget({
             return (
               <div key={event.id} className="event">
                 <div className="event-name">{event.name}</div>
-                <div className="event-date">{formatDate(event.start_date as string | null)}</div>
+                <div className="event-date">{formatDate(event.event_date as string | null)}</div>
                 {races.map((race) => {
                   const r = race as Record<string, unknown>
                   const raceId = r.id as string

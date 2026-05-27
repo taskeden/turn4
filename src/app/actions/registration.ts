@@ -21,7 +21,7 @@ export async function registerForEvent(
   // Get tenant from the event so public registration always uses the correct tenant
   const { data: eventRow } = await supabase
     .from('events')
-    .select('tenant_id, name, slug, start_date, event_classes(id, entry_fee, classes(name))')
+    .select('tenant_id, name, slug, event_date, event_classes(id, entry_fee, classes(name))')
     .eq('id', eventId)
     .single()
   const activeTenantId = (eventRow?.tenant_id as string | null) ?? THE_HANDLE_TENANT_ID
@@ -166,7 +166,7 @@ export async function registerForEvent(
       carNumber,
       className: resolvedClassName,
       eventName: (eventRow?.name as string) ?? 'Race Night',
-      eventDate: (eventRow?.start_date as string | null) ?? null,
+      eventDate: (eventRow?.event_date as string | null) ?? null,
       entryFee: resolvedEntryFee,
       trackName: (tenant?.name as string) ?? '',
       trackSlug: (tenant?.slug as string) ?? '',
