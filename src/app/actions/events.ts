@@ -56,9 +56,9 @@ export async function createEvent(
       description: description || null,
       event_type,
       event_date: new Date(start_date).toISOString(),
-      status: 'draft',
+      status: 'open',
       max_entries: max_entries ? parseInt(max_entries, 10) : null,
-      is_public: false,
+      is_public: true,
     } as object)
     .select('id')
     .single()
@@ -135,6 +135,8 @@ export async function updateEventStatus(eventId: string, status: string) {
   await supabase.from('events').update({ status }).eq('id', eventId)
   revalidatePath(`/events/${eventId}`)
   revalidatePath('/events')
+  // Revalidate public pages so status changes propagate immediately
+  revalidatePath('/', 'layout')
 }
 
 export async function addEventEntry(

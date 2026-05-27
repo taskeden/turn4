@@ -63,6 +63,10 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: 'Live Now',
     cls: 'bg-red-950/60 text-red-400 border border-red-900/40',
   },
+  open: {
+    label: 'Open',
+    cls: 'bg-green-950/60 text-green-400 border border-green-900/40',
+  },
   draft: {
     label: 'Draft',
     cls: 'bg-zinc-900 text-zinc-600',
