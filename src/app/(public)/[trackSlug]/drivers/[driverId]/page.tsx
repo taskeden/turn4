@@ -57,9 +57,9 @@ export default async function PublicDriverPage({
           </div>
           <div>
             <h1 className="text-2xl font-bold">{driver.first_name} {driver.last_name}</h1>
-            {driver.hometown && (
+            {driver.city && (
               <p className="text-zinc-400 mt-0.5">
-                {driver.hometown}{driver.state ? `, ${driver.state}` : ''}
+                {driver.city}{driver.state ? `, ${driver.state}` : ''}
               </p>
             )}
           </div>

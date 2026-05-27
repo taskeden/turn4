@@ -62,7 +62,7 @@ export default async function PublicDriverPage({
 
   const { data: driver } = await admin
     .from('drivers')
-    .select('id, first_name, last_name, hometown, state, bio, photo_url, is_active')
+    .select('id, first_name, last_name, city, state, bio, avatar_url, is_active')
     .eq('id', driverId)
     .single()
 
@@ -141,15 +141,15 @@ export default async function PublicDriverPage({
 
       <main className="max-w-2xl mx-auto px-4 pb-12">
         <div className="py-8">
-          {driver.photo_url ? (
+          {driver.avatar_url ? (
             <div className="relative w-full h-56 rounded-2xl overflow-hidden mb-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={driver.photo_url as string} alt={`${driver.first_name} ${driver.last_name}`} className="w-full h-full object-cover" />
+              <img src={driver.avatar_url as string} alt={`${driver.first_name} ${driver.last_name}`} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <div className="absolute bottom-4 left-4">
                 <p className="text-2xl font-black text-white">{driver.first_name as string} {driver.last_name as string}</p>
-                {(driver.hometown || driver.state) && (
-                  <p className="text-sm text-zinc-300">{[driver.hometown, driver.state].filter(Boolean).join(', ')}</p>
+                {(driver.city || driver.state) && (
+                  <p className="text-sm text-zinc-300">{[driver.city, driver.state].filter(Boolean).join(', ')}</p>
                 )}
               </div>
               <div className="absolute top-4 right-4">
@@ -165,8 +165,8 @@ export default async function PublicDriverPage({
               </div>
               <div className="px-5 pb-5">
                 <p className="text-2xl font-black text-white">{driver.first_name as string} {driver.last_name as string}</p>
-                {(driver.hometown || driver.state) && (
-                  <p className="text-sm text-zinc-400 mt-1">{[driver.hometown, driver.state].filter(Boolean).join(', ')}</p>
+                {(driver.city || driver.state) && (
+                  <p className="text-sm text-zinc-400 mt-1">{[driver.city, driver.state].filter(Boolean).join(', ')}</p>
                 )}
               </div>
             </div>
