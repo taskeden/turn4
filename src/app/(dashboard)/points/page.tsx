@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { PointsTable } from './points-table'
 import { SeasonSetupButton } from './season-setup'
+import { RecalculateButton } from './recalculate-button'
 
 function buildNarrative(standingsWithData: {
   position: number
@@ -148,7 +149,10 @@ export default async function PointsPage() {
           <h1 className="text-2xl font-black text-white">Points Standings</h1>
           <p className="text-zinc-500 text-sm mt-1">{year} season — {className}</p>
         </div>
-        <SeasonSetupButton classes={classes} existing={existingSeason} year={year} />
+        <div className="flex items-center gap-2">
+          {series && <RecalculateButton />}
+          <SeasonSetupButton classes={classes} existing={existingSeason} year={year} />
+        </div>
       </div>
 
       {narrative && (

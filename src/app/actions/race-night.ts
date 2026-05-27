@@ -594,6 +594,8 @@ const DEFAULT_POINTS_SCHEDULE: Record<number, number> = {
 
 async function calculatePointsForEvent(eventId: string): Promise<void> {
   const supabase = getSupabase()
+
+  // Phase 1: Write points_earned to each result row
   const { data: featureRaces } = await supabase
     .from('races')
     .select('id, event_class_id, results(id, driver_id, finishing_position, status)')
@@ -603,8 +605,11 @@ async function calculatePointsForEvent(eventId: string): Promise<void> {
 
   if (!featureRaces?.length) return
 
+  const programIds = new Set<string>()
+
   for (const race of featureRaces) {
     let pointsStructure: Record<number, number> = DEFAULT_POINTS_SCHEDULE
+    let programId: string | null = null
 
     const { data: eventClass } = await supabase
       .from('event_classes')
@@ -615,11 +620,15 @@ async function calculatePointsForEvent(eventId: string): Promise<void> {
     if (eventClass?.class_id) {
       const { data: program } = await supabase
         .from('points_programs')
-        .select('points_structure')
+        .select('id, points_structure')
         .eq('class_id', eventClass.class_id)
         .maybeSingle()
-      if (program?.points_structure) {
-        pointsStructure = program.points_structure as Record<number, number>
+      if (program) {
+        programId = program.id as string
+        programIds.add(programId)
+        if (program.points_structure) {
+          pointsStructure = program.points_structure as Record<number, number>
+        }
       }
     }
 
@@ -631,12 +640,148 @@ async function calculatePointsForEvent(eventId: string): Promise<void> {
       await supabase.from('results').update({ points_earned: pts }).eq('id', result.id)
     }
   }
+
+  // Phase 2: Rebuild points_standings for each affected program
+  for (const programId of programIds) {
+    await rebuildStandingsForProgram(programId)
+  }
+}
+
+async function rebuildStandingsForProgram(programId: string): Promise<void> {
+  const supabase = getSupabase()
+
+  // Get program → series → tenant + year + class
+  const { data: program } = await supabase
+    .from('points_programs')
+    .select('id, class_id, series(id, tenant_id, year)')
+    .eq('id', programId)
+    .single()
+
+  if (!program) return
+
+  const seriesRaw = program.series as unknown
+  const seriesArr = Array.isArray(seriesRaw) ? seriesRaw : seriesRaw ? [seriesRaw] : []
+  const series = (seriesArr[0] ?? null) as Record<string, unknown> | null
+  if (!series) return
+
+  const tenantId = series.tenant_id as string
+  const year = series.year as number
+  const classId = program.class_id as string
+
+  // Find all feature race results for this class in this tenant's season
+  const yearStart = `${year}-01-01`
+  const yearEnd = `${year}-12-31`
+
+  const { data: eventClassRows } = await supabase
+    .from('event_classes')
+    .select('id, events(id, start_date, status)')
+    .eq('class_id', classId)
+    .eq('tenant_id', tenantId)
+
+  const validEventClassIds = (eventClassRows ?? [])
+    .filter(ec => {
+      const evRaw = ec.events as unknown
+      const evArr = Array.isArray(evRaw) ? evRaw : evRaw ? [evRaw] : []
+      const ev = (evArr[0] ?? null) as Record<string, unknown> | null
+      if (!ev) return false
+      const date = ev.start_date as string | null
+      const status = ev.status as string
+      if (status !== 'completed') return false
+      if (!date) return false
+      return date >= yearStart && date <= yearEnd
+    })
+    .map(ec => ec.id as string)
+
+  if (validEventClassIds.length === 0) return
+
+  const { data: featureRaces } = await supabase
+    .from('races')
+    .select('id')
+    .in('event_class_id', validEventClassIds)
+    .eq('race_type', 'feature')
+    .eq('race_status', 'completed')
+
+  if (!featureRaces?.length) return
+
+  const raceIds = featureRaces.map(r => (r as Record<string, unknown>).id as string)
+
+  const { data: allResults } = await supabase
+    .from('results')
+    .select('driver_id, finishing_position, points_earned, status, is_official')
+    .in('race_id', raceIds)
+    .eq('is_official', true)
+
+  if (!allResults?.length) return
+
+  // Aggregate per driver
+  const driverMap = new Map<string, {
+    points_total: number
+    wins: number
+    top5s: number
+    top10s: number
+    starts: number
+  }>()
+
+  for (const result of allResults) {
+    const driverId = result.driver_id as string
+    if (!driverId) continue
+
+    const pos = result.finishing_position as number | null
+    const pts = (result.points_earned as number) ?? 0
+    const existing = driverMap.get(driverId) ?? { points_total: 0, wins: 0, top5s: 0, top10s: 0, starts: 0 }
+
+    driverMap.set(driverId, {
+      points_total: existing.points_total + pts,
+      wins: existing.wins + (pos === 1 ? 1 : 0),
+      top5s: existing.top5s + (pos != null && pos <= 5 ? 1 : 0),
+      top10s: existing.top10s + (pos != null && pos <= 10 ? 1 : 0),
+      starts: existing.starts + 1,
+    })
+  }
+
+  // Sort by points descending, assign position
+  const sorted = [...driverMap.entries()].sort((a, b) => b[1].points_total - a[1].points_total)
+  const leaderPoints = sorted[0]?.[1].points_total ?? 0
+
+  for (let i = 0; i < sorted.length; i++) {
+    const [driverId, stats] = sorted[i]
+    await supabase.from('points_standings').upsert({
+      points_program_id: programId,
+      driver_id: driverId,
+      tenant_id: tenantId,
+      position: i + 1,
+      points_total: stats.points_total,
+      wins: stats.wins,
+      top5s: stats.top5s,
+      top10s: stats.top10s,
+      starts: stats.starts,
+      points_behind_leader: leaderPoints - stats.points_total,
+    } as object, { onConflict: 'points_program_id,driver_id' })
+  }
+
+  // Update driver career stats
+  for (const [driverId, stats] of driverMap.entries()) {
+    const { data: current } = await supabase
+      .from('drivers')
+      .select('career_starts, career_wins, career_top5s, career_top10s')
+      .eq('id', driverId)
+      .single()
+    if (!current) continue
+    await supabase.from('drivers').update({
+      career_starts: Math.max((current.career_starts as number) ?? 0, stats.starts),
+      career_wins: Math.max((current.career_wins as number) ?? 0, stats.wins),
+      career_top5s: Math.max((current.career_top5s as number) ?? 0, stats.top5s),
+      career_top10s: Math.max((current.career_top10s as number) ?? 0, stats.top10s),
+    } as object).eq('id', driverId)
+  }
 }
 
 export async function markEventComplete(eventId: string) {
   await getSupabase().from('events').update({ status: 'completed' }).eq('id', eventId)
   await calculatePointsForEvent(eventId)
   revalidatePath(`/race-night/${eventId}`)
+  revalidatePath('/points')
+  revalidatePath('/dashboard')
 }
 
 export async function updateEventStatus(eventId: string, status: string) {
