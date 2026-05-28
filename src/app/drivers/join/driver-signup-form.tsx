@@ -32,7 +32,7 @@ export function DriverSignupForm() {
     if (!firstName.trim() || !lastName.trim()) { setError('First and last name are required.'); return }
     if (!email.trim()) { setError('Email is required.'); return }
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
-    if (!carNumber.trim()) { setError('Car number is required.'); return }
+    if (!carNumber.trim()) { setError('Kart number is required.'); return }
     setError('')
 
     start(async () => {
@@ -128,7 +128,7 @@ export function DriverSignupForm() {
       {/* Car number + color */}
       <div className="flex items-end gap-3">
         <div className="flex-1">
-          <label className={labelCls}>Car Number *</label>
+          <label className={labelCls}>Kart Number *</label>
           <input
             type="text"
             value={carNumber}

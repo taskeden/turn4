@@ -158,7 +158,7 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
 
       {mode === 'new' && (
         <div className="space-y-4">
-          <p className="text-zinc-400 text-sm">Create your driver profile. You can add your car number and results later.</p>
+          <p className="text-zinc-400 text-sm">Create your driver profile. You can add your kart number and results later.</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider">First Name</label>

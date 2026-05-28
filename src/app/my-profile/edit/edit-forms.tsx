@@ -370,16 +370,16 @@ export function EditForms({
             onSuccess={url => setNumberGraphicUrl(url)}
           />
 
-          {/* Car Number (read-only) */}
+          {/* Kart Number (read-only) */}
           <div>
-            <label className={labelCls}>Car Number</label>
+            <label className={labelCls}>Kart Number</label>
             <input
               className={`${inputCls} opacity-50 cursor-not-allowed`}
               value={car?.car_number ?? '—'}
               disabled
             />
             <p className="text-zinc-600 text-xs mt-1">
-              Contact your track admin to change your car number.
+              Contact your track admin to change your kart number.
             </p>
           </div>
         </div>

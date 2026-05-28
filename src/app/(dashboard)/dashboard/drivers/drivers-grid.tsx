@@ -45,7 +45,7 @@ export function DriversGrid({ drivers }: { drivers: DriverWithData[] }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name or car number…"
+            placeholder="Search by name or kart number…"
             className="w-full bg-zinc-900/50 border border-white/[0.06] rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/[0.15] transition-colors"
           />
         </div>

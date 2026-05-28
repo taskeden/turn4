@@ -175,7 +175,7 @@ export function RegistrationForm({ tenant, event, classes, canRegister }: Props)
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
                 <label className="block text-xs font-semibold text-zinc-400 mb-1.5">
-                  Car Number <span style={{ color: '#F26419' }}>*</span>
+                  Kart Number <span style={{ color: '#F26419' }}>*</span>
                 </label>
                 <input
                   name="car_number"

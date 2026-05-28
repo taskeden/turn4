@@ -46,7 +46,7 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search by name or car number…"
+            placeholder="Search by name or kart number…"
             className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>

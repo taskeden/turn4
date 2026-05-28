@@ -52,7 +52,7 @@ export function AddDriverForm() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-zinc-400 font-semibold mb-1">Car Number</label>
+                <label className="block text-xs text-zinc-400 font-semibold mb-1">Kart Number</label>
                 <input
                   name="car_number"
                   type="text"

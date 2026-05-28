@@ -127,7 +127,7 @@ export function EventActions({ eventId, eventName, currentStatus, eventClasses }
               />
             </div>
             <div>
-              <label className="block text-xs text-zinc-400 font-semibold mb-1">Car Number</label>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">Kart Number</label>
               <input
                 type="text"
                 value={entryForm.carNumber}

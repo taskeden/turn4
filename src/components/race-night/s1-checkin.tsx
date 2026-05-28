@@ -272,7 +272,7 @@ export function Stage1Checkin({ data }: Props) {
               />
             </div>
             <div>
-              <label className="block text-xs text-zinc-400 font-semibold mb-1">Car Number</label>
+              <label className="block text-xs text-zinc-400 font-semibold mb-1">Kart Number</label>
               <input
                 type="text"
                 value={walkUpForm.carNumber}

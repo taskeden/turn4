@@ -48,7 +48,7 @@ export async function sendRegistrationConfirmation({
       <div style="background:#1A1A1A;border-radius:10px;padding:20px;margin-bottom:20px;">
         <table style="width:100%;border-collapse:collapse;">
           <tr>
-            <td style="padding:6px 0;color:#888;font-size:13px;width:40%;">Car number</td>
+            <td style="padding:6px 0;color:#888;font-size:13px;width:40%;">Kart number</td>
             <td style="padding:6px 0;color:#fff;font-size:15px;font-weight:900;">#${carNumber}</td>
           </tr>
           <tr>
@@ -134,7 +134,7 @@ export async function sendNewRegistrationAlert({
           <td style="padding:5px 0;color:#fff;font-size:13px;font-weight:600;">${driverName}</td>
         </tr>
         <tr>
-          <td style="padding:5px 0;color:#888;font-size:13px;">Car number</td>
+          <td style="padding:5px 0;color:#888;font-size:13px;">Kart number</td>
           <td style="padding:5px 0;color:#fff;font-size:15px;font-weight:900;">#${carNumber}</td>
         </tr>
         <tr>

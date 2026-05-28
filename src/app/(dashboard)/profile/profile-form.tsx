@@ -139,7 +139,7 @@ export function ProfileForm({ userId, userEmail, driver, car, claimCandidates }:
                 type="text"
                 value={claimQuery}
                 onChange={e => setClaimQuery(e.target.value)}
-                placeholder="Search by name or car number…"
+                placeholder="Search by name or kart number…"
                 className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/[0.2]"
               />
 
@@ -291,10 +291,10 @@ export function ProfileForm({ userId, userEmail, driver, car, claimCandidates }:
           </p>
         </div>
 
-        {/* Car number — read only */}
+        {/* Kart number — read only */}
         {car?.car_number && (
           <div>
-            <label className="block text-xs font-medium text-zinc-500 mb-1.5">Car Number</label>
+            <label className="block text-xs font-medium text-zinc-500 mb-1.5">Kart Number</label>
             <div className="flex items-center gap-2">
               <input
                 value={car.car_number}

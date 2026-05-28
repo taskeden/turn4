@@ -708,7 +708,7 @@ export default async function PublicDriverPage({
           <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <p className="text-sm text-zinc-400">
               <span className="font-bold text-white">Is this you?</span> Claim your Turn4
-              profile to edit your bio, avatar, and car info.
+              profile to edit your bio, avatar, and kart info.
             </p>
             <a
               href={`/drivers/join?claim=${driverId}`}
