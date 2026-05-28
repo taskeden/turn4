@@ -1,10 +1,12 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { UsersTable, type UserRow } from './users-table'
 
 export default async function AdminUsersPage() {
   const admin = createAdminClient()
+  const client = await createClient()
 
-  const [profilesRes, membershipsRes] = await Promise.all([
+  const [{ data: { user: currentUser } }, profilesRes, membershipsRes] = await Promise.all([
+    client.auth.getUser(),
     admin
       .from('profiles')
       .select('id, first_name, last_name, email, role, created_at')
@@ -47,7 +49,12 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="p-8">
-      <UsersTable users={users} roleCounts={roleCounts} />
+      <UsersTable
+        users={users}
+        roleCounts={roleCounts}
+        currentUserId={currentUser?.id ?? ''}
+        currentUserEmail={currentUser?.email ?? ''}
+      />
     </div>
   )
 }
