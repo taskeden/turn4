@@ -84,12 +84,11 @@ export default async function HomePage() {
     if (role === 'admin' || role === 'super_admin') redirect('/admin')
     if (role === 'driver') redirect('/my-profile')
     if (role) redirect('/dashboard')
-    // No profile row — check if they have a membership and send them to dashboard
+    // No role on profile (broken onboarding) — check any membership and send to dashboard
     const { data: membership } = await admin
       .from('tenant_memberships')
       .select('tenant_id')
       .eq('profile_id', user.id)
-      .eq('status', 'active')
       .maybeSingle()
     if (membership?.tenant_id) redirect('/dashboard')
   }

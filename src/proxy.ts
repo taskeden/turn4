@@ -61,10 +61,11 @@ export async function proxy(request: NextRequest) {
     return redirect
   }
 
-  // Logged-in user on login/signup → home
+  // Logged-in user on login/signup → route by active tenant cookie, else home
   if (user && (pathname === '/login' || pathname === '/signup')) {
     const url = request.nextUrl.clone()
-    url.pathname = '/'
+    const activeTenantId = request.cookies.get('active_tenant_id')?.value
+    url.pathname = activeTenantId ? '/dashboard' : '/'
     const redirect = NextResponse.redirect(url)
     supabaseResponse.cookies.getAll().forEach(c => redirect.cookies.set(c.name, c.value))
     return redirect

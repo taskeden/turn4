@@ -73,13 +73,12 @@ export default async function DashboardLayout({
     }
   }
 
-  // Fallback: look up tenant from membership if cookie isn't set / invalid
-  if (tracks.length === 0 && (profile?.role === 'track_admin' || profile?.role === 'staff')) {
+  // Fallback: look up any membership — no role or status filter, covers broken onboarding states
+  if (tracks.length === 0) {
     const { data: membership } = await adminClient
       .from('tenant_memberships')
       .select('tenant_id, tenants(id, name, primary_color)')
       .eq('profile_id', user.id)
-      .eq('status', 'active')
       .maybeSingle()
 
     const t = (membership?.tenants as unknown as { id: string; name: string; primary_color: string | null } | null)
@@ -88,10 +87,9 @@ export default async function DashboardLayout({
     }
   }
 
-  // No track found — send track_admin to finish setup, others to login
+  // No track found — send to onboarding to finish setup (avoids /login → middleware → / loop)
   if (tracks.length === 0) {
-    if (profile?.role === 'track_admin' || profile?.role === 'staff') redirect('/onboarding')
-    redirect('/login')
+    redirect('/onboarding')
   }
 
   const activeTenantId = isImpersonating

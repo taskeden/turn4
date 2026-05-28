@@ -37,14 +37,14 @@ export async function signIn(
 
   let role = (profile?.role as string) ?? null
 
+  // Query membership without status filter — a broken onboarding might have left it in a non-active state
   const { data: membership } = await admin
     .from('tenant_memberships')
     .select('tenant_id, role')
     .eq('profile_id', userId)
-    .eq('status', 'active')
     .maybeSingle()
 
-  // Recovery: no profile row but has membership → infer role, repair profile
+  // Recovery: null/empty role but has any membership → infer role and repair profile
   if (!role && membership?.tenant_id) {
     role = (membership.role as string) || 'track_admin'
     await admin.from('profiles').upsert({
@@ -56,15 +56,10 @@ export async function signIn(
     } as object, { onConflict: 'id' })
   }
 
-  // DEBUG — remove after diagnosing nolan@propix3d.com
-  return {
-    error: `DEBUG: userId=${userId} | role=${JSON.stringify(role)} | profileExists=${!!profile} | membershipTenantId=${membership?.tenant_id ?? 'none'} | membershipRole=${(membership as { role?: string } | null)?.role ?? 'none'}`,
-  }
-
   // Set active_tenant_id so dashboard layout knows which track to load
   if ((role === 'track_admin' || role === 'staff') && membership?.tenant_id) {
     const cookieStore = await cookies()
-    cookieStore.set('active_tenant_id', membership!.tenant_id, {
+    cookieStore.set('active_tenant_id', membership.tenant_id, {
       path: '/',
       maxAge: 60 * 60 * 24 * 365,
       httpOnly: false,
