@@ -38,11 +38,15 @@ export async function signIn(
   let role = (profile?.role as string) ?? null
 
   // Query membership without status filter — a broken onboarding might have left it in a non-active state
-  const { data: membership } = await admin
+  const { data: membership, error: membershipError } = await admin
     .from('tenant_memberships')
     .select('tenant_id, role')
     .eq('profile_id', userId)
     .maybeSingle()
+
+  return {
+    error: `DEBUG: role=${JSON.stringify(role)} | profileExists=${!!profile} | membershipTenantId=${membership?.tenant_id ?? 'none'} | membershipError=${membershipError?.message ?? 'none'}`,
+  }
 
   // Recovery: null/empty role but has any membership → infer role and repair profile
   if (!role && membership?.tenant_id) {
@@ -59,7 +63,7 @@ export async function signIn(
   // Set active_tenant_id so dashboard layout knows which track to load
   if ((role === 'track_admin' || role === 'staff') && membership?.tenant_id) {
     const cookieStore = await cookies()
-    cookieStore.set('active_tenant_id', membership.tenant_id, {
+    cookieStore.set('active_tenant_id', membership!.tenant_id, {
       path: '/',
       maxAge: 60 * 60 * 24 * 365,
       httpOnly: false,
