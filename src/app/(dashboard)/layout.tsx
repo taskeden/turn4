@@ -73,6 +73,21 @@ export default async function DashboardLayout({
     }
   }
 
+  // Fallback: look up tenant from membership if cookie isn't set / invalid
+  if (tracks.length === 0 && (profile?.role === 'track_admin' || profile?.role === 'staff')) {
+    const { data: membership } = await adminClient
+      .from('tenant_memberships')
+      .select('tenant_id, tenants(id, name, primary_color)')
+      .eq('profile_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle()
+
+    const t = (membership?.tenants as unknown as { id: string; name: string; primary_color: string | null } | null)
+    if (t) {
+      tracks = [{ id: t.id, name: t.name, track_type: 'kart_track', primary_color: t.primary_color ?? '#E8651A' }]
+    }
+  }
+
   // No track found — send track_admin to finish setup, others to login
   if (tracks.length === 0) {
     if (profile?.role === 'track_admin' || profile?.role === 'staff') redirect('/onboarding')
