@@ -56,10 +56,15 @@ export async function signIn(
     } as object, { onConflict: 'id' })
   }
 
+  // DEBUG — remove after diagnosing nolan@propix3d.com
+  return {
+    error: `DEBUG: userId=${userId} | role=${JSON.stringify(role)} | profileExists=${!!profile} | membershipTenantId=${membership?.tenant_id ?? 'none'} | membershipRole=${(membership as { role?: string } | null)?.role ?? 'none'}`,
+  }
+
   // Set active_tenant_id so dashboard layout knows which track to load
   if ((role === 'track_admin' || role === 'staff') && membership?.tenant_id) {
     const cookieStore = await cookies()
-    cookieStore.set('active_tenant_id', membership.tenant_id, {
+    cookieStore.set('active_tenant_id', membership!.tenant_id, {
       path: '/',
       maxAge: 60 * 60 * 24 * 365,
       httpOnly: false,
