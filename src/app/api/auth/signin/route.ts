@@ -68,26 +68,48 @@ export async function POST(request: NextRequest) {
     .eq('id', userId)
     .single()
 
-  const role = (profile?.role as string) ?? null
-  console.log('[api/auth/signin] role:', role)
+  let role = (profile?.role as string) ?? null
+  console.log('[api/auth/signin] role from profiles:', role)
 
   let redirectTo = '/'
   let tenantId: string | null = null
 
-  if (role === 'super_admin') {
+  // Always look up membership for track roles so we have the tenantId
+  const { data: membership } = await admin
+    .from('tenant_memberships')
+    .select('tenant_id, role')
+    .eq('profile_id', userId)
+    .eq('status', 'active')
+    .maybeSingle()
+
+  // Recovery: if no profile row exists but they have a membership, infer their role
+  if (!role && membership?.tenant_id) {
+    console.log('[api/auth/signin] no profile found — inferring track_admin from membership')
+    role = (membership.role as string) || 'track_admin'
+    // Repair the missing/empty profile so future logins work
+    await admin.from('profiles').upsert({
+      id: userId,
+      role,
+      email: authData.user.email ?? '',
+      first_name: authData.user.user_metadata?.first_name ?? '',
+      last_name: authData.user.user_metadata?.last_name ?? '',
+    } as object, { onConflict: 'id' })
+  }
+
+  console.log('[api/auth/signin] resolved role:', role)
+
+  if (role === 'super_admin' || role === 'admin') {
     redirectTo = '/admin'
   } else if (role === 'track_admin' || role === 'staff') {
     redirectTo = '/dashboard'
-    const { data: membership } = await admin
-      .from('tenant_memberships')
-      .select('tenant_id')
-      .eq('profile_id', userId)
-      .eq('status', 'active')
-      .maybeSingle()
     tenantId = membership?.tenant_id ?? null
     console.log('[api/auth/signin] tenantId:', tenantId)
   } else if (role === 'driver') {
     redirectTo = '/my-profile'
+  } else if (membership?.tenant_id) {
+    // Fallback: has a membership but unknown role — send to dashboard
+    redirectTo = '/dashboard'
+    tenantId = membership.tenant_id ?? null
   }
 
   return withCookies(

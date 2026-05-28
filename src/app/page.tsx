@@ -84,7 +84,14 @@ export default async function HomePage() {
     if (role === 'admin' || role === 'super_admin') redirect('/admin')
     if (role === 'driver') redirect('/my-profile')
     if (role) redirect('/dashboard')
-    // No profile — show public page rather than create a redirect loop
+    // No profile row — check if they have a membership and send them to dashboard
+    const { data: membership } = await admin
+      .from('tenant_memberships')
+      .select('tenant_id')
+      .eq('profile_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle()
+    if (membership?.tenant_id) redirect('/dashboard')
   }
 
   const admin = createAdminClient()
