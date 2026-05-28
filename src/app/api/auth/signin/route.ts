@@ -1,6 +1,22 @@
 import { createServerClient } from '@supabase/ssr'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import type { CookieOptions } from '@supabase/ssr'
+
+type PendingCookie = { name: string; value: string; options: CookieOptions }
+
+function withCookies(response: NextResponse, cookies: PendingCookie[]): NextResponse {
+  cookies.forEach(({ name, value, options }) => {
+    response.cookies.set(name, value, {
+      ...options,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    })
+  })
+  return response
+}
 
 export async function POST(request: NextRequest) {
   const { email, password } = await request.json() as { email: string; password: string }
@@ -9,7 +25,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 })
   }
 
-  const response = NextResponse.json({ ok: true }) // placeholder, replaced below
+  // Collect cookies as Supabase sets them — applied to the final response later
+  const pendingCookies: PendingCookie[] = []
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -20,15 +37,9 @@ export async function POST(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, {
-              ...options,
-              httpOnly: true,
-              secure: process.env.NODE_ENV === 'production',
-              sameSite: 'lax',
-              path: '/',
-            })
-            console.log('[api/auth/signin] set cookie:', name)
+          cookiesToSet.forEach(c => {
+            pendingCookies.push(c)
+            console.log('[api/auth/signin] queued cookie:', c.name)
           })
         },
       },
@@ -43,50 +54,44 @@ export async function POST(request: NextRequest) {
   }
 
   const userId = authData.user.id
-  console.log('[api/auth/signin] sign-in success for:', email, 'userId:', userId)
+  console.log('[api/auth/signin] sign-in success for:', email, 'cookies queued:', pendingCookies.length)
 
-  // Use admin client to bypass RLS for profile lookup
   const admin = createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false } }
   )
 
-  const { data: profile, error: profileError } = await admin
+  const { data: profile } = await admin
     .from('profiles')
     .select('role')
     .eq('id', userId)
     .single()
 
-  if (profileError || !profile) {
-    console.log('[api/auth/signin] profile lookup failed:', profileError?.message)
-    // Still signed in — send to homepage, user can navigate from there
-    return NextResponse.json({ success: true, redirectTo: '/', tenantId: null })
-  }
-
-  const role = profile.role as string
+  const role = (profile?.role as string) ?? null
   console.log('[api/auth/signin] role:', role)
 
-  if (role === 'super_admin') {
-    return NextResponse.json({ success: true, redirectTo: '/admin', tenantId: null })
-  }
+  let redirectTo = '/'
+  let tenantId: string | null = null
 
-  if (role === 'track_admin' || role === 'staff') {
+  if (role === 'super_admin') {
+    redirectTo = '/admin'
+  } else if (role === 'track_admin' || role === 'staff') {
+    redirectTo = '/dashboard'
     const { data: membership } = await admin
       .from('tenant_memberships')
       .select('tenant_id')
       .eq('profile_id', userId)
       .eq('status', 'active')
       .maybeSingle()
-
-    const tenantId = membership?.tenant_id ?? null
+    tenantId = membership?.tenant_id ?? null
     console.log('[api/auth/signin] tenantId:', tenantId)
-    return NextResponse.json({ success: true, redirectTo: '/dashboard', tenantId })
+  } else if (role === 'driver') {
+    redirectTo = '/my-profile'
   }
 
-  if (role === 'driver') {
-    return NextResponse.json({ success: true, redirectTo: '/my-profile', tenantId: null })
-  }
-
-  return NextResponse.json({ success: true, redirectTo: '/', tenantId: null })
+  return withCookies(
+    NextResponse.json({ success: true, redirectTo, tenantId }),
+    pendingCookies
+  )
 }
