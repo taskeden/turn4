@@ -8,6 +8,10 @@ import { S3Track } from './steps/s3-track'
 import { S4Format } from './steps/s4-format'
 import { S5Classes } from './steps/s5-classes'
 import { S7Review } from './steps/s7-review'
+import type { RaceFormat } from '@/lib/race-format'
+import { DEFAULT_RACE_FORMAT } from '@/lib/race-format'
+
+export type { RaceFormat }
 
 export interface AccountData {
   firstName: string
@@ -31,33 +35,10 @@ export interface TrackData {
   slug: string
 }
 
-export interface SessionConfig {
-  enabled: boolean
-  laps: number
-}
-
-export interface FormatSessions {
-  hot_laps: SessionConfig
-  qualifying: SessionConfig
-  heat_races: SessionConfig
-  dash: SessionConfig
-  semi: SessionConfig
-  b_main: SessionConfig
-  c_main: SessionConfig
-  lcq: SessionConfig
-  consolation: SessionConfig
-  feature: SessionConfig
-}
-
 export interface FormatData {
-  sessions: FormatSessions
-  qualifyingMethod: string
+  raceFormat: RaceFormat
   invertOption: string
   invertCustom: number
-  heatTransfers: number
-  bMainTransfers: number
-  cMainTransfers: number
-  lcqTransfers: number
   hasPointsSeason: boolean
   hasFinancialTracking: boolean
 }
@@ -89,25 +70,9 @@ export interface WizardState {
 }
 
 const DEFAULT_FORMAT: FormatData = {
-  sessions: {
-    hot_laps:    { enabled: true,  laps: 3 },
-    qualifying:  { enabled: false, laps: 2 },
-    heat_races:  { enabled: true,  laps: 10 },
-    dash:        { enabled: false, laps: 5 },
-    semi:        { enabled: false, laps: 12 },
-    b_main:      { enabled: true,  laps: 12 },
-    c_main:      { enabled: false, laps: 10 },
-    lcq:         { enabled: false, laps: 8 },
-    consolation: { enabled: false, laps: 8 },
-    feature:     { enabled: true,  laps: 20 },
-  },
-  qualifyingMethod: 'pill_draw',
+  raceFormat: DEFAULT_RACE_FORMAT,
   invertOption: 'none',
   invertCustom: 6,
-  heatTransfers: 6,
-  bMainTransfers: 4,
-  cMainTransfers: 4,
-  lcqTransfers: 2,
   hasPointsSeason: true,
   hasFinancialTracking: false,
 }
@@ -170,8 +135,8 @@ export function Wizard() {
             ...(parsed.account ?? prev.account),
             password: '',
           },
-          // If saved format is old shape (no sessions), reset to defaults
-          format: parsed.format?.sessions ? parsed.format : DEFAULT_FORMAT,
+          // If saved format is old shape (no raceFormat), reset to defaults
+          format: parsed.format?.raceFormat ? parsed.format : DEFAULT_FORMAT,
         }))
       }
     } catch {
@@ -215,6 +180,7 @@ export function Wizard() {
   async function handleLaunch() {
     setLaunching(true)
     setLaunchError(null)
+    const featureSession = state.format.raceFormat.sessions.find(s => s.type === 'feature')
     const result = await createTrack({
       userId: '',
       account: state.account,
@@ -226,7 +192,7 @@ export function Wizard() {
         name: '',
         date: '',
         entryFee: '',
-        featureLaps: String(state.format.sessions.feature.laps),
+        featureLaps: String(featureSession?.duration ?? 20),
         selectedClassNames: [],
       },
     })

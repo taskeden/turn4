@@ -2,6 +2,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { SettingsForm } from './settings-form'
 import { EmbedSection } from './embed-section'
+import { RaceFormatSection } from './race-format-section'
+import { normalizeRaceFormat } from '@/lib/race-format'
 
 export default async function SettingsPage() {
   const supabase = createAdminClient()
@@ -29,18 +31,12 @@ export default async function SettingsPage() {
 
   const tenantSettingsRow = await supabase.from('tenants').select('settings').eq('id', activeTenantId).single()
   const tenantSettings = (tenantSettingsRow.data?.settings as Record<string, unknown>) ?? {}
+  const raceFormat = normalizeRaceFormat(tenantSettings.race_format)
 
   const configData = {
     track_length_desc: (config.track_length_desc as string | null) ?? null,
     race_director: (config.race_director as string | null) ?? null,
     lapmonitor_track_id: (tenantSettings.lapmonitor_track_id as string | null) ?? null,
-    race_format_defaults: (config.race_format_defaults as {
-      heat_laps: number
-      bmain_laps: number
-      feature_laps: number
-      heat_transfer: number
-      bmain_transfer: number
-    } | null) ?? null,
     social: (config.social as {
       facebook: string | null
       instagram: string | null
@@ -55,6 +51,10 @@ export default async function SettingsPage() {
         <p className="text-zinc-500 mt-1 text-sm">Your track profile, branding, and public page configuration.</p>
       </div>
       <SettingsForm tenant={tenantData} config={configData} />
+      <RaceFormatSection
+        initialFormat={raceFormat}
+        accentColor={tenantData.primary_color ?? '#E8651A'}
+      />
       {tenant?.slug && (
         <EmbedSection slug={tenant.slug as string} />
       )}

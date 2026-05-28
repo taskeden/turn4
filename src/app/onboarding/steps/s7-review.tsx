@@ -1,6 +1,6 @@
 'use client'
 
-import type { WizardState, FormatSessions } from '../wizard'
+import type { WizardState } from '../wizard'
 
 interface Props {
   state: WizardState
@@ -11,28 +11,12 @@ interface Props {
   accentColor: string
 }
 
-const SESSION_LABELS: Partial<Record<keyof FormatSessions, string>> = {
-  hot_laps: 'Hot Laps',
-  qualifying: 'Qualifying',
-  heat_races: 'Heats',
-  dash: 'Dash',
-  semi: 'Semi',
-  b_main: 'B-Main',
-  c_main: 'C-Main',
-  lcq: 'LCQ',
-  consolation: 'Consolation',
-  feature: 'Feature',
-}
-
-const SESSION_ORDER: (keyof FormatSessions)[] = [
-  'hot_laps', 'qualifying', 'heat_races', 'dash', 'semi',
-  'b_main', 'c_main', 'lcq', 'consolation', 'feature',
-]
-
 export function S7Review({ state, onBack, onLaunch, launching, error, accentColor }: Props) {
-  const { track, format, classes, firstEvent, account } = state
+  const { track, format, classes, account } = state
 
-  const enabledSessions = SESSION_ORDER.filter(k => format.sessions[k]?.enabled)
+  const enabledSessions = [...format.raceFormat.sessions]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .filter(s => s.enabled)
 
   return (
     <div className="flex items-start justify-center min-h-screen p-6 pt-16">
@@ -73,26 +57,23 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
 
           {/* Format */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Format</p>
+            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Race Format</p>
             <div className="flex flex-wrap gap-2">
-              {enabledSessions.map(key => {
-                const session = format.sessions[key]
-                return (
-                  <span
-                    key={key}
-                    className="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 flex items-center gap-1.5"
-                  >
-                    <span className="font-semibold">{SESSION_LABELS[key]}</span>
-                    <span className="text-zinc-600">{session.laps}L</span>
+              {enabledSessions.map(s => (
+                <span
+                  key={s.id}
+                  className="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 flex items-center gap-1.5"
+                >
+                  <span className="font-semibold">{s.name}</span>
+                  <span className="text-zinc-600">
+                    {s.duration}{s.duration_type === 'laps' ? 'L' : 'm'}
                   </span>
-                )
-              })}
+                </span>
+              ))}
             </div>
             <div className="flex gap-4 mt-3">
               <span className="text-xs text-zinc-500">Points: {format.hasPointsSeason ? 'Yes' : 'No'}</span>
-              {format.heatTransfers > 0 && format.sessions.heat_races.enabled && (
-                <span className="text-xs text-zinc-500">Transfers: {format.heatTransfers} from heats</span>
-              )}
+              <span className="text-xs text-zinc-500">Max transfer: {format.raceFormat.max_transfer_to_feature}</span>
             </div>
           </div>
 

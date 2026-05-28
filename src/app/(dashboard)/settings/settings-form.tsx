@@ -19,13 +19,6 @@ interface ConfigData {
   track_length_desc: string | null
   race_director: string | null
   lapmonitor_track_id: string | null
-  race_format_defaults: {
-    heat_laps: number
-    bmain_laps: number
-    feature_laps: number
-    heat_transfer: number
-    bmain_transfer: number
-  } | null
   social: {
     facebook: string | null
     instagram: string | null
@@ -44,14 +37,6 @@ export function SettingsForm({ tenant, config }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [color, setColor] = useState(tenant.primary_color ?? '#E8651A')
   const formRef = useRef<HTMLFormElement>(null)
-
-  const defaults = config.race_format_defaults ?? {
-    heat_laps: 10,
-    bmain_laps: 12,
-    feature_laps: 20,
-    heat_transfer: 6,
-    bmain_transfer: 4,
-  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -298,45 +283,6 @@ export function SettingsForm({ tenant, config }: Props) {
             className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600 font-mono"
           />
           <p className="text-[10px] text-zinc-600 mt-1.5">Your track ID from the LapMonitor portal. Enables live lap time ingestion during race night.</p>
-        </div>
-      </div>
-
-      {/* Race Format Defaults */}
-      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-6 space-y-5">
-        <div>
-          <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Race Format Defaults</h2>
-          <p className="text-xs text-zinc-600 mt-1">Applied when creating new events. Override per-event any time.</p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">Heat Laps</label>
-            <input name="heat_laps" type="number" defaultValue={defaults.heat_laps} min={1} max={25}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">B-Main Laps</label>
-            <input name="bmain_laps" type="number" defaultValue={defaults.bmain_laps} min={1} max={25}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">Feature Laps</label>
-            <input name="feature_laps" type="number" defaultValue={defaults.feature_laps} min={1} max={60}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">Transfers from Heat</label>
-            <input name="heat_transfer" type="number" defaultValue={defaults.heat_transfer} min={1} max={20}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">Transfers from B-Main</label>
-            <input name="bmain_transfer" type="number" defaultValue={defaults.bmain_transfer} min={1} max={10}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]" />
-          </div>
         </div>
       </div>
 

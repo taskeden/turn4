@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { revalidatePath } from 'next/cache'
+import type { RaceFormat } from '@/lib/race-format'
 
 export async function saveTrackSettings(formData: FormData): Promise<{ error?: string }> {
   const supabase = createAdminClient()
@@ -41,24 +42,9 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
   const youtube = formData.get('youtube') as string
   const trackLength = formData.get('track_length') as string
   const raceDirector = formData.get('race_director') as string
-  const heatLaps = formData.get('heat_laps') as string
-  const bMainLaps = formData.get('bmain_laps') as string
-  const featureLaps = formData.get('feature_laps') as string
-  const heatTransfer = formData.get('heat_transfer') as string
-  const bMainTransfer = formData.get('bmain_transfer') as string
-
-  // Fetch existing config
-  const { data: existingConfig } = await supabase
-    .from('tenant_config')
-    .select('config')
-    .eq('tenant_id', tenantId)
-    .maybeSingle()
-
-  const baseConfig = (existingConfig?.config as Record<string, unknown>) ?? {}
-
   const lapmonitorTrackId = formData.get('lapmonitor_track_id') as string
 
-  // Also persist lapmonitor_track_id in tenants.settings JSONB
+  // Persist lapmonitor_track_id in tenants.settings JSONB
   const { data: tenantRow } = await supabase.from('tenants').select('settings').eq('id', tenantId).single()
   const existingTenantSettings = (tenantRow?.settings as Record<string, unknown>) ?? {}
   await supabase
@@ -71,6 +57,15 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
     } as object)
     .eq('id', tenantId)
 
+  // Fetch existing config
+  const { data: existingConfig } = await supabase
+    .from('tenant_config')
+    .select('config')
+    .eq('tenant_id', tenantId)
+    .maybeSingle()
+
+  const baseConfig = (existingConfig?.config as Record<string, unknown>) ?? {}
+
   const newConfig = {
     ...baseConfig,
     primary_color: primaryColor || baseConfig.primary_color,
@@ -81,13 +76,6 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
       facebook: facebook || null,
       instagram: instagram || null,
       youtube: youtube || null,
-    },
-    race_format_defaults: {
-      heat_laps: heatLaps ? parseInt(heatLaps) : 10,
-      bmain_laps: bMainLaps ? parseInt(bMainLaps) : 12,
-      feature_laps: featureLaps ? parseInt(featureLaps) : 20,
-      heat_transfer: heatTransfer ? parseInt(heatTransfer) : 6,
-      bmain_transfer: bMainTransfer ? parseInt(bMainTransfer) : 4,
     },
   }
 
@@ -104,6 +92,23 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
 
   revalidatePath('/settings')
   revalidatePath('/dashboard')
+  return {}
+}
+
+export async function saveRaceFormat(format: RaceFormat): Promise<{ error?: string }> {
+  const supabase = createAdminClient()
+  const tenantId = await getActiveTenantId()
+
+  const { data: tenantRow } = await supabase.from('tenants').select('settings').eq('id', tenantId).single()
+  const existing = (tenantRow?.settings as Record<string, unknown>) ?? {}
+
+  const { error } = await supabase
+    .from('tenants')
+    .update({ settings: { ...existing, race_format: format } } as object)
+    .eq('id', tenantId)
+
+  if (error) return { error: error.message }
+  revalidatePath('/settings')
   return {}
 }
 

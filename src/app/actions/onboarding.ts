@@ -26,33 +26,24 @@ export interface TrackData {
   slug: string
 }
 
-export interface SessionConfig {
+export interface RaceSession {
+  id: string
+  name: string
+  type: string
   enabled: boolean
-  laps: number
-}
-
-export interface FormatSessions {
-  hot_laps: SessionConfig
-  qualifying: SessionConfig
-  heat_races: SessionConfig
-  dash: SessionConfig
-  semi: SessionConfig
-  b_main: SessionConfig
-  c_main: SessionConfig
-  lcq: SessionConfig
-  consolation: SessionConfig
-  feature: SessionConfig
+  duration_type: 'laps' | 'minutes'
+  duration: number
+  sort_order: number
 }
 
 export interface FormatData {
-  sessions: FormatSessions
-  qualifyingMethod: string
+  raceFormat: {
+    sessions: RaceSession[]
+    max_transfer_to_feature: number
+    qualifying_method: string
+  }
   invertOption: string
   invertCustom: number
-  heatTransfers: number
-  bMainTransfers: number
-  cMainTransfers: number
-  lcqTransfers: number
   hasPointsSeason: boolean
   hasFinancialTracking: boolean
 }
@@ -150,27 +141,9 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
 
   const settings = {
     track_length: data.track.length || null,
-    race_format: {
-      hot_laps:    data.format.sessions.hot_laps,
-      qualifying:  data.format.sessions.qualifying,
-      heat_races:  data.format.sessions.heat_races,
-      dash:        data.format.sessions.dash,
-      semi:        data.format.sessions.semi,
-      b_main:      data.format.sessions.b_main,
-      c_main:      data.format.sessions.c_main,
-      lcq:         data.format.sessions.lcq,
-      consolation: data.format.sessions.consolation,
-      feature:     data.format.sessions.feature,
-    },
-    qualifying_method: data.format.qualifyingMethod,
+    race_format: data.format.raceFormat,
     invert: data.format.invertOption,
     invert_custom: data.format.invertCustom,
-    transfers: {
-      heat_to_feature: data.format.heatTransfers,
-      b_main_to_feature: data.format.bMainTransfers,
-      c_main_to_b_main: data.format.cMainTransfers,
-      lcq_to_feature: data.format.lcqTransfers,
-    },
     has_points_season: data.format.hasPointsSeason,
     has_financial_tracking: data.format.hasFinancialTracking,
   }
