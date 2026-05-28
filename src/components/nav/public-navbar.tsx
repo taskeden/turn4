@@ -267,11 +267,13 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
     <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
         {/* Logo */}
-        <a href="/" className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-            <span className="text-black font-black text-[11px] tracking-tight">T4</span>
-          </div>
-          <span className="font-black text-white tracking-tight text-sm">TURN4</span>
+        <a href="/" className="flex items-center flex-shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+            alt="Turn4"
+            className="h-8 w-auto"
+          />
         </a>
 
         {/* Center nav — hidden on mobile */}

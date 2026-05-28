@@ -777,11 +777,13 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
             <div className="text-center sm:text-left">
-              <div className="flex items-center gap-2 justify-center sm:justify-start mb-2">
-                <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-                  <span className="text-black font-black text-[11px]">T4</span>
-                </div>
-                <span className="font-black text-[#E8651A] tracking-tight text-lg">TURN4</span>
+              <div className="flex items-center justify-center sm:justify-start mb-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+                  alt="Turn4"
+                  className="h-8 w-auto"
+                />
               </div>
               <p className="text-sm text-zinc-600 italic">Racing Never Stops</p>
             </div>

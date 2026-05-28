@@ -77,11 +77,13 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2.5 mb-3">
-            <div className="w-10 h-10 rounded flex items-center justify-center" style={{ background: '#E8651A' }}>
-              <span className="text-white font-black text-xl leading-none">T4</span>
-            </div>
-            <span className="text-white font-black text-3xl tracking-wide">TURN4</span>
+          <div className="flex justify-center mb-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-14 w-auto"
+            />
           </div>
           <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: '#E8651A' }}>Racing Never Stops</p>
         </div>

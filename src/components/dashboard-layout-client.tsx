@@ -43,15 +43,14 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
         {/* Logo */}
         <div className="h-16 flex items-center justify-center lg:justify-start px-0 lg:px-5 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div
-              className="w-9 h-9 rounded flex items-center justify-center flex-shrink-0"
-              style={{ background: '#E8651A' }}
-            >
-              <span className="font-display text-white text-lg leading-none">T4</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-9 w-auto"
+            />
             <div className="hidden lg:block">
-              <div className="font-display text-chalk text-2xl leading-none tracking-wide">TURN4</div>
-              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none mt-0.5" style={{ color: '#E8651A' }}>
+              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none" style={{ color: '#E8651A' }}>
                 Racing Never Stops
               </div>
             </div>

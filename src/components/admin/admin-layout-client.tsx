@@ -127,13 +127,15 @@ export function AdminLayoutClient({ children, userEmail, userName }: Props) {
       <aside className="w-60 flex-shrink-0 flex flex-col border-r border-white/[0.06] fixed inset-y-0 left-0 z-30" style={{ background: '#111111' }}>
         {/* Header */}
         <div className="h-16 flex items-center px-5 border-b border-white/[0.06] gap-3 flex-shrink-0">
-          <div className="w-9 h-9 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#E8651A' }}>
-            <span className="font-display text-white text-xl leading-none">T4</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+            alt="Turn4"
+            className="h-9 w-auto flex-shrink-0"
+          />
           <div className="flex-1 min-w-0">
-            <div className="font-display text-chalk text-2xl leading-none tracking-wide">TURN4</div>
-            <div className="text-[9px] font-bold tracking-[0.18em] uppercase leading-none mt-0.5" style={{ color: '#E8E0D0', opacity: 0.35 }}>
-              Platform Admin
+            <div className="text-[9px] font-bold tracking-[0.18em] uppercase leading-none" style={{ color: '#E8E0D0', opacity: 0.45 }}>
+              Admin Panel
             </div>
           </div>
           <span className="flex-shrink-0 text-[9px] font-black tracking-[0.14em] uppercase text-red-500 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded">

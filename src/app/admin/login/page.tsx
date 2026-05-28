@@ -39,6 +39,12 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-black flex flex-col items-center justify-center px-4">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+        alt="Turn4"
+        className="h-12 w-auto mb-4"
+      />
       <p className="text-gray-600 text-xs tracking-[0.2em] uppercase mb-14">Turn4 Admin</p>
 
       <div className="w-full max-w-xs">

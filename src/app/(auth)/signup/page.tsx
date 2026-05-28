@@ -11,7 +11,14 @@ export default async function SignupPage() {
     <div className="min-h-screen flex items-center justify-center bg-[#111111]">
       <div className="w-full max-w-md px-6 py-10">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white tracking-tight">Turn4</h1>
+          <div className="flex justify-center mb-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-12 w-auto"
+            />
+          </div>
           <p className="mt-2 text-zinc-400 text-sm">Racing Never Stops</p>
         </div>
 

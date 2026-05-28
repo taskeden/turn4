@@ -18,11 +18,13 @@ export default async function DriversJoinPage({
       <div className="min-h-screen bg-[#1A1A1A] text-white">
         {/* Header */}
         <div className="border-b border-white/[0.05] px-5 h-14 flex items-center">
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
-              <span className="text-black font-black text-[11px]">T4</span>
-            </div>
-            <span className="font-black text-white tracking-tight text-sm">TURN4</span>
+          <a href="/" className="flex items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-8 w-auto"
+            />
           </a>
         </div>
 

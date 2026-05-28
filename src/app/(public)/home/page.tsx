@@ -284,13 +284,13 @@ export default function HomePage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded bg-[#E8651A] flex items-center justify-center">
-              <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </div>
-            <span className="text-xs font-black tracking-[0.12em] text-zinc-500">TURN4</span>
+          <div className="flex items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-7 w-auto opacity-60"
+            />
           </div>
           <p className="text-xs text-zinc-700">Built for dirt oval kart racing. Racing Never Stops.</p>
         </div>

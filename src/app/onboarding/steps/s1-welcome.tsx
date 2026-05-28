@@ -7,13 +7,13 @@ interface Props {
 export function S1Welcome({ onNext }: Props) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center">
-      <div className="flex items-center gap-2 mb-12">
-        <div className="w-8 h-8 rounded-lg bg-[#E8651A] flex items-center justify-center">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 8L8 4L12 8L8 12L4 8Z" fill="white" />
-          </svg>
-        </div>
-        <span className="text-xl font-black tracking-tight">TURN4</span>
+      <div className="flex justify-center mb-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+          alt="Turn4"
+          className="h-12 w-auto"
+        />
       </div>
 
       <h1 className="text-4xl font-black text-white mb-3 leading-tight">

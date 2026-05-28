@@ -61,10 +61,12 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
       <aside className="hidden md:flex fixed inset-y-0 left-0 w-56 flex-col bg-[#111111] border-r border-white/[0.05] z-30">
         {/* Logo → links to homepage */}
         <a href="/" className="h-14 flex items-center px-5 border-b border-white/[0.05] gap-2 hover:bg-white/[0.03] transition-colors group">
-          <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center flex-shrink-0">
-            <span className="text-black font-black text-[11px]">T4</span>
-          </div>
-          <span className="font-black text-white text-sm tracking-tight">TURN4</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+            alt="Turn4"
+            className="h-8 w-auto"
+          />
           <span className="ml-auto text-[9px] font-black tracking-wider uppercase text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-1.5 py-0.5 rounded">Driver</span>
         </a>
 
@@ -117,11 +119,13 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
       <header className="md:hidden sticky top-0 z-40 border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 h-12">
           {/* Logo links to homepage */}
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#E8651A] flex items-center justify-center">
-              <span className="text-black font-black text-[10px]">T4</span>
-            </div>
-            <span className="text-xs font-black text-white">TURN4</span>
+          <a href="/" className="flex items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"
+              alt="Turn4"
+              className="h-7 w-auto"
+            />
           </a>
           <div className="flex items-center gap-4">
             {NAV.slice(0, 2).map(item => (

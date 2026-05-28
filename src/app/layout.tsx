@@ -16,8 +16,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Turn4 — Racing Never Stops",
-  description: "The operating system for grassroots dirt oval kart racing.",
+  title: "Turn4 — Grassroots Racing Lives Here",
+  description: "Live results, points standings, and driver profiles for dirt oval kart tracks.",
+  icons: {
+    icon: "https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png",
+    shortcut: "https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png",
+    apple: "https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png",
+  },
+  openGraph: {
+    images: ["https://boycaubsdmyptpitutkg.supabase.co/storage/v1/object/public/Brand/turn4-logo.png"],
+  },
 };
 
 export default function RootLayout({
