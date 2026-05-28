@@ -228,13 +228,13 @@ export async function registerDriver(
   await admin.auth.admin.updateUserById(userId, { email_confirm: true })
 
   // Step 3 — Wait for trigger, then update profile
-  await new Promise(resolve => setTimeout(resolve, 500))
+  await new Promise(resolve => setTimeout(resolve, 1000))
   await admin
     .from('profiles')
     .update({ role: 'driver', first_name: data.firstName, last_name: data.lastName } as object)
     .eq('id', userId)
 
-  // Step 4 — Create driver record
+  // Step 4 — Create driver record WITHOUT profile_id (avoids FK race condition)
   const { data: driver, error: driverErr } = await admin
     .from('drivers')
     .insert({
@@ -242,7 +242,6 @@ export async function registerDriver(
       last_name: data.lastName,
       city: data.city || null,
       state: data.state || null,
-      profile_id: userId,
       is_active: true,
       is_claimed: true,
     } as object)
@@ -260,11 +259,17 @@ export async function registerDriver(
     is_active: true,
   } as object)
 
-  // Step 6 — Link profile → driver
-  await admin
-    .from('profiles')
-    .update({ driver_id: driver.id, is_driver: true } as object)
-    .eq('id', userId)
+  // Step 6 — Link profile → driver (and set profile_id on driver now that profile row exists)
+  await Promise.all([
+    admin
+      .from('profiles')
+      .update({ driver_id: driver.id, is_driver: true } as object)
+      .eq('id', userId),
+    admin
+      .from('drivers')
+      .update({ profile_id: userId } as object)
+      .eq('id', driver.id),
+  ])
 
   // Step 7 — Sign them in so session cookie is set
   const { error: signInErr } = await anonClient.auth.signInWithPassword({

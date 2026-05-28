@@ -1,4 +1,5 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import { DriverSignupForm } from './driver-signup-form'
 import { JoinClient } from './join-client'
 
@@ -48,8 +49,19 @@ export default async function DriversJoinPage({
     )
   }
 
-  // ── Authenticated: show claim / link flow ──
+  // ── Authenticated: if already a driver, go straight to profile ──
   const admin = createAdminClient()
+
+  if (!claimId) {
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('is_driver, driver_id')
+      .eq('id', user.id)
+      .single()
+    if (profile?.is_driver && profile?.driver_id) {
+      redirect('/my-profile')
+    }
+  }
 
   let preselected: {
     id: string; first_name: string; last_name: string
