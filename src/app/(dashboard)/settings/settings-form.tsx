@@ -24,6 +24,14 @@ interface ConfigData {
     instagram: string | null
     youtube: string | null
   } | null
+  cover_photo_url: string | null
+  founded_year: number | null
+  admission_general: number | null
+  admission_pit: number | null
+  directions_url: string | null
+  announcement_text: string | null
+  announcement_active: boolean
+  youtube_embed_url: string | null
 }
 
 interface Props {
@@ -261,6 +269,109 @@ export function SettingsForm({ tenant, config }: Props) {
               className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Track Profile — Fan Page */}
+      <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl p-6 space-y-5">
+        <div>
+          <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Fan Page Profile</h2>
+          <p className="text-xs text-zinc-600 mt-1">Shown on your public track page at turn4.live/{tenant.name.toLowerCase().replace(/\s+/g, '-')}</p>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-zinc-300 mb-1.5">Cover Photo URL</label>
+          <input
+            name="cover_photo_url"
+            type="url"
+            defaultValue={config.cover_photo_url ?? ''}
+            placeholder="https://yourtrack.com/cover.jpg (2400×800 recommended)"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">Year Founded</label>
+            <input
+              name="founded_year"
+              type="number"
+              defaultValue={config.founded_year ?? ''}
+              placeholder="e.g. 1998"
+              min="1900"
+              max={new Date().getFullYear()}
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">Directions URL</label>
+            <input
+              name="directions_url"
+              type="url"
+              defaultValue={config.directions_url ?? ''}
+              placeholder="https://maps.google.com/..."
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">General Admission ($)</label>
+            <input
+              name="admission_general"
+              type="number"
+              defaultValue={config.admission_general ?? ''}
+              placeholder="15"
+              min="0"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">Pit Pass ($)</label>
+            <input
+              name="admission_pit"
+              type="number"
+              defaultValue={config.admission_pit ?? ''}
+              placeholder="30"
+              min="0"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-zinc-300 mb-1.5">Featured YouTube Video</label>
+          <input
+            name="youtube_embed_url"
+            type="url"
+            defaultValue={config.youtube_embed_url ?? ''}
+            placeholder="https://www.youtube.com/watch?v=..."
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+          />
+          <p className="text-[10px] text-zinc-600 mt-1.5">Paste a YouTube watch URL or embed URL. Shown as a video player on your fan page.</p>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">Announcement Banner</label>
+            <textarea
+              name="announcement_text"
+              rows={2}
+              defaultValue={config.announcement_text ?? ''}
+              placeholder="Rainout notice, special event, rule change, registration open..."
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
+            />
+          </div>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              name="announcement_active"
+              defaultChecked={config.announcement_active}
+              className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-[#E8651A] focus:ring-[#E8651A]"
+            />
+            <span className="text-sm text-zinc-300">Show announcement banner on fan page</span>
+          </label>
         </div>
       </div>
 

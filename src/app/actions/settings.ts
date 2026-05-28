@@ -44,7 +44,21 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
   const raceDirector = formData.get('race_director') as string
   const lapmonitorTrackId = formData.get('lapmonitor_track_id') as string
 
-  // Persist lapmonitor_track_id in tenants.settings JSONB
+  // Fan page profile fields
+  const coverPhotoUrl = formData.get('cover_photo_url') as string
+  const foundedYearStr = formData.get('founded_year') as string
+  const admissionGeneralStr = formData.get('admission_general') as string
+  const admissionPitStr = formData.get('admission_pit') as string
+  const directionsUrl = formData.get('directions_url') as string
+  const announcementText = formData.get('announcement_text') as string
+  const announcementActive = formData.get('announcement_active') === 'on'
+  const youtubeEmbedUrl = formData.get('youtube_embed_url') as string
+
+  const foundedYear = foundedYearStr ? parseInt(foundedYearStr) || null : null
+  const admissionGeneral = admissionGeneralStr ? parseFloat(admissionGeneralStr) || null : null
+  const admissionPit = admissionPitStr ? parseFloat(admissionPitStr) || null : null
+
+  // Persist settings fields in tenants.settings JSONB
   const { data: tenantRow } = await supabase.from('tenants').select('settings').eq('id', tenantId).single()
   const existingTenantSettings = (tenantRow?.settings as Record<string, unknown>) ?? {}
   await supabase
@@ -53,6 +67,14 @@ export async function saveTrackSettings(formData: FormData): Promise<{ error?: s
       settings: {
         ...existingTenantSettings,
         lapmonitor_track_id: lapmonitorTrackId || existingTenantSettings.lapmonitor_track_id || null,
+        cover_photo_url: coverPhotoUrl || null,
+        founded_year: foundedYear,
+        admission_general: admissionGeneral,
+        admission_pit: admissionPit,
+        directions_url: directionsUrl || null,
+        announcement_text: announcementText || null,
+        announcement_active: announcementActive,
+        youtube_embed_url: youtubeEmbedUrl || null,
       },
     } as object)
     .eq('id', tenantId)

@@ -42,6 +42,14 @@ export default async function SettingsPage() {
       instagram: string | null
       youtube: string | null
     } | null) ?? null,
+    cover_photo_url: (tenantSettings.cover_photo_url as string | null) ?? null,
+    founded_year: (tenantSettings.founded_year as number | null) ?? null,
+    admission_general: (tenantSettings.admission_general as number | null) ?? null,
+    admission_pit: (tenantSettings.admission_pit as number | null) ?? null,
+    directions_url: (tenantSettings.directions_url as string | null) ?? null,
+    announcement_text: (tenantSettings.announcement_text as string | null) ?? null,
+    announcement_active: !!(tenantSettings.announcement_active as boolean | null),
+    youtube_embed_url: (tenantSettings.youtube_embed_url as string | null) ?? null,
   }
 
   return (
