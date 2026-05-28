@@ -11,6 +11,7 @@ interface DriverRow {
   avatarUrl: string | null
   carNumber: string
   carColor: string
+  profileColor?: string
   starts: number
   wins: number
 }
@@ -77,7 +78,7 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
                 {/* Car number hero */}
                 <div
                   className="h-24 flex items-center justify-center relative"
-                  style={{ backgroundColor: `${d.carColor}0A` }}
+                  style={{ backgroundColor: `${d.profileColor ?? d.carColor}0A` }}
                 >
                   {d.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -89,14 +90,14 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
                   ) : null}
                   <div
                     className={`text-4xl font-black tabular-nums relative z-10 ${d.avatarUrl ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : ''}`}
-                    style={{ color: d.avatarUrl ? 'white' : d.carColor }}
+                    style={{ color: d.avatarUrl ? 'white' : (d.profileColor ?? d.carColor) }}
                   >
                     {d.carNumber}
                   </div>
                   {!d.avatarUrl && (
                     <div
                       className="absolute inset-0 opacity-5"
-                      style={{ background: `radial-gradient(ellipse at center, ${d.carColor}, transparent 70%)` }}
+                      style={{ background: `radial-gradient(ellipse at center, ${d.profileColor ?? d.carColor}, transparent 70%)` }}
                     />
                   )}
                 </div>

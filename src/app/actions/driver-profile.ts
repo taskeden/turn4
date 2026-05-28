@@ -1,8 +1,46 @@
 'use server'
 
-import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
+// unified update — any subset of driver columns
+export async function saveDriverSection(
+  driverId: string,
+  data: Record<string, unknown>,
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('drivers')
+    .update(data as object)
+    .eq('id', driverId)
+
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/drivers/${driverId}`)
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
+// unified car update — updates the primary car for a driver
+export async function saveCarSection(
+  driverId: string,
+  data: Record<string, unknown>,
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('cars')
+    .update(data as object)
+    .eq('driver_id', driverId)
+    .eq('is_primary', true)
+
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/drivers/${driverId}`)
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
+// backward compat — delegates to saveDriverSection + saveCarSection
 export async function updatePersonalInfo(
   driverId: string,
   data: {
@@ -17,25 +55,17 @@ export async function updatePersonalInfo(
   if (!data.first_name?.trim() || !data.last_name?.trim()) {
     return { error: 'First and last name are required.' }
   }
-  const admin = createAdminClient()
-  const { error } = await admin
-    .from('drivers')
-    .update({
-      first_name: data.first_name.trim(),
-      last_name: data.last_name.trim(),
-      city: data.city || null,
-      state: data.state || null,
-      bio: data.bio || null,
-      avatar_url: data.avatar_url || null,
-    } as object)
-    .eq('id', driverId)
-
-  if (error) return { error: error.message }
-  revalidatePath('/my-profile')
-  revalidatePath(`/driver/${driverId}`)
-  return {}
+  return saveDriverSection(driverId, {
+    first_name: data.first_name.trim(),
+    last_name: data.last_name.trim(),
+    city: data.city || null,
+    state: data.state || null,
+    bio: data.bio || null,
+    avatar_url: data.avatar_url || null,
+  })
 }
 
+// backward compat — updates primary car color/make
 export async function updateKartInfo(
   driverId: string,
   data: {
@@ -43,15 +73,28 @@ export async function updateKartInfo(
     make: string | null
   },
 ): Promise<{ error?: string }> {
+  return saveCarSection(driverId, {
+    color: data.color || null,
+    make: data.make || null,
+  })
+}
+
+// update a car record by car id
+export async function updateCarInfo(
+  carId: string,
+  driverId: string,
+  data: Record<string, unknown>,
+): Promise<{ error?: string }> {
   const admin = createAdminClient()
   const { error } = await admin
     .from('cars')
-    .update({ color: data.color || null, make: data.make || null } as object)
+    .update(data as object)
+    .eq('id', carId)
     .eq('driver_id', driverId)
-    .eq('is_primary', true)
 
   if (error) return { error: error.message }
   revalidatePath('/my-profile')
+  revalidatePath(`/drivers/${driverId}`)
   revalidatePath(`/driver/${driverId}`)
   return {}
 }
