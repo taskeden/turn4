@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { createBrowserClient } from '@supabase/ssr'
 import { saveDriverSection, saveCarSection } from '@/app/actions/driver-profile'
+import { DriverPhotoUpload } from './driver-photo-upload'
 
 const US_STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -92,24 +92,6 @@ function Toast({ msg, error }: ToastState) {
   )
 }
 
-async function uploadFile(
-  file: File,
-  bucket: string,
-  driverId: string,
-): Promise<string | null> {
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  )
-  const ext = file.name.split('.').pop()
-  const path = `${driverId}_${Date.now()}.${ext}`
-  const { error } = await supabase.storage
-    .from(bucket)
-    .upload(path, file, { upsert: true })
-  if (error) return null
-  const { data } = supabase.storage.from(bucket).getPublicUrl(path)
-  return data.publicUrl
-}
 
 const inputCls =
   'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
@@ -353,129 +335,40 @@ export function EditForms({
           </div>
 
           {/* Profile Photo */}
-          <div>
-            <label className={labelCls}>Profile Photo</label>
-            <div className="flex items-start gap-3">
-              <div className="flex-1 space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-300 hover:border-[#E8651A] transition-colors">
-                  <svg className="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                  Upload photo
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={async e => {
-                      const file = e.target.files?.[0]
-                      if (!file) return
-                      const url = await uploadFile(file, 'driver-photos', driver.id)
-                      if (url) setAvatarUrl(url)
-                    }}
-                  />
-                </label>
-                <input
-                  className={inputCls}
-                  value={avatarUrl}
-                  onChange={e => setAvatarUrl(e.target.value)}
-                  placeholder="https://..."
-                />
-              </div>
-              {avatarUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatarUrl}
-                  alt="Profile preview"
-                  className="w-16 h-16 rounded-full object-cover border border-zinc-700 flex-shrink-0"
-                  onError={e => {
-                    ;(e.target as HTMLImageElement).style.display = 'none'
-                  }}
-                />
-              )}
-            </div>
-          </div>
+          <DriverPhotoUpload
+            driverId={driver.id}
+            bucket="driver-photos"
+            column="avatar_url"
+            currentUrl={driver.avatar_url}
+            label="Profile Photo"
+            preview="circle"
+            onSuccess={url => setAvatarUrl(url)}
+          />
 
           {/* Cover Photo */}
-          <div>
-            <label className={labelCls}>Cover Photo</label>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 cursor-pointer w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-300 hover:border-[#E8651A] transition-colors">
-                <svg className="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                Upload cover photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async e => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    const url = await uploadFile(file, 'driver-covers', driver.id)
-                    if (url) setCoverUrl(url)
-                  }}
-                />
-              </label>
-              <input
-                className={inputCls}
-                value={coverUrl}
-                onChange={e => setCoverUrl(e.target.value)}
-                placeholder="https://..."
-              />
-              {coverUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={coverUrl}
-                  alt="Cover preview"
-                  className="w-full rounded-xl object-cover border border-zinc-700"
-                  style={{ aspectRatio: '3/1' }}
-                  onError={e => {
-                    ;(e.target as HTMLImageElement).style.display = 'none'
-                  }}
-                />
-              )}
-            </div>
-          </div>
+          <DriverPhotoUpload
+            driverId={driver.id}
+            bucket="driver-covers"
+            column="cover_photo_url"
+            currentUrl={driver.cover_photo_url}
+            label="Cover Photo"
+            preview="wide"
+            hint="Wide banner image for the top of your profile — JPG, PNG up to 5MB"
+            onSuccess={url => setCoverUrl(url)}
+          />
 
           {/* Number Graphic */}
-          <div>
-            <label className={labelCls}>Number Graphic</label>
-            <p className="text-zinc-600 text-xs mb-2">
-              Upload your car number graphic (PNG with transparent background) — replaces the number text on your profile
-            </p>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 cursor-pointer w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-300 hover:border-[#E8651A] transition-colors">
-                <svg className="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                Upload PNG graphic
-                <input
-                  type="file"
-                  accept="image/png"
-                  className="hidden"
-                  onChange={async e => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    const url = await uploadFile(file, 'number-graphics', driver.id)
-                    if (url) setNumberGraphicUrl(url)
-                  }}
-                />
-              </label>
-              <input
-                className={inputCls}
-                value={numberGraphicUrl}
-                onChange={e => setNumberGraphicUrl(e.target.value)}
-                placeholder="https://..."
-              />
-              {numberGraphicUrl && (
-                <div className="flex items-center justify-center p-4 bg-zinc-950 rounded-xl border border-zinc-800">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={numberGraphicUrl}
-                    alt="Number graphic preview"
-                    className="h-20 w-auto drop-shadow-lg"
-                    onError={e => {
-                      ;(e.target as HTMLImageElement).style.display = 'none'
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <DriverPhotoUpload
+            driverId={driver.id}
+            bucket="number-graphics"
+            column="number_graphic_url"
+            currentUrl={driver.number_graphic_url}
+            label="Number Graphic"
+            accept=".png,.gif,.webp,image/png,image/gif,image/webp"
+            preview="contain"
+            hint="PNG with transparent background — replaces the number text on your profile"
+            onSuccess={url => setNumberGraphicUrl(url)}
+          />
 
           {/* Car Number (read-only) */}
           <div>
@@ -662,43 +555,17 @@ export function EditForms({
               placeholder="Your sponsor or team name"
             />
           </div>
-          <div>
-            <label className={labelCls}>Kart Photo</label>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 cursor-pointer w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-300 hover:border-[#E8651A] transition-colors">
-                <svg className="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                Upload kart photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async e => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    const url = await uploadFile(file, 'kart-photos', driver.id)
-                    if (url) setKartPhotoUrl(url)
-                  }}
-                />
-              </label>
-              <input
-                className={inputCls}
-                value={kartPhotoUrl}
-                onChange={e => setKartPhotoUrl(e.target.value)}
-                placeholder="https://..."
-              />
-              {kartPhotoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={kartPhotoUrl}
-                  alt="Kart photo preview"
-                  className="w-full rounded-xl object-cover border border-zinc-700 max-h-48"
-                  onError={e => {
-                    ;(e.target as HTMLImageElement).style.display = 'none'
-                  }}
-                />
-              )}
-            </div>
-          </div>
+          <DriverPhotoUpload
+            driverId={driver.id}
+            bucket="kart-photos"
+            table="cars"
+            column="photo_url"
+            currentUrl={car?.photo_url ?? null}
+            label="Kart Photo"
+            preview="wide"
+            hint="Show off your kart — JPG, PNG up to 5MB"
+            onSuccess={url => setKartPhotoUrl(url)}
+          />
         </div>
         <div className="mt-6">
           <button
