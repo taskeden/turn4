@@ -323,20 +323,12 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
               </div>
             </>
           ) : (
-            <>
-              <a
-                href="/login"
-                className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors"
-              >
-                Sign In
-              </a>
-              <a
-                href="/onboarding"
-                className="hidden sm:block text-xs font-bold text-white bg-[#E8651A] hover:bg-[#c0312a] px-4 py-1.5 rounded-lg transition-colors"
-              >
-                Join
-              </a>
-            </>
+            <a
+              href="/login"
+              className="text-xs font-bold text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-4 py-1.5 rounded-lg transition-colors"
+            >
+              Sign In
+            </a>
           )}
 
           {/* Mobile hamburger */}
@@ -365,10 +357,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
             <a href="/dashboard" className="block text-sm font-bold text-[#E8651A] py-1">Dashboard →</a>
           )}
           {!profile && (
-            <div className="flex gap-3 pt-1">
-              <a href="/login" className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">Sign In</a>
-              <a href="/onboarding" className="text-sm font-bold text-[#E8651A]">Join Free →</a>
-            </div>
+            <a href="/login" className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">Sign In</a>
           )}
         </div>
       )}

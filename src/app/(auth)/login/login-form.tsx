@@ -17,25 +17,31 @@ export default function LoginForm() {
     const password = (form.elements.namedItem('password') as HTMLInputElement).value
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       })
 
-      const data = await res.json() as { error?: string }
+      const data = await res.json() as { error?: string; success?: boolean; redirectTo?: string; tenantId?: string | null }
 
-      if (!res.ok) {
+      if (!res.ok || !data.success) {
         setError(data.error ?? 'Sign in failed. Check your credentials and try again.')
+        setPending(false)
         return
       }
 
-      const params = new URLSearchParams(window.location.search)
-      const next = params.get('next')
-      window.location.assign(next && next.startsWith('/') ? next : '/')
+      // Set active_tenant_id cookie before redirect so dashboard layout can read it
+      if (data.tenantId) {
+        document.cookie = `active_tenant_id=${data.tenantId}; path=/; max-age=31536000; samesite=lax`
+        console.log('[login] set active_tenant_id cookie:', data.tenantId)
+      }
+
+      const redirectTo = data.redirectTo ?? '/'
+      console.log('[login] redirecting to:', redirectTo)
+      window.location.href = redirectTo
     } catch {
       setError('Network error — please try again.')
-    } finally {
       setPending(false)
     }
   }
