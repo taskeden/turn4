@@ -141,6 +141,7 @@ export default async function PublicTrackPage({
     statsRacesRes,
     trackRecordsRes,
     sponsorsRes,
+    homeDriversRes,
   ] = await Promise.all([
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'in_progress').maybeSingle(),
     admin.from('events').select('id, name, slug, event_date, status').eq('tenant_id', tenantId).eq('is_public', true).gte('event_date', today).neq('status', 'completed').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(5),
@@ -152,6 +153,7 @@ export default async function PublicTrackPage({
     admin.from('events').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'completed').gte('event_date', yearStart),
     admin.from('results').select('best_lap, driver_id, event_class_id, event_classes(class_id, classes(id, name))').eq('tenant_id', tenantId).eq('is_official', true).not('best_lap', 'is', null).order('best_lap', { ascending: true }).limit(200),
     admin.from('sponsors').select('id, name, logo_url').eq('tenant_id', tenantId).eq('is_active', true).order('name'),
+    admin.from('drivers').select('id, first_name, last_name, number_graphic_url, cars(car_number, color, is_primary)').eq('favorite_track_id', tenantId).eq('is_active', true).limit(24),
   ])
 
   const liveEvent = liveEventRes.data
@@ -161,6 +163,15 @@ export default async function PublicTrackPage({
   const driverCount = statsDriversRes.count ?? 0
   const raceCount = statsRacesRes.count ?? 0
   const sponsors = (sponsorsRes.data ?? []) as { id: string; name: string; logo_url: string | null }[]
+
+  type HomeDriver = {
+    id: string
+    first_name: string
+    last_name: string
+    number_graphic_url: string | null
+    cars: { car_number: string; color: string | null; is_primary: boolean }[]
+  }
+  const homeDrivers = (homeDriversRes.data ?? []) as unknown as HomeDriver[]
 
   // Points programs — grab first series
   type StandingRow = { id: string; position: number | null; points_total: number | null; wins: number | null; driver_id: string }
@@ -650,6 +661,66 @@ export default async function PublicTrackPage({
                   <span className="font-black tabular-nums text-sm" style={{ color }}>{fmtLap(rec.lapMs)}</span>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* OUR DRIVERS — favorite track = this track */}
+        {homeDrivers.length > 0 && (
+          <div className="bg-zinc-900/60 border border-white/[0.06] rounded-2xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
+              <div>
+                <h2 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Our Drivers</h2>
+                <p className="text-xs text-zinc-600 mt-0.5">{homeDrivers.length} driver{homeDrivers.length !== 1 ? 's' : ''} call {trackName} home</p>
+              </div>
+              <a
+                href="/drivers/join"
+                className="text-[10px] font-bold px-2.5 py-1 rounded-full transition-colors"
+                style={{ color, background: `${color}15`, border: `1px solid ${color}30` }}
+              >
+                + Add Yourself
+              </a>
+            </div>
+            <div className="p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+              {homeDrivers.map(d => {
+                const car = d.cars.find(c => c.is_primary) ?? d.cars[0]
+                const carColor = car?.color ?? color
+                const carNumber = car?.car_number ?? '?'
+                return (
+                  <a
+                    key={d.id}
+                    href={`/drivers/${d.id}`}
+                    className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-zinc-800 transition-colors group text-center"
+                  >
+                    {d.number_graphic_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={d.number_graphic_url}
+                        alt={`#${carNumber}`}
+                        className="h-10 w-auto object-contain"
+                      />
+                    ) : (
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black border"
+                        style={{ color: carColor, borderColor: `${carColor}40`, background: `${carColor}12` }}
+                      >
+                        {carNumber}
+                      </div>
+                    )}
+                    <span className="text-[11px] text-zinc-400 group-hover:text-zinc-200 transition-colors leading-tight truncate w-full">
+                      {d.first_name} {d.last_name}
+                    </span>
+                  </a>
+                )
+              })}
+            </div>
+            <div className="px-4 pb-4 text-center">
+              <p className="text-[11px] text-zinc-600">
+                Racing at {trackName}?{' '}
+                <a href="/drivers/join" style={{ color }} className="font-semibold hover:text-white transition-colors">
+                  Create your driver profile →
+                </a>
+              </p>
             </div>
           </div>
         )}

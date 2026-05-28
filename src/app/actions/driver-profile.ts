@@ -4,6 +4,21 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 
+export async function updateFavoriteTrack(
+  driverId: string,
+  trackId: string | null,
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('drivers')
+    .update({ favorite_track_id: trackId } as object)
+    .eq('id', driverId)
+  if (error) return { error: error.message }
+  revalidatePath('/my-profile')
+  revalidatePath(`/driver/${driverId}`)
+  return {}
+}
+
 // unified update — any subset of driver columns
 export async function saveDriverSection(
   driverId: string,

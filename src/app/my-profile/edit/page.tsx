@@ -1,6 +1,8 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { EditForms } from './edit-forms'
+import { FavoriteTrackPicker } from './favorite-track-picker'
+import type { TrackOption } from './favorite-track-picker'
 
 export default async function EditProfilePage() {
   const supabase = await createClient()
@@ -31,11 +33,11 @@ export default async function EditProfilePage() {
 
   if (!driverId) redirect('/drivers/join')
 
-  const [driverRes, carRes] = await Promise.all([
+  const [driverRes, carRes, tracksRes] = await Promise.all([
     admin
       .from('drivers')
       .select(
-        'id, first_name, last_name, city, state, bio, avatar_url, profile_color, number_graphic_url, cover_photo_url, racing_since, favorite_track, racing_style, favorite_condition, biggest_rival, career_highlight, pre_race_ritual, kart_colors, engine_type, kart_make, sponsor, instagram_url, facebook_url, youtube_url',
+        'id, first_name, last_name, city, state, bio, avatar_url, profile_color, number_graphic_url, cover_photo_url, racing_since, favorite_track, favorite_track_id, racing_style, favorite_condition, biggest_rival, career_highlight, pre_race_ritual, kart_colors, engine_type, kart_make, sponsor, instagram_url, facebook_url, youtube_url',
       )
       .eq('id', driverId)
       .single(),
@@ -45,6 +47,12 @@ export default async function EditProfilePage() {
       .eq('driver_id', driverId)
       .eq('is_primary', true)
       .maybeSingle(),
+    admin
+      .from('tenants')
+      .select('id, name, city, state, primary_color, slug')
+      .eq('is_active', true)
+      .eq('type', 'track')
+      .order('name'),
   ])
 
   interface DriverFull {
@@ -60,6 +68,7 @@ export default async function EditProfilePage() {
     cover_photo_url: string | null
     racing_since: number | null
     favorite_track: string | null
+    favorite_track_id: string | null
     racing_style: string | null
     favorite_condition: string | null
     biggest_rival: string | null
@@ -87,6 +96,7 @@ export default async function EditProfilePage() {
   if (!driver) redirect('/my-profile')
 
   const car = carRes.data as unknown as CarFull | null
+  const activeTracks = (tracksRes.data ?? []) as unknown as TrackOption[]
 
   return (
     <div className="min-h-screen bg-[#1A1A1A]">
@@ -101,6 +111,19 @@ export default async function EditProfilePage() {
           <h1 className="text-2xl font-black text-white">Edit Profile</h1>
         </div>
         <EditForms driver={driver} car={car} />
+
+        {/* Home Track */}
+        <section className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 mt-6">
+          <h2 className="text-lg font-black text-white mb-1">Home Track</h2>
+          <p className="text-xs text-zinc-500 mb-5">
+            Show your home track on your profile. Only tracks on the Turn4 network are listed.
+          </p>
+          <FavoriteTrackPicker
+            driverId={driver.id}
+            initialTrackId={driver.favorite_track_id ?? null}
+            tracks={activeTracks}
+          />
+        </section>
       </div>
     </div>
   )

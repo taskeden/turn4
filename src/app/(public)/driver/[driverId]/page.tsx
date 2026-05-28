@@ -69,7 +69,7 @@ export default async function PublicDriverPage({
   const { data: driver } = await admin
     .from('drivers')
     .select(
-      'id, first_name, last_name, city, state, bio, avatar_url, is_active, profile_id, profile_color, number_graphic_url, cover_photo_url, racing_since, favorite_track, racing_style, favorite_condition, biggest_rival, career_highlight, pre_race_ritual, kart_colors, engine_type, kart_make, sponsor, instagram_url, facebook_url, youtube_url',
+      'id, first_name, last_name, city, state, bio, avatar_url, is_active, profile_id, profile_color, number_graphic_url, cover_photo_url, racing_since, favorite_track, favorite_track_id, racing_style, favorite_condition, biggest_rival, career_highlight, pre_race_ritual, kart_colors, engine_type, kart_make, sponsor, instagram_url, facebook_url, youtube_url',
     )
     .eq('id', driverId)
     .single()
@@ -77,8 +77,9 @@ export default async function PublicDriverPage({
   if (!driver || !(driver.is_active as boolean)) notFound()
 
   const isClaimed = !!(driver.profile_id as string | null)
+  const favoriteTrackId = (driver.favorite_track_id as string | null) ?? null
 
-  const [primaryCarRes, standingsRes] = await Promise.all([
+  const [primaryCarRes, standingsRes, homeTrackRes, homeTrackDriverCountRes] = await Promise.all([
     admin
       .from('cars')
       .select('id, car_number, color, photo_url, number_graphic_url')
@@ -89,6 +90,12 @@ export default async function PublicDriverPage({
       .from('points_standings')
       .select('position, points_total, wins, starts, tenant_id, tenants(name, slug)')
       .eq('driver_id', driverId),
+    favoriteTrackId
+      ? admin.from('tenants').select('id, name, slug, city, state, primary_color, logo_url').eq('id', favoriteTrackId).single()
+      : Promise.resolve({ data: null }),
+    favoriteTrackId
+      ? admin.from('drivers').select('*', { count: 'exact', head: true }).eq('favorite_track_id', favoriteTrackId).eq('is_active', true)
+      : Promise.resolve({ count: null }),
   ])
 
   const primaryCar = primaryCarRes.data as {
@@ -98,6 +105,10 @@ export default async function PublicDriverPage({
     photo_url: string | null
     number_graphic_url: string | null
   } | null
+
+  type HomeTrack = { id: string; name: string; slug: string; city: string | null; state: string | null; primary_color: string | null; logo_url: string | null }
+  const homeTrack = (homeTrackRes as { data: HomeTrack | null }).data
+  const homeTrackDriverCount = (homeTrackDriverCountRes as { count: number | null }).count ?? 0
 
   const driverColor =
     (driver.profile_color as string | null) ??
@@ -353,6 +364,52 @@ export default async function PublicDriverPage({
             </div>
           ))}
         </div>
+
+        {/* HOME TRACK */}
+        {homeTrack && (
+          <div className="mb-6">
+            <p className="text-[10px] font-black text-zinc-600 uppercase tracking-widest mb-3">Home Track</p>
+            <a
+              href={`/${homeTrack.slug}`}
+              className="flex items-center gap-4 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 hover:border-zinc-600 transition-colors group"
+            >
+              {homeTrack.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={homeTrack.logo_url}
+                  alt={homeTrack.name}
+                  className="w-12 h-12 rounded-xl object-cover flex-shrink-0"
+                />
+              ) : (
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg flex-shrink-0"
+                  style={{ background: `${homeTrack.primary_color ?? '#E8651A'}20`, color: homeTrack.primary_color ?? '#E8651A' }}
+                >
+                  {homeTrack.name[0]}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p
+                  className="font-black text-base leading-tight group-hover:brightness-125 transition-all"
+                  style={{ color: homeTrack.primary_color ?? '#E8651A' }}
+                >
+                  {homeTrack.name}
+                </p>
+                {(homeTrack.city || homeTrack.state) && (
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {[homeTrack.city, homeTrack.state].filter(Boolean).join(', ')}
+                  </p>
+                )}
+                {homeTrackDriverCount > 1 && (
+                  <p className="text-xs text-zinc-600 mt-0.5">{homeTrackDriverCount} drivers call this home</p>
+                )}
+              </div>
+              <span className="text-xs font-bold text-zinc-600 group-hover:text-zinc-300 transition-colors flex-shrink-0">
+                View →
+              </span>
+            </a>
+          </div>
+        )}
 
         {/* RECENT FORM */}
         {recentForm.length > 0 && (

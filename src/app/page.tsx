@@ -106,6 +106,7 @@ export default async function HomePage() {
     recentEventsRes,
     standingsRes,
     spotlightDriversRes,
+    favDriversRes,
   ] = await Promise.all([
     admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
     admin.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
@@ -125,6 +126,10 @@ export default async function HomePage() {
       .select('id, first_name, last_name, city, avatar_url, cars(car_number, color, is_primary)')
       .eq('is_active', true)
       .limit(6),
+    admin.from('drivers')
+      .select('favorite_track_id')
+      .not('favorite_track_id', 'is', null)
+      .eq('is_active', true),
   ])
 
   const trackCount = trackCountRes.count ?? 0
@@ -360,6 +365,35 @@ export default async function HomePage() {
       wins: winsByDriver[drv.id] ?? 0,
     }
   })
+
+  // ── Assemble: Popular Tracks ─────────────────────────────────────────────
+  const trackFavCount: Record<string, number> = {}
+  for (const d of (favDriversRes.data ?? []) as { favorite_track_id: string }[]) {
+    const tid = d.favorite_track_id
+    trackFavCount[tid] = (trackFavCount[tid] ?? 0) + 1
+  }
+  const topTrackIds = Object.entries(trackFavCount)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 6)
+    .map(([id]) => id)
+
+  type PopularTrack = { id: string; name: string; slug: string; city: string | null; state: string | null; primary_color: string | null; driverCount: number }
+  let popularTracks: PopularTrack[] = []
+  if (topTrackIds.length > 0) {
+    const { data: popTenantsRaw } = await admin
+      .from('tenants')
+      .select('id, name, slug, city, state, primary_color')
+      .in('id', topTrackIds)
+    popularTracks = (popTenantsRaw ?? []).map(t => ({
+      id: t.id as string,
+      name: t.name as string,
+      slug: t.slug as string,
+      city: t.city as string | null,
+      state: t.state as string | null,
+      primary_color: t.primary_color as string | null,
+      driverCount: trackFavCount[t.id as string] ?? 0,
+    })).sort((a, b) => b.driverCount - a.driverCount)
+  }
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
@@ -642,6 +676,51 @@ export default async function HomePage() {
                 )
               })}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Most Popular Tracks ── */}
+      {popularTracks.length > 0 && (
+        <section className="py-20 px-5 bg-[#111111] border-y border-white/[0.05]">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Community</p>
+            <h2 className="text-3xl font-black text-white mb-10">Most Popular Tracks on Turn4</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {popularTracks.map((track, i) => (
+                <a
+                  key={track.id}
+                  href={`/${track.slug}`}
+                  className="group flex items-center gap-4 bg-[#2D2D2D] border border-zinc-800 rounded-2xl p-5 hover:border-zinc-600 transition-all"
+                >
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-xl flex-shrink-0 text-3xl tabular-nums"
+                    style={{ color: i === 0 ? '#F5C518' : '#555' }}
+                  >
+                    {i + 1}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: track.primary_color ?? '#E8651A' }} />
+                      <p className="font-black text-white truncate group-hover:text-[#E8651A] transition-colors">{track.name}</p>
+                    </div>
+                    {(track.city || track.state) && (
+                      <p className="text-xs text-zinc-500">{[track.city, track.state].filter(Boolean).join(', ')}</p>
+                    )}
+                    <p className="text-xs text-zinc-600 mt-1">
+                      <span className="font-bold text-zinc-400">{track.driverCount}</span> driver{track.driverCount !== 1 ? 's' : ''} call this home
+                    </p>
+                  </div>
+                  <span className="text-xs text-zinc-600 group-hover:text-zinc-300 transition-colors flex-shrink-0">→</span>
+                </a>
+              ))}
+            </div>
+            <p className="text-center text-xs text-zinc-600 mt-8">
+              Is your track not listed?{' '}
+              <a href="/onboarding" className="text-[#E8651A] font-semibold hover:text-white transition-colors">
+                Get your track on Turn4 →
+              </a>
+            </p>
           </div>
         </section>
       )}
