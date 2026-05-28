@@ -12,11 +12,17 @@ interface Props {
 }
 
 export function S7Review({ state, onBack, onLaunch, launching, error, accentColor }: Props) {
-  const { track, format, classes, account } = state
+  const { track, format, classes, account, firstEvent } = state
 
   const enabledSessions = [...format.raceFormat.sessions]
     .sort((a, b) => a.sort_order - b.sort_order)
     .filter(s => s.enabled)
+
+  const firstEventDate = firstEvent.date
+    ? new Date(firstEvent.date + 'T00:00:00').toLocaleDateString('en-US', {
+        weekday: 'short', month: 'long', day: 'numeric', year: 'numeric',
+      })
+    : null
 
   return (
     <div className="flex items-start justify-center min-h-screen p-6 pt-16">
@@ -90,6 +96,20 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
             </div>
           </div>
 
+          {/* First Event */}
+          <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
+            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">First Event</p>
+            {firstEvent.skip ? (
+              <p className="text-sm text-zinc-500">Skipped — set up from the dashboard</p>
+            ) : (
+              <div className="space-y-1">
+                <p className="text-sm text-white font-semibold">{firstEvent.name || '—'}</p>
+                {firstEventDate && <p className="text-xs text-zinc-500">{firstEventDate}</p>}
+                {firstEvent.entryFee && <p className="text-xs text-zinc-500">${firstEvent.entryFee} entry fee</p>}
+              </div>
+            )}
+          </div>
+
           {/* Account */}
           <div className="bg-zinc-900 border border-white/[0.06] rounded-xl p-4">
             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-3">Account</p>
@@ -100,9 +120,14 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
           </div>
         </div>
 
-        {error && (
+        {error === 'EMAIL_EXISTS' ? (
+          <div className="mt-4 text-sm text-red-400 bg-red-900/20 border border-red-900/40 rounded-lg px-4 py-3">
+            An account with this email already exists.{' '}
+            <a href="/login" className="underline hover:text-red-300 font-semibold">Sign in instead →</a>
+          </div>
+        ) : error ? (
           <p className="mt-4 text-sm text-red-400 bg-red-900/20 border border-red-900/40 rounded-lg px-4 py-3">{error}</p>
-        )}
+        ) : null}
 
         <button
           onClick={onLaunch}
@@ -110,11 +135,11 @@ export function S7Review({ state, onBack, onLaunch, launching, error, accentColo
           style={{ backgroundColor: accentColor }}
           className="mt-6 w-full py-4 text-white font-black text-lg rounded-xl disabled:opacity-50 transition-opacity"
         >
-          {launching ? 'Launching…' : 'Launch My Track 🏁'}
+          {launching ? 'Creating your account…' : 'Launch My Track 🏁'}
         </button>
 
         <p className="text-xs text-zinc-600 text-center mt-3">
-          This will create your track, classes, and account.
+          This creates your account, track, classes, and everything else in one step.
         </p>
       </div>
     </div>

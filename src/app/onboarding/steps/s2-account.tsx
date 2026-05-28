@@ -23,15 +23,12 @@ export function S2Account({ data, onChange, onSubmit, onBack, accentColor }: Pro
     if (!data.lastName.trim()) { setError('Last name required'); return }
     if (!data.email.trim() || !data.email.includes('@')) { setError('Valid email required'); return }
     if (data.password.length < 8) { setError('Password must be at least 8 characters'); return }
+    if (data.password !== data.confirmPassword) { setError('Passwords do not match'); return }
     setPending(true)
     setError(null)
     const result = await onSubmit()
     setPending(false)
-    if (result.error === 'already_exists') {
-      setError('You already have an account. Sign in instead.')
-    } else if (result.error) {
-      setError(result.error)
-    }
+    if (result.error) setError(result.error)
   }
 
   return (
@@ -42,7 +39,9 @@ export function S2Account({ data, onChange, onSubmit, onBack, accentColor }: Pro
         </button>
 
         <h2 className="text-2xl font-black text-white mb-1">Create your account</h2>
-        <p className="text-zinc-500 text-sm mb-8">You&apos;ll use this to manage your track.</p>
+        <p className="text-zinc-500 text-sm mb-8">
+          You&apos;ll use this to manage your track. Your account is created at the end — nothing is saved until you click <strong className="text-zinc-300">Launch My Track</strong>.
+        </p>
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -91,6 +90,17 @@ export function S2Account({ data, onChange, onSubmit, onBack, accentColor }: Pro
           </div>
 
           <div>
+            <label className={labelCls}>Confirm Password</label>
+            <input
+              type="password"
+              value={data.confirmPassword}
+              onChange={e => onChange({ ...data, confirmPassword: e.target.value })}
+              placeholder="Repeat password"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
             <label className={labelCls}>Phone <span className="text-zinc-600 normal-case font-normal">(optional)</span></label>
             <input
               type="tel"
@@ -125,7 +135,7 @@ export function S2Account({ data, onChange, onSubmit, onBack, accentColor }: Pro
           style={{ backgroundColor: accentColor }}
           className="mt-6 w-full py-4 text-white font-black text-base rounded-xl disabled:opacity-50 transition-opacity"
         >
-          {pending ? 'Creating account…' : 'Continue →'}
+          Continue →
         </button>
       </div>
     </div>

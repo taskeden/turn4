@@ -74,8 +74,7 @@ function toSlug(s: string): string {
     .replace(/^-|-$/g, '')
 }
 
-// No longer creates the user — user creation now happens inside createTrack.
-// Kept as an export so existing wizard imports don't break.
+// No longer creates the user — kept so existing imports don't break.
 export async function signUpUser(
   _email: string,
   _password: string,
@@ -90,7 +89,7 @@ export async function signUpUser(
 export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: string; tenantId?: string; error?: string }> {
   const admin = createAdminClient()
 
-  // STEP 1 — Sign up the auth user; the DB trigger creates the profile row automatically
+  // STEP 1 — Create auth user; DB trigger auto-creates the profile row
   const anonClient = await createClient()
   const { data: authData, error: authError } = await anonClient.auth.signUp({
     email: data.account.email,
@@ -103,14 +102,22 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       },
     },
   })
-  if (authError) return { error: authError.message }
+
+  if (authError) {
+    const msg = authError.message?.toLowerCase() ?? ''
+    if (msg.includes('already registered') || msg.includes('already exists') || msg.includes('unique constraint')) {
+      return { error: 'EMAIL_EXISTS' }
+    }
+    return { error: authError.message }
+  }
+
   const userId = authData.user?.id
   if (!userId) return { error: 'Failed to create account' }
 
-  // STEP 2 — Confirm email immediately so the user can sign in without waiting
+  // STEP 2 — Confirm email so the user can sign in immediately
   await admin.auth.admin.updateUserById(userId, { email_confirm: true })
 
-  // Wait for the auth trigger to fire, then update the profile
+  // Wait for auth trigger, then update profile
   await new Promise(resolve => setTimeout(resolve, 500))
   await admin
     .from('profiles')
@@ -131,10 +138,7 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     while (true) {
       const candidate = `${slug}-${suffix}`
       const { data: check } = await admin.from('tenants').select('slug').eq('slug', candidate)
-      if (!check || check.length === 0) {
-        slug = candidate
-        break
-      }
+      if (!check || check.length === 0) { slug = candidate; break }
       suffix++
     }
   }
@@ -186,8 +190,9 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       status: 'active',
     } as object)
 
-  // STEP 5 — Create classes (capture IDs for points programs)
+  // STEP 5 — Create classes (track ID → name mapping for first event)
   const classIds: string[] = []
+  const classIdByName: Record<string, string> = {}
   for (let i = 0; i < data.classes.length; i++) {
     const cls = data.classes[i]
     const { data: created } = await admin.from('classes').insert({
@@ -203,10 +208,13 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       min_age: null,
       max_age: null,
     } as object).select('id').single()
-    if (created) classIds.push(created.id as string)
+    if (created) {
+      classIds.push(created.id as string)
+      classIdByName[cls.name] = created.id as string
+    }
   }
 
-  // STEP 6 — Auto-create series + points programs if track wants points tracking
+  // STEP 6 — Create series + points programs if track wants points tracking
   if (data.format.hasPointsSeason && classIds.length > 0) {
     const year = new Date().getFullYear()
     const { data: series } = await admin
@@ -233,13 +241,63 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     }
   }
 
+  // STEP 7 — Create first event if requested
+  if (!data.firstEvent.skip && data.firstEvent.name && data.firstEvent.date) {
+    const eventSlug = toSlug(data.firstEvent.name)
+    const featureLaps = parseInt(data.firstEvent.featureLaps || '20', 10)
+    const entryFee = parseFloat(data.firstEvent.entryFee || '0') || null
+
+    const { data: event } = await admin
+      .from('events')
+      .insert({
+        tenant_id: tenant.id,
+        name: data.firstEvent.name,
+        slug: eventSlug,
+        event_type: 'race_night',
+        start_date: data.firstEvent.date,
+        status: 'scheduled',
+        description: null,
+        surface_condition: null,
+        spectator_price: null,
+        pit_pass_price: null,
+        total_purse: null,
+        settings: null,
+      } as object)
+      .select('id')
+      .single()
+
+    if (event) {
+      // Use selected classes, or all classes if none were selected
+      const selectedNames = data.firstEvent.selectedClassNames.length > 0
+        ? data.firstEvent.selectedClassNames
+        : data.classes.map(c => c.name)
+
+      for (const className of selectedNames) {
+        const classId = classIdByName[className]
+        if (!classId) continue
+        await admin.from('event_classes').insert({
+          event_id: event.id,
+          class_id: classId,
+          tenant_id: tenant.id,
+          status: 'active',
+          feature_laps: isNaN(featureLaps) ? 20 : featureLaps,
+          entry_fee: entryFee,
+          heat_race_laps: null,
+          b_main_laps: null,
+          total_purse: null,
+          purse_breakdown: null,
+        } as object)
+      }
+    }
+  }
+
   // Sign the user in so the session cookie is set before they hit the dashboard
   await anonClient.auth.signInWithPassword({
     email: data.account.email,
     password: data.account.password,
   })
 
-  // Set the active tenant cookie so the dashboard immediately scopes to this track
+  // Set active tenant cookie so the dashboard immediately scopes to this track
   const cookieStore = await cookies()
   cookieStore.set('active_tenant_id', tenant.id as string, {
     path: '/',

@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { createTrack } from '@/app/actions/onboarding'
 import { S2Account } from './steps/s2-account'
 import { S3Track } from './steps/s3-track'
 import { S4Format } from './steps/s4-format'
 import { S5Classes } from './steps/s5-classes'
+import { S6Event } from './steps/s6-event'
 import { S7Review } from './steps/s7-review'
 import type { RaceFormat } from '@/lib/race-format'
 import { DEFAULT_RACE_FORMAT } from '@/lib/race-format'
@@ -18,6 +18,7 @@ export interface AccountData {
   lastName: string
   email: string
   password: string
+  confirmPassword: string
   phone: string
   role: string
 }
@@ -80,7 +81,7 @@ const DEFAULT_FORMAT: FormatData = {
 const INITIAL_STATE: WizardState = {
   step: 1,
   userId: null,
-  account: { firstName: '', lastName: '', email: '', password: '', phone: '', role: 'track_owner' },
+  account: { firstName: '', lastName: '', email: '', password: '', confirmPassword: '', phone: '', role: 'track_owner' },
   track: {
     name: '',
     nickname: '',
@@ -105,59 +106,72 @@ const INITIAL_STATE: WizardState = {
     name: '',
     date: '',
     entryFee: '',
-    featureLaps: '20',
+    featureLaps: '',
     selectedLocalIds: [],
   },
 }
 
-const TOTAL_STEPS = 5
+const TOTAL_STEPS = 6
+const LS_KEY = 'turn4_onboarding_draft'
 
 export function Wizard() {
-  const router = useRouter()
   const [state, setState] = useState<WizardState>(INITIAL_STATE)
   const [launching, setLaunching] = useState(false)
   const [launchError, setLaunchError] = useState<string | null>(null)
   const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null)
   const [hydrated, setHydrated] = useState(false)
+  const [showResumeBanner, setShowResumeBanner] = useState(false)
+  const [savedDraft, setSavedDraft] = useState<Partial<WizardState> | null>(null)
 
+  // On mount: check for saved draft
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('turn4_onboarding')
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<WizardState>
-        const savedUserId = parsed.userId ?? null
-        setState(prev => ({
-          ...prev,
-          ...parsed,
-          userId: savedUserId,
-          step: savedUserId ? 2 : 1,
-          account: {
-            ...(parsed.account ?? prev.account),
-            password: '',
-          },
-          // If saved format is old shape (no raceFormat), reset to defaults
-          format: parsed.format?.raceFormat ? parsed.format : DEFAULT_FORMAT,
-        }))
+      const raw = localStorage.getItem(LS_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<WizardState>
+        if (parsed.account?.email || parsed.track?.name) {
+          setSavedDraft(parsed)
+          setShowResumeBanner(true)
+        }
       }
-    } catch {
-    }
+    } catch {}
     setHydrated(true)
   }, [])
 
+  // Save draft on every state change (passwords never stored)
   useEffect(() => {
     if (!hydrated) return
     try {
-      localStorage.setItem(
-        'turn4_onboarding',
-        JSON.stringify({
-          ...state,
-          account: { ...state.account, password: '' },
-          userId: state.userId,
-        }),
-      )
-    } catch {
-    }
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        ...state,
+        account: { ...state.account, password: '', confirmPassword: '' },
+        userId: null,
+      }))
+    } catch {}
   }, [state, hydrated])
+
+  function handleContinueDraft() {
+    if (!savedDraft) return
+    setState(prev => ({
+      ...prev,
+      ...savedDraft,
+      account: {
+        ...INITIAL_STATE.account,
+        ...(savedDraft.account ?? {}),
+        password: '',
+        confirmPassword: '',
+      },
+      format: savedDraft.format?.raceFormat ? savedDraft.format : DEFAULT_FORMAT,
+    }))
+    setShowResumeBanner(false)
+  }
+
+  function handleStartFresh() {
+    localStorage.removeItem(LS_KEY)
+    setState(INITIAL_STATE)
+    setShowResumeBanner(false)
+    setSavedDraft(null)
+  }
 
   function upd<K extends keyof WizardState>(key: K, val: WizardState[K]) {
     setState(prev => ({ ...prev, [key]: val }))
@@ -171,8 +185,7 @@ export function Wizard() {
     setState(prev => ({ ...prev, step: Math.max(prev.step - 1, 1) }))
   }
 
-  async function handleSignUp(): Promise<{ error?: string }> {
-    // Account creation now happens at launch — just advance the step here
+  async function handleAccountNext(): Promise<{ error?: string }> {
     setState(prev => ({ ...prev, step: 2 }))
     return {}
   }
@@ -180,7 +193,12 @@ export function Wizard() {
   async function handleLaunch() {
     setLaunching(true)
     setLaunchError(null)
+
     const featureSession = state.format.raceFormat.sessions.find(s => s.type === 'feature')
+    const selectedClassNames = state.firstEvent.selectedLocalIds
+      .map(id => state.classes.find(c => c.localId === id)?.name)
+      .filter((n): n is string => Boolean(n))
+
     const result = await createTrack({
       userId: '',
       account: state.account,
@@ -188,20 +206,21 @@ export function Wizard() {
       format: state.format,
       classes: state.classes.map(c => ({ name: c.name, shortName: c.shortName, color: c.color })),
       firstEvent: {
-        skip: true,
-        name: '',
-        date: '',
-        entryFee: '',
-        featureLaps: String(featureSession?.duration ?? 20),
-        selectedClassNames: [],
+        skip: state.firstEvent.skip,
+        name: state.firstEvent.name,
+        date: state.firstEvent.date,
+        entryFee: state.firstEvent.entryFee,
+        featureLaps: state.firstEvent.featureLaps || String(featureSession?.duration ?? 20),
+        selectedClassNames,
       },
     })
+
     setLaunching(false)
     if (result.error) {
       setLaunchError(result.error)
       return
     }
-    localStorage.removeItem('turn4_onboarding')
+    localStorage.removeItem(LS_KEY)
     setLaunchResult({ slug: result.slug! })
     setTimeout(() => { window.location.href = '/dashboard' }, 2500)
   }
@@ -227,6 +246,37 @@ export function Wizard() {
           style={{ width: `${(state.step / TOTAL_STEPS) * 100}%`, backgroundColor: accentColor }}
         />
       </div>
+
+      {/* Draft resume banner */}
+      {showResumeBanner && (
+        <div className="fixed top-2 left-0 right-0 z-40 px-4 mt-1">
+          <div className="max-w-lg mx-auto bg-zinc-900 border border-white/[0.15] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xl">
+            <div className="min-w-0">
+              <p className="text-sm font-black text-white">Unfinished setup</p>
+              <p className="text-xs text-zinc-400 truncate">
+                {savedDraft?.track?.name
+                  ? `You were setting up "${savedDraft.track.name}". Continue?`
+                  : 'You have an unfinished track setup. Continue where you left off?'}
+              </p>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button
+                onClick={handleStartFresh}
+                className="text-xs text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg border border-white/[0.1] transition-colors"
+              >
+                Start Fresh
+              </button>
+              <button
+                onClick={handleContinueDraft}
+                style={{ backgroundColor: accentColor }}
+                className="text-xs text-white font-black px-3 py-1.5 rounded-lg"
+              >
+                Continue →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="text-xs text-zinc-500 text-center mt-8 mb-2">
         Step {state.step} of {TOTAL_STEPS}
@@ -256,7 +306,7 @@ export function Wizard() {
             <S2Account
               data={state.account}
               onChange={data => upd('account', data)}
-              onSubmit={handleSignUp}
+              onSubmit={handleAccountNext}
               onBack={() => {}}
               accentColor={accentColor}
             />
@@ -289,6 +339,17 @@ export function Wizard() {
             />
           )}
           {state.step === 5 && (
+            <S6Event
+              data={state.firstEvent}
+              classes={state.classes}
+              featureLaps={String(state.format.raceFormat.sessions.find(s => s.type === 'feature')?.duration ?? 20)}
+              onChange={data => upd('firstEvent', data)}
+              onNext={goNext}
+              onBack={goBack}
+              accentColor={accentColor}
+            />
+          )}
+          {state.step === 6 && (
             <S7Review
               state={state}
               onBack={goBack}
