@@ -247,6 +247,9 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
         <a href="/tracks" className="block px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors">
           Find Tracks
         </a>
+        <a href="/drivers" className="block px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors">
+          All Drivers
+        </a>
         <div className="border-t border-white/[0.06] my-1" />
         <button
           onClick={handleSignOut}

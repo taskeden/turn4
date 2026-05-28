@@ -105,6 +105,19 @@ export default async function MyProfilePage() {
   return (
     <div className="min-h-screen bg-[#1A1A1A]">
 
+      {/* ── Back to network ── */}
+      <div className="max-w-4xl mx-auto px-6 pt-5 pb-0">
+        <a
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          Turn4 Network
+        </a>
+      </div>
+
       {/* ── Hero ── */}
       <div className="relative" style={{ background: `linear-gradient(135deg, ${carColor}15 0%, #1A1A1A 55%)` }}>
         <div className="max-w-4xl mx-auto px-6 pt-10 pb-8">
