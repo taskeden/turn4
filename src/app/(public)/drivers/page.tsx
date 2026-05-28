@@ -15,7 +15,7 @@ export default async function DriversPage() {
 
   const { data: drivers, error } = await supabase
     .from('drivers')
-    .select('id, first_name, last_name, city, state, avatar_url, career_starts, career_wins, is_active, profile_color')
+    .select('id, first_name, last_name, city, state, avatar_url, number_graphic_url, career_starts, career_wins, is_active, profile_color')
     .eq('is_active', true)
     .order('last_name', { ascending: true })
 
@@ -40,6 +40,7 @@ export default async function DriversPage() {
     city: (d.city as string | null) ?? null,
     state: (d.state as string | null) ?? null,
     avatarUrl: (d.avatar_url as string | null) ?? null,
+    numberGraphicUrl: (d.number_graphic_url as string | null) ?? null,
     carNumber: cars.find(c => c.driver_id === d.id)?.car_number ?? '?',
     carColor: cars.find(c => c.driver_id === d.id)?.color ?? '#E8651A',
     profileColor: (d.profile_color as string | null) ?? undefined,

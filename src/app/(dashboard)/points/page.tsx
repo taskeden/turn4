@@ -104,7 +104,7 @@ export default async function PointsPage() {
     ? await Promise.all([
         supabase
           .from('drivers')
-          .select('id, first_name, last_name, avatar_url')
+          .select('id, first_name, last_name, avatar_url, number_graphic_url')
           .in('id', driverIds),
         supabase
           .from('cars')
@@ -133,6 +133,7 @@ export default async function PointsPage() {
       top10s: (row.top10s as number) ?? 0,
       driver_name: driver ? `${driver.first_name} ${driver.last_name}` : 'Unknown',
       avatar_url: (driver?.avatar_url as string) ?? null,
+      number_graphic_url: (driver?.number_graphic_url as string) ?? null,
       car_number: (car?.car_number as string) ?? '?',
       car_color: (car?.color as string) ?? '#666666',
     }

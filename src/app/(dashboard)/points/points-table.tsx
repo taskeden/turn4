@@ -11,6 +11,7 @@ interface StandingRow {
   top10s: number
   driver_name: string
   avatar_url: string | null
+  number_graphic_url?: string | null
   car_number: string
   car_color: string
 }
@@ -149,16 +150,25 @@ export function PointsTable({ standings, className, completedRounds, totalRounds
                     <PositionChange delta={row.position_change} />
                   </td>
                   <td className="px-3 py-3.5">
-                    <span
-                      className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border"
-                      style={{
-                        color: row.car_color,
-                        borderColor: `${row.car_color}40`,
-                        backgroundColor: `${row.car_color}12`,
-                      }}
-                    >
-                      {row.car_number}
-                    </span>
+                    {row.number_graphic_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={row.number_graphic_url}
+                        alt={`#${row.car_number}`}
+                        className="h-7 w-auto"
+                      />
+                    ) : (
+                      <span
+                        className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border"
+                        style={{
+                          color: row.car_color,
+                          borderColor: `${row.car_color}40`,
+                          backgroundColor: `${row.car_color}12`,
+                        }}
+                      >
+                        {row.car_number}
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-3.5">
                     <span className={`font-semibold ${isTop3 ? 'text-white' : 'text-zinc-200'}`}>

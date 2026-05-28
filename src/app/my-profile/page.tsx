@@ -45,7 +45,7 @@ export default async function MyProfilePage() {
 
   const [driverRes, carRes, resultsRes, standingsRes] = await Promise.all([
     admin.from('drivers')
-      .select('id, first_name, last_name, city, state, bio, avatar_url')
+      .select('id, first_name, last_name, city, state, bio, avatar_url, number_graphic_url, profile_color')
       .eq('id', driverId)
       .single(),
     admin.from('cars')
@@ -66,13 +66,15 @@ export default async function MyProfilePage() {
   const driver = driverRes.data as {
     id: string; first_name: string; last_name: string
     city: string | null; state: string | null; bio: string | null; avatar_url: string | null
+    number_graphic_url: string | null; profile_color: string | null
   } | null
 
   if (!driver) redirect('/drivers/join')
 
   const car = carRes.data as { id: string; car_number: string; color: string | null; make: string | null } | null
-  const carColor = (car?.color as string) || '#E8651A'
+  const carColor = driver?.profile_color ?? (car?.color as string) ?? '#E8651A'
   const carNumber = (car?.car_number as string) || '?'
+  const numberGraphic = driver?.number_graphic_url ?? null
 
   type ResultRow = {
     id: string
@@ -115,6 +117,13 @@ export default async function MyProfilePage() {
                   src={driver.avatar_url}
                   alt={`${driver.first_name} ${driver.last_name}`}
                   className="w-32 h-32 rounded-2xl object-cover border-2 border-white/10"
+                />
+              ) : numberGraphic ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={numberGraphic}
+                  alt={`#${carNumber}`}
+                  className="w-32 h-32 object-contain drop-shadow-lg"
                 />
               ) : (
                 <div

@@ -9,6 +9,7 @@ interface DriverRow {
   city: string | null
   state: string | null
   avatarUrl: string | null
+  numberGraphicUrl?: string | null
   carNumber: string
   carColor: string
   profileColor?: string
@@ -77,7 +78,7 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
               >
                 {/* Car number hero */}
                 <div
-                  className="h-24 flex items-center justify-center relative"
+                  className="h-24 flex items-center justify-center relative overflow-hidden"
                   style={{ backgroundColor: `${d.profileColor ?? d.carColor}0A` }}
                 >
                   {d.avatarUrl ? (
@@ -88,13 +89,22 @@ export default function DriversSearch({ drivers }: { drivers: DriverRow[] }) {
                       className="w-full h-full object-cover absolute inset-0"
                     />
                   ) : null}
-                  <div
-                    className={`text-4xl font-black tabular-nums relative z-10 ${d.avatarUrl ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : ''}`}
-                    style={{ color: d.avatarUrl ? 'white' : (d.profileColor ?? d.carColor) }}
-                  >
-                    {d.carNumber}
-                  </div>
-                  {!d.avatarUrl && (
+                  {d.numberGraphicUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={d.numberGraphicUrl}
+                      alt={`#${d.carNumber}`}
+                      className="h-14 w-auto relative z-10 drop-shadow-lg"
+                    />
+                  ) : (
+                    <div
+                      className={`text-4xl font-black tabular-nums relative z-10 ${d.avatarUrl ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : ''}`}
+                      style={{ color: d.avatarUrl ? 'white' : (d.profileColor ?? d.carColor) }}
+                    >
+                      {d.carNumber}
+                    </div>
+                  )}
+                  {!d.avatarUrl && !d.numberGraphicUrl && (
                     <div
                       className="absolute inset-0 opacity-5"
                       style={{ background: `radial-gradient(ellipse at center, ${d.profileColor ?? d.carColor}, transparent 70%)` }}
