@@ -1,7 +1,8 @@
 'use server'
 
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 
 // unified update — any subset of driver columns
 export async function saveDriverSection(
@@ -188,4 +189,94 @@ export async function createAndLinkDriver(
 
   revalidatePath('/my-profile')
   return { driverId: driver.id as string }
+}
+
+export interface DriverRegistrationData {
+  email: string
+  password: string
+  firstName: string
+  lastName: string
+  carNumber: string
+  carColor: string
+  city: string
+  state: string
+}
+
+export async function registerDriver(
+  data: DriverRegistrationData,
+): Promise<{ error?: string }> {
+  const admin = createAdminClient()
+  const anonClient = await createClient()
+
+  // Step 1 — Create auth user (DB trigger creates profile row)
+  const { data: authData, error: authError } = await anonClient.auth.signUp({
+    email: data.email,
+    password: data.password,
+    options: {
+      data: {
+        first_name: data.firstName,
+        last_name: data.lastName,
+        role: 'driver',
+      },
+    },
+  })
+  if (authError) return { error: authError.message }
+  const userId = authData.user?.id
+  if (!userId) return { error: 'Failed to create account' }
+
+  // Step 2 — Confirm email immediately
+  await admin.auth.admin.updateUserById(userId, { email_confirm: true })
+
+  // Step 3 — Wait for trigger, then update profile
+  await new Promise(resolve => setTimeout(resolve, 500))
+  await admin
+    .from('profiles')
+    .update({ role: 'driver', first_name: data.firstName, last_name: data.lastName } as object)
+    .eq('id', userId)
+
+  // Step 4 — Create driver record
+  const { data: driver, error: driverErr } = await admin
+    .from('drivers')
+    .insert({
+      first_name: data.firstName,
+      last_name: data.lastName,
+      city: data.city || null,
+      state: data.state || null,
+      profile_id: userId,
+      is_active: true,
+      is_claimed: true,
+    } as object)
+    .select('id')
+    .single()
+
+  if (driverErr || !driver) return { error: driverErr?.message ?? 'Failed to create driver' }
+
+  // Step 5 — Create primary car
+  await admin.from('cars').insert({
+    driver_id: driver.id,
+    car_number: data.carNumber || '0',
+    color: data.carColor || '#E8651A',
+    is_primary: true,
+    is_active: true,
+  } as object)
+
+  // Step 6 — Link profile → driver
+  await admin
+    .from('profiles')
+    .update({ driver_id: driver.id, is_driver: true } as object)
+    .eq('id', userId)
+
+  // Step 7 — Sign them in so session cookie is set
+  const { error: signInErr } = await anonClient.auth.signInWithPassword({
+    email: data.email,
+    password: data.password,
+  })
+  if (signInErr) return { error: signInErr.message }
+
+  // Step 8 — Clear any stale tenant cookie (drivers don't have one)
+  const cookieStore = await cookies()
+  cookieStore.delete('active_tenant_id')
+
+  revalidatePath('/my-profile')
+  return {}
 }
