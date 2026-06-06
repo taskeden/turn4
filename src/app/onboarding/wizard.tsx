@@ -298,7 +298,15 @@ export function Wizard() {
           >
             Go to Dashboard →
           </a>
-          <p className="text-xs text-zinc-600">Redirecting automatically…</p>
+          <p className="text-xs text-zinc-600 mb-6">Redirecting automatically…</p>
+          <div className="w-full max-w-md border border-white/[0.08] rounded-xl px-5 py-4 text-left">
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Want a custom website on your own domain?{' '}
+              <a href="/for-tracks" className="text-zinc-400 hover:text-white transition-colors underline underline-offset-2">
+                We build those too. Starting at $750 →
+              </a>
+            </p>
+          </div>
         </div>
       ) : (
         <div key={state.step} className="step-enter">

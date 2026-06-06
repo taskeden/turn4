@@ -95,6 +95,12 @@ export default async function TracksPage() {
           <p className="text-zinc-500 text-sm">
             {tracksWithData.length} {tracksWithData.length === 1 ? 'track' : 'tracks'} — live results, standings, and driver profiles
           </p>
+          <p className="text-[11px] text-zinc-700 mt-2">
+            {"Don't see your track? "}
+            <a href="/for-tracks" className="hover:text-zinc-500 transition-colors underline underline-offset-2">
+              Get them online → turn4.live/for-tracks
+            </a>
+          </p>
         </div>
 
         <TracksSearch tracks={tracksWithData} surfaceLabel={SURFACE_LABEL} shapeLabel={SHAPE_LABEL} />

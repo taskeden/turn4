@@ -891,11 +891,17 @@ export default async function PublicTrackPage({
                 <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="hover:text-zinc-400 transition-colors">Website</a>
               )}
             </div>
-            <div className="flex items-center gap-4 text-[11px]">
-              <a href="/" className="text-zinc-700 hover:text-zinc-400 transition-colors">
-                Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+            <div className="flex flex-col items-end gap-1 text-[11px]">
+              <div className="flex items-center gap-4">
+                <a href="/" className="text-zinc-700 hover:text-zinc-400 transition-colors">
+                  Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+                </a>
+                <span className="text-zinc-700 italic">Racing Never Stops.</span>
+              </div>
+              <a href="/for-tracks" className="text-zinc-700 hover:text-zinc-500 transition-colors">
+                Want a website like this for your track?{' '}
+                <span className="underline underline-offset-2">Learn more →</span>
               </a>
-              <span className="text-zinc-700 italic">Racing Never Stops.</span>
             </div>
           </div>
         </div>

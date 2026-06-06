@@ -294,6 +294,11 @@ export default function HomePage() {
           </div>
           <p className="text-xs text-zinc-700">Built for dirt oval kart racing. Racing Never Stops.</p>
         </div>
+        <div className="mt-4 text-center">
+          <a href="/for-tracks" className="text-[11px] text-zinc-700 hover:text-zinc-500 transition-colors">
+            Need a website for your track? → turn4.live/for-tracks
+          </a>
+        </div>
       </footer>
     </div>
   )
