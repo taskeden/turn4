@@ -204,98 +204,65 @@ export default function ForTracksPage() {
       {/* Example Sites */}
       <section id="example" className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Live Example</p>
+          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Examples</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             See What We Build
           </h2>
 
-          <div className="bg-[#2D2D2D]/60 border border-[#F26419]/20 rounded-2xl p-8 md:p-10">
-            <div className="flex flex-col md:flex-row gap-8 items-start">
-              <div className="flex-1">
-                <div
-                  className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest"
-                  style={{ background: 'rgba(242,100,25,0.15)', color: '#F26419', border: '1px solid rgba(242,100,25,0.3)' }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#F26419]" />
-                  Live Site
-                </div>
-                <h3 className="text-3xl font-black text-white mb-1">The Handle</h3>
-                <p className="text-zinc-500 text-sm mb-4">YardKartz — Westville, Indiana</p>
-                <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                  1/8 mile dirt oval. Handle Stock Predator class. Race Director Mad Mike Miller
-                  runs Saturday night points races all season. Fans check results, standings, and
-                  the schedule right from their phones at the track.
-                </p>
-                <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div>
-                    <p className="text-2xl font-black text-white">23</p>
-                    <p className="text-xs text-zinc-600">Drivers</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-black" style={{ color: '#F5C518' }}>8</p>
-                    <p className="text-xs text-zinc-600">Race nights</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-black text-white">1</p>
-                    <p className="text-xs text-zinc-600">Season</p>
-                  </div>
-                </div>
-                <a
-                  href="/the-handle"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-bold text-sm px-5 py-3 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:border-white/20 transition-all"
-                >
-                  View Live Site →
-                </a>
-              </div>
+          <div className="grid md:grid-cols-2 gap-6">
 
-              {/* Preview mock */}
-              <div className="w-full md:w-72 flex-shrink-0">
-                <div
-                  className="rounded-xl overflow-hidden border border-white/10"
-                  style={{ background: '#111' }}
-                >
-                  <div className="flex items-center gap-1.5 px-3 py-2 border-b border-white/[0.06]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#CC2222]/60" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F5C518]/60" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2D5A1B]/60" />
-                    <span className="ml-2 text-[10px] text-zinc-600 font-mono">turn4.live/the-handle</span>
-                  </div>
-                  <div className="p-4 space-y-3">
-                    <div
-                      className="h-10 rounded-lg flex items-center px-3"
-                      style={{ background: 'rgba(242,100,25,0.15)', border: '1px solid rgba(242,100,25,0.2)' }}
-                    >
-                      <div className="w-4 h-4 rounded bg-[#F26419] mr-2 flex-shrink-0" />
-                      <div>
-                        <p className="text-[10px] font-black text-white leading-none">THE HANDLE</p>
-                        <p className="text-[9px] text-zinc-500">Westville, IN · Dirt Oval</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {['Schedule', 'Results', 'Standings'].map(t => (
-                        <div key={t} className="bg-white/[0.04] rounded-md py-2 text-center">
-                          <p className="text-[9px] text-zinc-400 font-bold">{t}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="space-y-1.5">
-                      {[['#7', 'N. McKim', '127 pts'], ['#14', 'J. Smith', '118 pts'], ['#22', 'T. Jones', '104 pts']].map(([num, name, pts]) => (
-                        <div key={num} className="flex items-center gap-2 bg-white/[0.03] rounded-md px-2 py-1.5">
-                          <span className="text-[10px] font-black text-[#F26419] w-6">{num}</span>
-                          <span className="text-[10px] text-zinc-400 flex-1">{name}</span>
-                          <span className="text-[10px] font-bold" style={{ color: '#F5C518' }}>{pts}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-zinc-600 text-center mt-3 italic">
-                  This is what your track could look like.
-                </p>
+            {/* Card 1 — YardKartz */}
+            <div className="bg-[#2D2D2D]/60 border border-[#F26419]/20 rounded-2xl p-7 flex flex-col">
+              <div
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest self-start"
+                style={{ background: 'rgba(242,100,25,0.15)', color: '#F26419', border: '1px solid rgba(242,100,25,0.3)' }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F26419]" />
+                Live Site
               </div>
+              <h3 className="text-2xl font-black text-white mb-1">YardKartz — The Handle</h3>
+              <p className="text-zinc-500 text-sm mb-4">Westville, IN</p>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-6 flex-1">
+                1/8 mile dirt oval. Handle Stock Predator class. Race Director Mad Mike Miller
+                runs Saturday night points races all season. Fans check results, standings, and
+                the schedule right from their phones at the track.
+              </p>
+              <a
+                href="https://www.yardkartz.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-bold text-sm px-5 py-3 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:border-white/20 transition-all self-start"
+              >
+                View Live Site → yardkartz.com
+              </a>
             </div>
+
+            {/* Card 2 — Demo */}
+            <div className="bg-[#2D2D2D]/60 border border-[#2D5A1B]/30 rounded-2xl p-7 flex flex-col">
+              <div
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest self-start"
+                style={{ background: 'rgba(45,90,27,0.2)', color: '#5aaa3a', border: '1px solid rgba(45,90,27,0.5)' }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5aaa3a]" />
+                Live Demo
+              </div>
+              <h3 className="text-2xl font-black text-white mb-1">Demo Track</h3>
+              <p className="text-zinc-500 text-sm mb-4">See a full example</p>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-6 flex-1">
+                A fully functional demo showing everything a Turn4-powered track website can do.
+                Click around and explore — live schedule, results, standings, and driver roster,
+                all on one page.
+              </p>
+              <a
+                href="https://demo.turn4.live"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-bold text-sm px-5 py-3 rounded-lg border border-[#2D5A1B]/40 text-zinc-300 hover:text-white hover:border-[#2D5A1B]/70 transition-all self-start"
+              >
+                View Demo Site → demo.turn4.live
+              </a>
+            </div>
+
           </div>
         </div>
       </section>
