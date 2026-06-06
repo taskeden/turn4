@@ -348,37 +348,44 @@ export default function ForTracksPage() {
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-2" style={{ color: '#F5F0E8' }}>
             Keep It Running
           </h2>
-          <p className="text-zinc-500 text-sm text-center mb-12">Recurring fee for hosting, support, and keeping your site running</p>
+          <p className="text-zinc-500 text-sm text-center mb-12">Pick how much help you want after launch</p>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 items-start">
 
             {/* Basic */}
             <div className="bg-[#2D2D2D]/60 border border-white/[0.08] rounded-2xl p-7 flex flex-col">
-              <div className="mb-6">
+              <div className="mb-1">
                 <p className="text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Basic</p>
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-1.5 mb-1">
                   <p className="font-display text-5xl leading-none" style={{ color: '#F5F0E8' }}>$49</p>
                   <p className="text-zinc-500 text-sm">/month</p>
                 </div>
+                <p className="text-xs text-zinc-500 mb-6">Just the website. Nothing else.</p>
               </div>
-              <ul className="space-y-2.5 flex-1">
+              <ul className="space-y-2.5 mb-6">
                 {[
-                  'Hosting and SSL',
-                  'You manage all results, drivers, and updates yourself',
-                  'Email support (48hr response)',
-                ].map(item => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="text-[#4ade80] font-black text-sm leading-none mt-0.5 flex-shrink-0">✓</span>
-                    <span className="text-sm text-zinc-300 leading-relaxed">{item}</span>
+                  { check: true,  text: 'Hosting and SSL' },
+                  { check: true,  text: 'You enter all results yourself' },
+                  { check: true,  text: 'You add and manage all drivers yourself' },
+                  { check: true,  text: 'You handle all announcements yourself' },
+                  { check: true,  text: 'Email support — 72 hour response time' },
+                  { check: false, text: 'No minor changes included — edits billed at $75/hour' },
+                  { check: false, text: 'Self serve only' },
+                ].map(({ check, text }) => (
+                  <li key={text} className="flex items-start gap-2.5">
+                    <span className={`font-black text-sm leading-none mt-0.5 flex-shrink-0 ${check ? 'text-[#4ade80]' : 'text-zinc-600'}`}>
+                      {check ? '✓' : '✗'}
+                    </span>
+                    <span className={`text-sm leading-relaxed ${check ? 'text-zinc-300' : 'text-zinc-600'}`}>{text}</span>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-zinc-600 mt-5 pt-5 border-t border-white/[0.06] leading-relaxed">
-                Best for: Tech-comfortable track owners who want full control
-              </p>
-              <a href="#contact" className="mt-5 block text-center font-black text-sm py-3.5 rounded-xl border-2 border-white/10 text-zinc-300 hover:border-white/20 hover:text-white transition-all">
+              <a href="#contact" className="block text-center font-black text-sm py-3.5 rounded-xl border-2 border-white/10 text-zinc-300 hover:border-white/20 hover:text-white transition-all mb-4">
                 Get Started →
               </a>
+              <p className="text-xs text-zinc-700 leading-relaxed italic">
+                This plan is for tech-savvy track owners who want full control and don&apos;t need any help.
+              </p>
             </div>
 
             {/* Pro Monthly */}
@@ -390,87 +397,144 @@ export default function ForTracksPage() {
                 className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest text-white"
                 style={{ background: 'linear-gradient(135deg, #2D5A1B, #3a7a24)' }}
               >
-                ⭐ Most Popular
+                Most Popular
               </div>
-              <div className="mb-6 mt-2">
+              <div className="mb-1 mt-2">
                 <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-3">Pro</p>
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-1.5 mb-1">
                   <p className="font-display text-5xl leading-none" style={{ color: '#F5C518' }}>$99</p>
                   <p className="text-zinc-500 text-sm">/month</p>
                 </div>
+                <p className="text-xs text-zinc-500 mb-6">The website plus a real support partner.</p>
               </div>
-              <ul className="space-y-2.5 flex-1">
+              <ul className="space-y-2.5 mb-6">
                 {[
-                  'Hosting and SSL',
-                  'Priority email support (24hr response)',
-                  'Minor site changes included',
-                  'Monthly check-in',
-                ].map(item => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="text-[#4ade80] font-black text-sm leading-none mt-0.5 flex-shrink-0">✓</span>
-                    <span className="text-sm text-zinc-300 leading-relaxed">{item}</span>
+                  'Everything in Basic, plus:',
+                  'Priority support — 12 hour response time',
+                  '5 minor changes per month included',
+                  'Results review — we double-check before you publish',
+                  'Monthly health check',
+                  'Rain delay coverage — text us, posted within 15 minutes',
+                  'New driver onboarding — we set up each new driver\'s profile',
+                  'Season setup — schedule reset and standings prep at no extra charge',
+                  'Phone support during race hours on race nights',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    {item.endsWith(':') ? (
+                      <span className="text-xs font-black text-zinc-500 uppercase tracking-widest w-full">{item}</span>
+                    ) : (
+                      <>
+                        <span className="text-[#4ade80] font-black text-sm leading-none mt-0.5 flex-shrink-0">✓</span>
+                        <span className="text-sm text-zinc-300 leading-relaxed">{item}</span>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-zinc-600 mt-5 pt-5 border-t border-white/[0.06] leading-relaxed">
-                Best for: Most track owners
-              </p>
+              {/* Gap callout */}
+              <div className="rounded-xl p-4 mb-6" style={{ background: 'rgba(232,101,26,0.08)', border: '1px solid rgba(232,101,26,0.2)' }}>
+                <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-2">The gap is clear</p>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  <span className="text-zinc-300 font-bold">$49</span> = website and hosting, you do everything yourself
+                  <br />
+                  <span className="text-zinc-300 font-bold">$99</span> = website, hosting, and someone in your corner every race night
+                </p>
+              </div>
               <a
                 href="#contact"
-                className="mt-5 block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110"
+                className="block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110 mb-4"
                 style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
               >
                 Get Started →
               </a>
+              <p className="text-xs text-zinc-700 leading-relaxed italic">
+                This plan is for track owners who want a partner, not just a vendor.
+              </p>
             </div>
 
             {/* Managed */}
             <div className="bg-[#2D2D2D]/60 border border-white/[0.08] rounded-2xl p-7 flex flex-col relative">
               <div
                 className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest"
-                style={{ background: 'rgba(245,197,24,0.15)', color: '#F5C518', border: '1px solid rgba(245,197,24,0.3)' }}
+                style={{ background: 'rgba(232,101,26,0.15)', color: '#E8651A', border: '1px solid rgba(232,101,26,0.4)' }}
               >
-                Custom Quote
+                Hands Off
               </div>
-              <div className="mb-6 mt-2">
+              <div className="mb-1 mt-2">
                 <p className="text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Managed</p>
-                <div className="flex items-baseline gap-1.5">
-                  <p className="font-display text-3xl leading-none" style={{ color: '#F5F0E8' }}>Starting at</p>
-                </div>
-                <div className="flex items-baseline gap-1.5 mt-1">
+                <div className="flex items-baseline gap-1 mb-1">
+                  <p className="text-zinc-500 text-sm font-bold mr-1">from</p>
                   <p className="font-display text-5xl leading-none" style={{ color: '#F5F0E8' }}>$199</p>
                   <p className="text-zinc-500 text-sm">/month</p>
                 </div>
+                <p className="text-xs text-zinc-500 mb-6">You run your track. We run your website.</p>
               </div>
-              <p className="text-xs text-zinc-400 mb-4 leading-relaxed font-semibold">
-                We run the site for you after every race. You race. We handle the rest.
-              </p>
-              <ul className="space-y-2.5 flex-1">
+              <ul className="space-y-2.5 mb-6">
                 {[
-                  'Enter all results within 2 hours',
-                  'Update standings automatically',
-                  'Post announcements',
-                  'Add new drivers',
-                  'Monthly check-in call',
-                ].map(item => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="text-[#4ade80] font-black text-sm leading-none mt-0.5 flex-shrink-0">✓</span>
-                    <span className="text-sm text-zinc-300 leading-relaxed">{item}</span>
+                  'Everything in Pro, plus:',
+                  'We enter all results — send us a photo of your finishing order, standings update within 2 hours',
+                  "We're at the race with you — text us green flag, we're watching",
+                  'We manage your drivers — new driver shows up, we add them',
+                  'We post race night reminders the morning of every race night',
+                  'We handle schedule changes and announcements',
+                  'End of season championship recap page',
+                  'We are your website team — you have our number, text us',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    {item.endsWith(':') ? (
+                      <span className="text-xs font-black text-zinc-500 uppercase tracking-widest w-full">{item}</span>
+                    ) : (
+                      <>
+                        <span className="text-[#4ade80] font-black text-sm leading-none mt-0.5 flex-shrink-0">✓</span>
+                        <span className="text-sm text-zinc-300 leading-relaxed">{item}</span>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-zinc-600 mt-4 italic leading-relaxed">
-                Example: 8 race nights, 1 class, 20 drivers → $199/month
-              </p>
-              <a href="#contact" className="mt-5 block text-center font-black text-sm py-3.5 rounded-xl border-2 border-white/10 text-zinc-300 hover:border-white/20 hover:text-white transition-all">
-                Get a Quote →
+              {/* Real pitch callout */}
+              <div className="rounded-xl p-4 mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                <p className="text-xs text-zinc-400 leading-relaxed mb-3">
+                  A track owner running 12 race nights a year is spending race day worrying about weather,
+                  entry fees, tech inspection, flagging, and 40 drivers asking questions. The last thing
+                  they want to do at 10pm after the race is log into a website and type in results.
+                </p>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  $199/month is $2,400/year. If it saves you 3 hours per race night across 12 races
+                  that&apos;s 36 hours of your time. At any reasonable value of your time —{' '}
+                  <span className="text-white font-bold">that&apos;s a bargain.</span>
+                </p>
+              </div>
+              {/* Pricing examples */}
+              <div className="rounded-xl overflow-hidden mb-6" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
+                {[
+                  ['8 race nights · 1 class · 20 drivers', '$199/mo'],
+                  ['12 race nights · 3 classes · 35 drivers', '$299/mo'],
+                  ['20+ race nights · 4+ classes · 50+ drivers', '$399–499/mo'],
+                ].map(([desc, price], i, arr) => (
+                  <div key={i} className={`flex items-center justify-between px-4 py-3 ${i < arr.length - 1 ? 'border-b border-white/[0.05]' : ''}`} style={{ background: 'rgba(255,255,255,0.02)' }}>
+                    <span className="text-xs text-zinc-500">{desc}</span>
+                    <span className="text-xs font-black text-white whitespace-nowrap ml-3">{price}</span>
+                  </div>
+                ))}
+              </div>
+              <a
+                href="#contact"
+                className="block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110 mb-4"
+                style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
+              >
+                Get a Custom Quote →
               </a>
+              <p className="text-xs text-zinc-700 leading-relaxed italic">
+                Price depends on race nights per season, number of classes, and drivers.
+                Email <a href="mailto:hello@turn4.live" className="underline underline-offset-2 hover:text-zinc-500 transition-colors">hello@turn4.live</a> for a custom quote.
+              </p>
             </div>
 
           </div>
 
           {/* Annual note */}
-          <p className="text-center text-xs text-zinc-600 mt-6">
+          <p className="text-center text-xs text-zinc-600 mt-8">
             Pay annually and get 2 months free —{' '}
             <span className="text-zinc-500">Basic $490/yr</span>
             {' · '}

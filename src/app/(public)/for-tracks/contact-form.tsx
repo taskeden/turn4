@@ -72,10 +72,19 @@ export function ContactForm() {
         <label className={labelClass}>Which package interests you?</label>
         <select name="package" className={`${inputClass} appearance-none`}>
           <option value="">Not sure yet</option>
-          <option value="Starter ($499)">Starter — $499 setup</option>
-          <option value="Pro ($999)">Pro — $999 setup</option>
-          <option value="Elite ($1,999)">Elite — $1,999 setup</option>
-          <option value="Founder Deal">Founder Deal — $499 setup + $49/mo</option>
+          <optgroup label="── Setup (one-time) ──">
+            <option value="Starter ($499 setup)">Starter — $499 setup</option>
+            <option value="Pro ($999 setup)">Pro — $999 setup</option>
+            <option value="Elite ($1,999 setup)">Elite — $1,999 setup</option>
+          </optgroup>
+          <optgroup label="── Monthly hosting ──">
+            <option value="Basic hosting ($49/mo)">Basic hosting — $49/month</option>
+            <option value="Pro hosting ($99/mo)">Pro hosting — $99/month</option>
+            <option value="Managed (custom quote)">Managed — custom quote</option>
+          </optgroup>
+          <optgroup label="── Special ──">
+            <option value="Founder Deal — 3 spots left">Founder Deal — 3 spots left</option>
+          </optgroup>
         </select>
       </div>
 
