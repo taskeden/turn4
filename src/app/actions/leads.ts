@@ -19,12 +19,18 @@ export async function submitLead(
   const phone = (formData.get('phone') as string)?.trim() || null
   const city = (formData.get('city') as string)?.trim() || null
   const state = (formData.get('state') as string)?.trim() || null
-  const message = (formData.get('message') as string)?.trim() || null
+  const packageInterest = (formData.get('package') as string) || null
+  const rawMessage = (formData.get('message') as string)?.trim() || null
   const source = (formData.get('source') as string) || null
 
   if (!trackName || !contactName || !email) {
     return { error: 'Track name, your name, and email are required.' }
   }
+
+  // Prepend package interest into message since leads table has no package column
+  const message = packageInterest
+    ? `[Package: ${packageInterest}]${rawMessage ? '\n' + rawMessage : ''}`
+    : rawMessage
 
   const { error } = await supabase.from('leads').insert({
     track_name: trackName,
@@ -39,11 +45,11 @@ export async function submitLead(
 
   if (error) {
     console.error('Lead insert error:', error)
-    return { error: 'Something went wrong. Please email nolan@turn4.live directly.' }
+    return { error: 'Something went wrong. Please email hello@turn4.live directly.' }
   }
 
   // TODO: Send email via Resend when integrated
-  console.log(`[LEAD] ${contactName} — ${trackName} — ${email}`)
+  console.log(`[LEAD] ${contactName} — ${trackName} — ${email} — ${packageInterest ?? 'no package'}`)
 
   return { success: true }
 }

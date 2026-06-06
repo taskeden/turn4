@@ -11,6 +11,9 @@ const US_STATES = [
   'SD','TN','TX','UT','VT','VA','WA','WV','WI','WY',
 ]
 
+const inputClass = 'w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm'
+const labelClass = 'block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5'
+
 export function ContactForm() {
   const [state, action, pending] = useActionState<LeadState | undefined, FormData>(
     submitLead,
@@ -21,8 +24,8 @@ export function ContactForm() {
     return (
       <div className="text-center py-16">
         <div className="text-5xl mb-4">🏁</div>
-        <h3 className="text-2xl font-black text-white mb-2">You&rsquo;re on the grid.</h3>
-        <p className="text-zinc-400">Thanks! We&rsquo;ll reach out within 24 hours.</p>
+        <h3 className="text-2xl font-black text-white mb-2">{"You're on the grid."}</h3>
+        <p className="text-zinc-400">{"Thanks! We'll reach out within 24 hours."}</p>
       </div>
     )
   }
@@ -31,108 +34,68 @@ export function ContactForm() {
     <form action={action} className="space-y-5">
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            Track Name <span className="text-[#E8651A]">*</span>
-          </label>
-          <input
-            name="track_name"
-            type="text"
-            required
-            placeholder="The Handle Speedway"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm"
-          />
+          <label className={labelClass}>Track Name <span className="text-[#E8651A]">*</span></label>
+          <input name="track_name" type="text" required placeholder="The Handle Speedway" className={inputClass} />
         </div>
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            Your Name <span className="text-[#E8651A]">*</span>
-          </label>
-          <input
-            name="contact_name"
-            type="text"
-            required
-            placeholder="Mike Miller"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm"
-          />
+          <label className={labelClass}>Your Name <span className="text-[#E8651A]">*</span></label>
+          <input name="contact_name" type="text" required placeholder="Mike Miller" className={inputClass} />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            Email <span className="text-[#E8651A]">*</span>
-          </label>
-          <input
-            name="email"
-            type="email"
-            required
-            placeholder="mike@yourtrack.com"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm"
-          />
+          <label className={labelClass}>Email <span className="text-[#E8651A]">*</span></label>
+          <input name="email" type="email" required placeholder="mike@yourtrack.com" className={inputClass} />
         </div>
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            Phone
-          </label>
-          <input
-            name="phone"
-            type="tel"
-            placeholder="(555) 000-0000"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm"
-          />
+          <label className={labelClass}>Phone</label>
+          <input name="phone" type="tel" placeholder="(555) 000-0000" className={inputClass} />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            City
-          </label>
-          <input
-            name="city"
-            type="text"
-            placeholder="Westville"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm"
-          />
+          <label className={labelClass}>City</label>
+          <input name="city" type="text" placeholder="Westville" className={inputClass} />
         </div>
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            State
-          </label>
-          <select
-            name="state"
-            className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm appearance-none"
-          >
+          <label className={labelClass}>State</label>
+          <select name="state" className={`${inputClass} appearance-none`}>
             <option value="">Select state…</option>
-            {US_STATES.map(s => (
-              <option key={s} value={s}>{s}</option>
-            ))}
+            {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-          Tell us about your track
-        </label>
+        <label className={labelClass}>Which package interests you?</label>
+        <select name="package" className={`${inputClass} appearance-none`}>
+          <option value="">Not sure yet</option>
+          <option value="Starter ($499)">Starter — $499 setup</option>
+          <option value="Pro ($999)">Pro — $999 setup</option>
+          <option value="Elite ($1,999)">Elite — $1,999 setup</option>
+          <option value="Founder Deal">Founder Deal — $499 setup + $49/mo</option>
+        </select>
+      </div>
+
+      <div>
+        <label className={labelClass}>Tell us about your track</label>
         <textarea
           name="message"
           rows={4}
           placeholder="How many drivers, what classes you run, when your season starts…"
-          className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm resize-none"
+          className={`${inputClass} resize-none`}
         />
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-          How did you hear about us?
-        </label>
-        <select
-          name="source"
-          className="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm appearance-none"
-        >
+        <label className={labelClass}>How did you hear about us?</label>
+        <select name="source" className={`${inputClass} appearance-none`}>
           <option value="">Select one…</option>
           <option value="facebook">Facebook</option>
           <option value="friend">Friend / Word of mouth</option>
+          <option value="another_track">Another track</option>
           <option value="google">Google</option>
           <option value="other">Other</option>
         </select>
