@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/server'
+import { resend } from '@/lib/resend'
 
 export interface LeadState {
   success?: boolean
@@ -45,11 +46,32 @@ export async function submitLead(
 
   if (error) {
     console.error('Lead insert error:', error)
-    return { error: 'Something went wrong. Please email hello@turn4.live directly.' }
+    return { error: 'Something went wrong. Please try again.' }
   }
 
-  // TODO: Send email via Resend when integrated
   console.log(`[LEAD] ${contactName} — ${trackName} — ${email} — ${packageInterest ?? 'no package'}`)
+
+  try {
+    await resend.emails.send({
+      from: 'Turn4 Leads <onboarding@resend.dev>',
+      to: 'n.mckim11@gmail.com',
+      subject: `New Lead: ${trackName} — ${packageInterest ?? 'no package'}`,
+      html: `
+        <h2>New Turn4 Website Lead</h2>
+        <p><strong>Track:</strong> ${trackName}</p>
+        <p><strong>Contact:</strong> ${contactName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone ?? '—'}</p>
+        <p><strong>Location:</strong> ${city ?? '—'}, ${state ?? '—'}</p>
+        <p><strong>Package Interest:</strong> ${packageInterest ?? '—'}</p>
+        <p><strong>Message:</strong> ${rawMessage ?? '—'}</p>
+        <p><strong>How they heard:</strong> ${source ?? '—'}</p>
+        <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+      `,
+    })
+  } catch (emailErr) {
+    console.error('[LEAD] Resend email failed:', emailErr)
+  }
 
   return { success: true }
 }

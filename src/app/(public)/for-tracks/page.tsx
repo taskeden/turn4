@@ -527,7 +527,7 @@ export default function ForTracksPage() {
               </a>
               <p className="text-xs text-zinc-700 leading-relaxed italic">
                 Price depends on race nights per season, number of classes, and drivers.
-                Email <a href="mailto:hello@turn4.live" className="underline underline-offset-2 hover:text-zinc-500 transition-colors">hello@turn4.live</a> for a custom quote.
+                Fill out the form below for a custom quote.
               </p>
             </div>
 
@@ -714,11 +714,7 @@ export default function ForTracksPage() {
             {"Let's Get Your Track Online"}
           </h2>
           <p className="text-zinc-500 text-sm text-center mb-10">
-            Email{' '}
-            <a href="mailto:hello@turn4.live" className="text-zinc-400 hover:text-white transition-colors underline underline-offset-2">
-              hello@turn4.live
-            </a>
-            {' '}or fill out the form below.
+            Fill out the form below and we&apos;ll be in touch within 24 hours.
           </p>
           <div className="bg-[#2D2D2D]/60 border border-white/[0.06] rounded-2xl p-8">
             <ContactForm />
@@ -729,9 +725,6 @@ export default function ForTracksPage() {
       {/* Footer */}
       <footer className="border-t border-white/[0.05] py-10 px-6">
         <div className="max-w-5xl mx-auto flex flex-col items-center gap-2 text-center">
-          <a href="mailto:hello@turn4.live" className="text-sm text-zinc-400 hover:text-white transition-colors">
-            hello@turn4.live
-          </a>
           <p className="text-[11px] text-zinc-700">
             Built by{' '}
             <a href="/" className="font-bold text-[#E8651A] hover:brightness-110 transition-colors">Turn4</a>

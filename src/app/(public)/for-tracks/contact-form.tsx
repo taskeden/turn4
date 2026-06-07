@@ -25,7 +25,7 @@ export function ContactForm() {
       <div className="text-center py-16">
         <div className="text-5xl mb-4">🏁</div>
         <h3 className="text-2xl font-black text-white mb-2">{"You're on the grid."}</h3>
-        <p className="text-zinc-400">{"Thanks! We'll reach out within 24 hours."}</p>
+        <p className="text-zinc-400">{"Thanks! We'll be in touch within 24 hours."}</p>
       </div>
     )
   }
