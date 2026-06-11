@@ -64,7 +64,7 @@ export default async function SchedulePage() {
       .from('classes')
       .select('id, name, short_name, color, sort_order')
       .eq('tenant_id', tenantId)
-      .eq('status', 'active')
+      .eq('is_active', true)
       .order('sort_order'),
   ])
 

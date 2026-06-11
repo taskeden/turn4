@@ -416,7 +416,7 @@ export async function commitResultsImport(
       .insert({
         tenant_id: tenantId,
         name: effectiveClass,
-        status: 'active',
+        is_active: true,
         sort_order: 0,
       } as object)
       .select('id')
