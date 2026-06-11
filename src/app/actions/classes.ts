@@ -28,19 +28,27 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
   }
 
   if (id) {
+    console.log('[saveClass] UPDATE payload:', JSON.stringify(payload))
     const { error } = await supabase
       .from('classes')
       .update(payload as object)
       .eq('id', id)
       .eq('tenant_id', tenantId)
-    if (error) return { error: error.message }
+    if (error) {
+      console.error('[saveClass] UPDATE error:', JSON.stringify(error))
+      return { error: error.message }
+    }
   } else {
+    console.log('[saveClass] INSERT payload:', JSON.stringify(payload))
     const { data, error } = await supabase
       .from('classes')
       .insert(payload as object)
       .select('id')
       .single()
-    if (error) return { error: error.message }
+    if (error) {
+      console.error('[saveClass] INSERT error:', JSON.stringify(error))
+      return { error: error.message }
+    }
     revalidatePath('/classes')
     return { id: data.id }
   }
@@ -53,13 +61,17 @@ export async function toggleClassStatus(classId: string, isActive: boolean): Pro
   const supabase = createAdminClient()
   const tenantId = await getActiveTenantId()
 
+  console.log('[toggleClassStatus] UPDATE payload:', JSON.stringify({ is_active: isActive }), 'classId:', classId)
   const { error } = await supabase
     .from('classes')
     .update({ is_active: isActive } as object)
     .eq('id', classId)
     .eq('tenant_id', tenantId)
 
-  if (error) return { error: error.message }
+  if (error) {
+    console.error('[toggleClassStatus] UPDATE error:', JSON.stringify(error))
+    return { error: error.message }
+  }
   revalidatePath('/classes')
   return {}
 }
