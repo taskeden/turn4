@@ -23,7 +23,7 @@ export async function GET() {
     admin.from('tenants').select('id, name, slug, city, state, plan, is_active, created_at'),
     admin.from('drivers').select('id, first_name, last_name, city, state, is_active, created_at'),
     admin.from('events').select('id, tenant_id, name, event_date, status, created_at'),
-    admin.from('races').select('id, event_id, race_type, race_status, laps_complete, created_at'),
+    admin.from('races').select('id, event_id, race_type, race_status, laps_completed, created_at'),
     admin.from('results').select('id, race_id, driver_id, tenant_id, finishing_position, points_earned, is_official'),
     admin.from('classes').select('id, tenant_id, name, short_name, is_active'),
     admin.from('points_standings').select('id, driver_id, tenant_id, position, points_total, wins'),

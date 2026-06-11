@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       const sub = event.data.object as Stripe.Subscription
       if (sub.metadata?.membership_id) {
         await supabase
-          .from('memberships')
+          .from('tenant_memberships')
           .update({ status: sub.status === 'active' ? 'active' : 'pending', stripe_sub_id: sub.id })
           .eq('id', sub.metadata.membership_id)
       }
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       const sub = event.data.object as Stripe.Subscription
       if (sub.metadata?.membership_id) {
         await supabase
-          .from('memberships')
+          .from('tenant_memberships')
           .update({ status: 'cancelled' })
           .eq('id', sub.metadata.membership_id)
       }

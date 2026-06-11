@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
     // Find in-progress race for this tenant
     const { data: race } = await supabase
       .from('races')
-      .select('id, event_id, laps_complete')
+      .select('id, event_id, laps_completed')
       .eq('tenant_id', tenant.id)
       .eq('race_status', 'in_progress')
       .order('created_at', { ascending: false })
@@ -109,10 +109,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Update race lap count
-    if (session.currentLap > 0 && session.currentLap !== race.laps_complete) {
+    if (session.currentLap > 0 && session.currentLap !== race.laps_completed) {
       await supabase
         .from('races')
-        .update({ laps_complete: session.currentLap } as object)
+        .update({ laps_completed: session.currentLap } as object)
         .eq('id', race.id)
     }
 

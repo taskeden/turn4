@@ -29,7 +29,7 @@ export default async function DriverProfilePage({
       .select(`
         id,
         finishing_position,
-        laps_complete,
+        laps_completed,
         payout_amount,
         status,
         is_official,
@@ -189,7 +189,7 @@ export default async function DriverProfilePage({
                       </span>
                     </td>
                     <td className="px-6 py-3 text-right text-zinc-500">
-                      {(result.laps_complete as number) ?? '—'}
+                      {(result.laps_completed as number) ?? '—'}
                     </td>
                     <td className="px-6 py-3 text-right text-green-400 font-semibold">
                       {result.payout_amount != null ? `$${Number(result.payout_amount).toFixed(0)}` : '—'}

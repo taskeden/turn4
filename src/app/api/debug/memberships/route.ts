@@ -1,5 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/service'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
 // GET /api/debug/memberships
@@ -39,10 +38,10 @@ export async function GET() {
       .from('tenant_memberships').select('*').eq('profile_id', user.id)
     out.tenant_memberships = { data: tm, error: tmErr?.message ?? null, code: tmErr?.code ?? null }
 
-    // memberships — alternate table name
+    // tenant_memberships (second pass with no filter — to verify table exists)
     const { data: m, error: mErr } = await admin
-      .from('memberships').select('*').eq('profile_id', user.id)
-    out.memberships = { data: m, error: mErr?.message ?? null, code: mErr?.code ?? null }
+      .from('tenant_memberships').select('*').eq('profile_id', user.id)
+    out.memberships_check = { data: m, error: mErr?.message ?? null, code: mErr?.code ?? null }
 
     // tenant_memberships with no filter — see ALL rows (to check if table exists at all)
     const { data: tmAll, error: tmAllErr } = await admin
