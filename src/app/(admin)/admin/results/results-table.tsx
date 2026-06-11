@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { formatDateShort, getPositionSuffix } from '@/lib/utils'
 import type { ResultRow } from './page'
+import { editResult, recomputeStandingsAdmin } from '@/app/actions/admin-privileged'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -74,6 +75,97 @@ const FILTER_OPTIONS: { value: RaceTypeFilter; label: string }[] = [
   { value: 'qualifier', label: 'Qualifier' },
 ]
 
+// ─── Inline Edit Form ─────────────────────────────────────────────────────────
+
+function InlineEditForm({
+  result,
+  onClose,
+}: {
+  result: ResultRow
+  onClose: () => void
+}) {
+  const [pos, setPos] = useState(String(result.finishing_position ?? ''))
+  const [pts, setPts] = useState(String(result.points_earned ?? ''))
+  const [isOfficial, setIsOfficial] = useState(result.is_official ?? false)
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+
+  const tenantId = result.events?.tenant_id ?? ''
+
+  const handleSave = () => {
+    setError(null)
+    startTransition(async () => {
+      const fields: { finishing_position?: number; points_earned?: number; is_official?: boolean } = {}
+      if (pos !== '') fields.finishing_position = parseInt(pos, 10)
+      if (pts !== '') fields.points_earned = parseFloat(pts)
+      fields.is_official = isOfficial
+
+      const editRes = await editResult(result.id, fields)
+      if (editRes.error) { setError(editRes.error); return }
+
+      if (tenantId) {
+        await recomputeStandingsAdmin(tenantId)
+      }
+      setSuccess(true)
+      setTimeout(onClose, 800)
+    })
+  }
+
+  return (
+    <td colSpan={6} className="px-6 py-4 bg-zinc-800/40">
+      <div className="flex flex-wrap items-end gap-4">
+        <div>
+          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Finishing Position</label>
+          <input
+            type="number"
+            value={pos}
+            onChange={e => setPos(e.target.value)}
+            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+            min={1}
+          />
+        </div>
+        <div>
+          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Points Earned</label>
+          <input
+            type="number"
+            value={pts}
+            onChange={e => setPts(e.target.value)}
+            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+          />
+        </div>
+        <div className="flex items-center gap-2 pb-1">
+          <input
+            type="checkbox"
+            id={`official-${result.id}`}
+            checked={isOfficial}
+            onChange={e => setIsOfficial(e.target.checked)}
+            className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 accent-[#E8651A]"
+          />
+          <label htmlFor={`official-${result.id}`} className="text-sm text-zinc-300">Official</label>
+        </div>
+        <div className="flex items-center gap-2 pb-1">
+          {error && <p className="text-xs text-red-400">{error}</p>}
+          {success && <p className="text-xs text-green-400">Saved!</p>}
+          <button
+            onClick={handleSave}
+            disabled={isPending}
+            className="px-4 py-1.5 bg-[#E8651A] text-black text-xs font-black rounded hover:brightness-110 transition-all disabled:opacity-50"
+          >
+            {isPending ? 'Saving…' : 'Save'}
+          </button>
+          <button
+            onClick={onClose}
+            className="px-4 py-1.5 bg-zinc-800 text-zinc-400 text-xs font-bold rounded hover:bg-zinc-700 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </td>
+  )
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface ResultsTableProps {
@@ -85,6 +177,7 @@ interface ResultsTableProps {
 export function ResultsTable({ results, totalResults, officialResults }: ResultsTableProps) {
   const [search, setSearch] = useState('')
   const [raceTypeFilter, setRaceTypeFilter] = useState<RaceTypeFilter>('all')
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const filtered = results.filter((r) => {
     if (raceTypeFilter !== 'all') {
@@ -107,7 +200,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
         <div>
           <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-1">Turn4 Admin</p>
           <h1 className="text-3xl font-black text-white tracking-tight">Race Results</h1>
-          <p className="text-zinc-500 text-sm mt-1">Browse and audit official race results from every track on the network.</p>
+          <p className="text-zinc-500 text-sm mt-1">Browse, audit, and correct official race results from every track on the network.</p>
         </div>
         <Link
           href="/admin"
@@ -174,11 +267,23 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
                 <th className="text-left text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-4 py-3">Race Type</th>
                 <th className="text-left text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-4 py-3">Position</th>
                 <th className="text-left text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-4 py-3">Driver</th>
-                <th className="text-right text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-6 py-3">Payout</th>
+                <th className="text-right text-[10px] font-bold text-zinc-500 uppercase tracking-wider px-6 py-3">Edit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody>
               {filtered.map((result) => {
+                const isEditing = editingId === result.id
+                if (isEditing) {
+                  return (
+                    <tr key={result.id} className="border-b border-zinc-800/60 bg-zinc-800/20">
+                      <InlineEditForm
+                        result={result}
+                        onClose={() => setEditingId(null)}
+                      />
+                    </tr>
+                  )
+                }
+
                 const trackColor = result.events?.tenants?.primary_color ?? '#52525b'
                 const trackName = result.events?.tenants?.name ?? '—'
                 const eventName = result.events?.name ?? '—'
@@ -188,10 +293,9 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
                 const driverFirst = result.drivers?.first_name ?? ''
                 const driverLast = result.drivers?.last_name ?? ''
                 const driverName = [driverFirst, driverLast].filter(Boolean).join(' ') || '—'
-                const payout = formatPayout(result.payout_amount)
 
                 return (
-                  <tr key={result.id} className="hover:bg-zinc-800/30 transition-colors">
+                  <tr key={result.id} className="border-b border-zinc-800/60 hover:bg-zinc-800/30 transition-colors">
                     {/* Track */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2.5">
@@ -227,13 +331,14 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
                     <td className="px-4 py-4">
                       <span className="text-sm text-zinc-300">{driverName}</span>
                     </td>
-                    {/* Payout */}
+                    {/* Edit button */}
                     <td className="px-6 py-4 text-right">
-                      {payout ? (
-                        <span className="text-sm font-bold text-[#E8651A] tabular-nums">{payout}</span>
-                      ) : (
-                        <span className="text-zinc-600 text-sm">—</span>
-                      )}
+                      <button
+                        onClick={() => setEditingId(result.id)}
+                        className="text-xs font-bold text-zinc-500 hover:text-[#E8651A] transition-colors px-2 py-1 rounded hover:bg-[#E8651A]/10"
+                      >
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 )
@@ -245,7 +350,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
 
       {filtered.length > 0 && (
         <p className="text-xs text-zinc-600">
-          Showing {filtered.length.toLocaleString()} of {results.length.toLocaleString()} official results
+          Showing {filtered.length.toLocaleString()} of {results.length.toLocaleString()} results
           {search && ` matching "${search}"`}
           {raceTypeFilter !== 'all' && ` · ${formatRaceType(raceTypeFilter)} races only`}
         </p>

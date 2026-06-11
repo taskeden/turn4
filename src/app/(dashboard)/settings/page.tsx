@@ -1,17 +1,23 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { getActiveTenantId } from '@/lib/get-tenant-id'
 import { SettingsForm } from './settings-form'
 import { EmbedSection } from './embed-section'
 import { RaceFormatSection } from './race-format-section'
+import { MembersSection } from './members-section'
 import { normalizeRaceFormat } from '@/lib/race-format'
+import { getTrackMembers } from '@/app/actions/settings'
 
 export default async function SettingsPage() {
   const supabase = createAdminClient()
   const activeTenantId = await getActiveTenantId()
 
-  const [tenantResult, configResult] = await Promise.all([
+  const authClient = await createClient()
+  const { data: { user } } = await authClient.auth.getUser()
+
+  const [tenantResult, configResult, members] = await Promise.all([
     supabase.from('tenants').select('name, slug, city, state, description, website, phone, email, logo_url, primary_color').eq('id', activeTenantId).single(),
     supabase.from('tenant_config').select('config').eq('tenant_id', activeTenantId).maybeSingle(),
+    getTrackMembers(),
   ])
 
   const tenant = tenantResult.data
@@ -66,6 +72,9 @@ export default async function SettingsPage() {
       {tenant?.slug && (
         <EmbedSection slug={tenant.slug as string} />
       )}
+      <div className="mt-8">
+        <MembersSection initialMembers={members} currentUserId={user?.id ?? ''} />
+      </div>
     </div>
   )
 }

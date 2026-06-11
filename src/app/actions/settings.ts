@@ -134,6 +134,84 @@ export async function saveRaceFormat(format: RaceFormat): Promise<{ error?: stri
   return {}
 }
 
+export interface TrackMember {
+  profileId: string
+  email: string
+  firstName: string
+  lastName: string
+  role: string
+}
+
+export async function getTrackMembers(): Promise<TrackMember[]> {
+  const supabase = createAdminClient()
+  const tenantId = await getActiveTenantId()
+
+  const { data: memberships } = await supabase
+    .from('tenant_memberships')
+    .select('profile_id, role')
+    .eq('tenant_id', tenantId)
+
+  if (!memberships?.length) return []
+
+  const profileIds = memberships.map(m => m.profile_id as string)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, email, first_name, last_name')
+    .in('id', profileIds)
+
+  return memberships.map(m => {
+    const p = profiles?.find(p => p.id === m.profile_id)
+    return {
+      profileId: m.profile_id as string,
+      email: (p?.email as string | null) ?? '',
+      firstName: (p?.first_name as string | null) ?? '',
+      lastName: (p?.last_name as string | null) ?? '',
+      role: m.role as string,
+    }
+  })
+}
+
+export async function addTrackMember(email: string, role: string): Promise<{ error?: string }> {
+  const supabase = createAdminClient()
+  const tenantId = await getActiveTenantId()
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('email', email.toLowerCase().trim())
+    .maybeSingle()
+
+  if (!profile) return { error: 'No Turn4 account found for that email address' }
+
+  const { error } = await supabase
+    .from('tenant_memberships')
+    .upsert({
+      profile_id: profile.id as string,
+      tenant_id: tenantId,
+      role,
+      status: 'active',
+    } as object, { onConflict: 'profile_id,tenant_id' })
+
+  if (error) return { error: error.message }
+  revalidatePath('/settings')
+  return {}
+}
+
+export async function removeTrackMember(profileId: string): Promise<{ error?: string }> {
+  const supabase = createAdminClient()
+  const tenantId = await getActiveTenantId()
+
+  const { error } = await supabase
+    .from('tenant_memberships')
+    .delete()
+    .eq('profile_id', profileId)
+    .eq('tenant_id', tenantId)
+
+  if (error) return { error: error.message }
+  revalidatePath('/settings')
+  return {}
+}
+
 export async function saveFinancials(formData: FormData): Promise<{ error?: string }> {
   const supabase = createAdminClient()
   const tenantId = await getActiveTenantId()

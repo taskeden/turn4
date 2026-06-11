@@ -1,6 +1,37 @@
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { RecentTracksSection, type RecentTrackItem } from './recent-tracks-section'
 import { RecentUsersSection, type RecentUserItem } from './recent-users-section'
+import Link from 'next/link'
+
+// ─── Needs Attention Card ─────────────────────────────────────────────────────
+
+function NeedsAttentionCard({
+  title,
+  count,
+  href,
+  description,
+}: {
+  title: string
+  count: number
+  href: string
+  description: string
+}) {
+  if (count === 0) return null
+  return (
+    <Link
+      href={href}
+      className="flex items-start gap-4 bg-zinc-900 border-l-4 border-[#E8651A] border-t border-r border-b border-zinc-800 rounded-r-xl p-4 hover:bg-zinc-800/60 transition-colors group"
+    >
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-bold text-white group-hover:text-[#E8651A] transition-colors">{title}</p>
+        <p className="text-xs text-zinc-500 mt-0.5">{description}</p>
+      </div>
+      <span className="flex-shrink-0 text-xl font-black tabular-nums text-[#E8651A]">{count}</span>
+    </Link>
+  )
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function AdminOverviewPage() {
   const admin = createAdminClient()
@@ -19,6 +50,12 @@ export default async function AdminOverviewPage() {
     { data: recentEvents },
     { data: recentUserProfiles },
     { data: recentTracks },
+    // Needs Attention
+    { count: pendingClaimsCount },
+    { data: stuckEventsData },
+    { data: failedImportsData },
+    { count: unofficialResultsCount },
+    { count: pendingCommentsCount },
   ] = await Promise.all([
     client.auth.getUser(),
     admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
@@ -44,6 +81,12 @@ export default async function AdminOverviewPage() {
       .select('id, name, slug, city, state, primary_color, created_at')
       .order('created_at', { ascending: false })
       .limit(5),
+    // Needs Attention queries
+    admin.from('profile_claims').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    admin.from('events').select('id, name, event_date, tenant_id').eq('status', 'scheduled').lt('event_date', new Date().toISOString()).limit(10),
+    admin.from('import_jobs').select('id, tenant_id, filename, status').in('status', ['failed', 'previewed']).order('created_at', { ascending: false }).limit(5),
+    admin.from('results').select('*', { count: 'exact', head: true }).eq('is_official', false),
+    admin.from('comments').select('*', { count: 'exact', head: true }).is('deleted_at', null),
   ])
 
   type EventWithTenant = {
@@ -70,6 +113,13 @@ export default async function AdminOverviewPage() {
     createdAt: p.created_at as string,
   }))
 
+  const needsAttentionCount = [
+    pendingClaimsCount ?? 0,
+    stuckEventsData?.length ?? 0,
+    failedImportsData?.length ?? 0,
+    unofficialResultsCount ?? 0,
+  ].filter(n => n > 0).length
+
   return (
     <div className="p-8 max-w-7xl space-y-8">
       {/* Header */}
@@ -78,6 +128,41 @@ export default async function AdminOverviewPage() {
         <h1 className="text-3xl font-black text-white tracking-tight">Platform Overview</h1>
         <p className="text-zinc-500 text-sm mt-1">Full control of the Turn4 network</p>
       </div>
+
+      {/* ── Needs Attention ── */}
+      {needsAttentionCount > 0 && (
+        <div>
+          <h2 className="text-xs font-bold text-[#E8651A] uppercase tracking-widest mb-3">
+            Needs Attention ({needsAttentionCount})
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <NeedsAttentionCard
+              title="Pending Claims"
+              count={pendingClaimsCount ?? 0}
+              href="/admin/claims"
+              description="Driver profile claims awaiting review"
+            />
+            <NeedsAttentionCard
+              title="Stuck Events"
+              count={stuckEventsData?.length ?? 0}
+              href="/admin/results"
+              description="Scheduled nights whose date has passed"
+            />
+            <NeedsAttentionCard
+              title="Failed Imports"
+              count={failedImportsData?.length ?? 0}
+              href="/admin/imports"
+              description="Import jobs that failed or were never committed"
+            />
+            <NeedsAttentionCard
+              title="Unofficial Results"
+              count={unofficialResultsCount ?? 0}
+              href="/admin/results"
+              description="Results not yet marked official"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Primary stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -133,6 +218,12 @@ export default async function AdminOverviewPage() {
           <a href="/admin/results" className="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors">
             View All Results
           </a>
+          <a href="/admin/claims" className="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors">
+            Review Claims
+          </a>
+          <a href="/admin/drivers/merge" className="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors">
+            Merge Drivers
+          </a>
         </div>
       </div>
 
@@ -176,6 +267,21 @@ export default async function AdminOverviewPage() {
         </div>
 
       </div>
+
+      {/* Comment moderation note */}
+      {(pendingCommentsCount ?? 0) > 0 && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <p className="text-sm font-bold text-white">
+              {(pendingCommentsCount ?? 0).toLocaleString()} active comment{(pendingCommentsCount ?? 0) !== 1 ? 's' : ''} in the network
+            </p>
+            <p className="text-xs text-zinc-500 mt-0.5">Review for moderation if any are flagged</p>
+          </div>
+          <a href="/admin/moderation" className="text-xs font-bold text-[#E8651A] hover:underline flex-shrink-0">
+            Review →
+          </a>
+        </div>
+      )}
     </div>
   )
 }

@@ -2,6 +2,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { formatDateShort } from '@/lib/utils'
+import { TrackEditForm } from './track-edit-form'
+import { TrackMembersSection } from './track-members-section'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +23,7 @@ type TrackDetail = {
   created_at: string
   plan: string | null
   settings: unknown
+  description: string | null
 }
 
 type EventRow = {
@@ -35,6 +38,14 @@ type DriverHistoryRow = {
   events_started: number | null
   wins: number | null
   drivers: { first_name: string; last_name: string } | null
+}
+
+export type MemberRow = {
+  profile_id: string
+  role: string
+  status: string | null
+  email: string | null
+  name: string
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -67,7 +78,7 @@ export default async function TrackDetailPage({
 
   const { data: track } = await admin
     .from('tenants')
-    .select('id, name, slug, city, state, is_active, primary_color, logo_url, website, phone, email, surface, created_at, plan, settings')
+    .select('id, name, slug, city, state, is_active, primary_color, logo_url, website, phone, email, surface, created_at, plan, settings, description')
     .eq('id', id)
     .single()
 
@@ -79,6 +90,7 @@ export default async function TrackDetailPage({
     { data: rawEvents },
     { data: rawDriverHistory },
     { count: resultsCount },
+    { data: rawMemberships },
   ] = await Promise.all([
     admin
       .from('events')
@@ -93,10 +105,39 @@ export default async function TrackDetailPage({
       .order('events_started', { ascending: false })
       .limit(50),
     admin.from('results').select('*', { count: 'exact', head: true }).eq('tenant_id', id),
+    admin
+      .from('tenant_memberships')
+      .select('profile_id, role, status')
+      .eq('tenant_id', id),
   ])
 
   const events = (rawEvents ?? []) as EventRow[]
   const driverHistory = (rawDriverHistory ?? []) as unknown as DriverHistoryRow[]
+
+  // Enrich memberships with profile data
+  const memberProfileIds = (rawMemberships ?? []).map(m => m.profile_id as string)
+  let profileMap: Map<string, { email: string | null; name: string }> = new Map()
+  if (memberProfileIds.length > 0) {
+    const { data: profileData } = await admin
+      .from('profiles')
+      .select('id, email, first_name, last_name')
+      .in('id', memberProfileIds)
+    profileMap = new Map((profileData ?? []).map(p => [
+      p.id as string,
+      {
+        email: p.email as string | null,
+        name: [p.first_name, p.last_name].filter(Boolean).join(' ') || '',
+      },
+    ]))
+  }
+
+  const members: MemberRow[] = (rawMemberships ?? []).map(m => ({
+    profile_id: m.profile_id as string,
+    role: m.role as string,
+    status: m.status as string | null,
+    email: profileMap.get(m.profile_id as string)?.email ?? null,
+    name: profileMap.get(m.profile_id as string)?.name ?? '',
+  }))
 
   const accentColor = typedTrack.primary_color ?? '#E8651A'
   const location = [typedTrack.city, typedTrack.state].filter(Boolean).join(', ')
@@ -317,6 +358,12 @@ export default async function TrackDetailPage({
           </table>
         )}
       </div>
+
+      {/* Edit Form */}
+      <TrackEditForm track={typedTrack} tenantId={id} />
+
+      {/* Track Members */}
+      <TrackMembersSection tenantId={id} members={members} />
 
       {/* Footer nav */}
       <div className="flex items-center gap-4 pt-2">

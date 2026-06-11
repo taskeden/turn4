@@ -8,6 +8,7 @@ export type ResultRow = {
   finishing_position: number | null
   laps_complete: number | null
   payout_amount: number | null
+  points_earned: number | null
   is_official: boolean | null
   created_at: string
   races: { race_type: string } | null
@@ -34,7 +35,7 @@ export default async function AdminResultsPage() {
     admin
       .from('results')
       .select(`
-        id, finishing_position, laps_complete, payout_amount, is_official, created_at,
+        id, finishing_position, laps_complete, payout_amount, points_earned, is_official, created_at,
         races(race_type),
         drivers(first_name, last_name),
         events(id, name, event_date, tenant_id, tenants(name, slug, primary_color))
