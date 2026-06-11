@@ -201,7 +201,7 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
       name: cls.name,
       short_name: cls.shortName || null,
       color: cls.color || null,
-      status: 'active',
+      is_active: true,
       sort_order: i,
       kart_type: null,
       min_weight: null,

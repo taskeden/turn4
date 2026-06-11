@@ -12,7 +12,7 @@ export async function GET(
 
   const [tenantRes, classesRes, driverCountRes] = await Promise.all([
     admin.from('tenants').select('name, city, state, primary_color, description').eq('id', tenantId).single(),
-    admin.from('classes').select('name').eq('tenant_id', tenantId).eq('status', 'active').order('sort_order').limit(6),
+    admin.from('classes').select('name').eq('tenant_id', tenantId).eq('is_active', true).order('sort_order').limit(6),
     admin.from('driver_track_history').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId),
   ])
 

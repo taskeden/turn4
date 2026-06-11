@@ -146,7 +146,7 @@ export default async function PublicTrackPage({
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'in_progress').maybeSingle(),
     admin.from('events').select('id, name, slug, event_date, status').eq('tenant_id', tenantId).eq('is_public', true).gte('event_date', today).neq('status', 'completed').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(5),
     admin.from('events').select('id, name, event_date').eq('tenant_id', tenantId).eq('status', 'completed').gte('event_date', yearStart).order('event_date', { ascending: false }).limit(4),
-    admin.from('classes').select('id, name, sort_order').eq('tenant_id', tenantId).eq('status', 'active').order('sort_order'),
+    admin.from('classes').select('id, name, sort_order').eq('tenant_id', tenantId).eq('is_active', true).order('sort_order'),
     admin.from('series').select('id, name, year, points_programs(id, classes(name, sort_order), points_standings(id, position, points_total, wins, driver_id))').eq('tenant_id', tenantId).eq('is_active', true).order('year', { ascending: false }).limit(1),
     admin.from('driver_track_history').select('driver_id').eq('tenant_id', tenantId),
     admin.from('driver_track_history').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId),
