@@ -14,26 +14,73 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
 
+    const emailTrimmed = email.trim()
+    const passwordTrimmed = password.trim()
+
+    if (!emailTrimmed || !passwordTrimmed) {
+      setError('Please enter your email and password.')
+      setLoading(false)
+      return
+    }
+
     const supabase = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     )
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password })
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: emailTrimmed,
+        password: passwordTrimmed,
+      })
 
-    if (authError || !data.user) {
-      setError(authError?.message || 'Login failed')
-      setLoading(false)
-      return
-    }
+      if (authError) {
+        if (authError.message.toLowerCase().includes('email not confirmed')) {
+          setError('Please confirm your email before signing in. Check your inbox for a confirmation link.')
+        } else if (authError.message.toLowerCase().includes('invalid login credentials') || authError.message.toLowerCase().includes('invalid credentials')) {
+          setError('Incorrect email or password. Please try again.')
+        } else {
+          setError(authError.message || 'Sign in failed. Please try again.')
+        }
+        return
+      }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', data.user.id)
-      .single()
+      if (!data.user) {
+        setError('Sign in failed. Please try again.')
+        return
+      }
 
-    if (profile?.role === 'track_admin' || profile?.role === 'staff') {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .single()
+
+      if (profile?.role === 'track_admin' || profile?.role === 'staff') {
+        const { data: membership } = await supabase
+          .from('tenant_memberships')
+          .select('tenant_id')
+          .eq('profile_id', data.user.id)
+          .maybeSingle()
+
+        if (membership?.tenant_id) {
+          document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
+        }
+        window.location.assign('/dashboard')
+        return
+      }
+
+      if (profile?.role === 'super_admin' || profile?.role === 'admin') {
+        window.location.assign('/admin')
+        return
+      }
+
+      if (profile?.role === 'driver') {
+        window.location.assign('/my-profile')
+        return
+      }
+
+      // No role — check for any membership as fallback
       const { data: membership } = await supabase
         .from('tenant_memberships')
         .select('tenant_id')
@@ -42,35 +89,16 @@ export default function LoginPage() {
 
       if (membership?.tenant_id) {
         document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
+        window.location.assign('/dashboard')
+        return
       }
-      window.location.href = '/dashboard'
-      return
+
+      window.location.assign('/')
+    } catch {
+      setError('Network error — check your connection and try again.')
+    } finally {
+      setLoading(false)
     }
-
-    if (profile?.role === 'super_admin' || profile?.role === 'admin') {
-      window.location.href = '/admin'
-      return
-    }
-
-    if (profile?.role === 'driver') {
-      window.location.href = '/my-profile'
-      return
-    }
-
-    // No role — check for any membership as fallback
-    const { data: membership } = await supabase
-      .from('tenant_memberships')
-      .select('tenant_id')
-      .eq('profile_id', data.user.id)
-      .maybeSingle()
-
-    if (membership?.tenant_id) {
-      document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
-      window.location.href = '/dashboard'
-      return
-    }
-
-    window.location.href = '/'
   }
 
   return (
@@ -96,7 +124,9 @@ export default function LoginPage() {
           )}
 
           <input
+            name="email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={e => setEmail(e.target.value)}
             required
@@ -105,7 +135,9 @@ export default function LoginPage() {
           />
 
           <input
+            name="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             required
@@ -116,7 +148,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full font-black py-3 rounded-lg text-white disabled:opacity-50"
+            className="w-full font-black py-3 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: '#E8651A' }}
           >
             {loading ? 'Signing in…' : 'SIGN IN'}
