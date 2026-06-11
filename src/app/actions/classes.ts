@@ -24,7 +24,7 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
     color,
     sort_order: sortOrder,
     description,
-    status: 'active',
+    is_active: true,
   }
 
   if (id) {
@@ -49,13 +49,13 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
   return {}
 }
 
-export async function toggleClassStatus(classId: string, newStatus: 'active' | 'inactive'): Promise<{ error?: string }> {
+export async function toggleClassStatus(classId: string, isActive: boolean): Promise<{ error?: string }> {
   const supabase = createAdminClient()
   const tenantId = await getActiveTenantId()
 
   const { error } = await supabase
     .from('classes')
-    .update({ status: newStatus } as object)
+    .update({ is_active: isActive } as object)
     .eq('id', classId)
     .eq('tenant_id', tenantId)
 

@@ -11,7 +11,7 @@ interface ClassData {
   color: string | null
   sort_order: number | null
   description: string | null
-  status: string
+  is_active: boolean
 }
 
 interface Props {
@@ -30,14 +30,14 @@ export function ClassesClient({ classes: initialClasses }: Props) {
   function closeForm() { setShowForm(false); setEditing(null) }
 
   function handleToggle(cls: ClassData) {
-    const next = cls.status === 'active' ? 'inactive' : 'active'
+    const next = !cls.is_active
     setActionError(null)
     startTransition(async () => {
       const result = await toggleClassStatus(cls.id, next)
       if (result.error) {
         setActionError(result.error)
       } else {
-        setClasses(prev => prev.map(c => c.id === cls.id ? { ...c, status: next } : c))
+        setClasses(prev => prev.map(c => c.id === cls.id ? { ...c, is_active: next } : c))
       }
     })
   }
@@ -144,12 +144,12 @@ export function ClassesClient({ classes: initialClasses }: Props) {
                           onClick={() => handleToggle(cls)}
                           disabled={pending}
                           className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-50 ${
-                            cls.status === 'active'
+                            cls.is_active
                               ? 'bg-green-950/60 text-green-400 border-green-900/40 hover:bg-green-950/80'
                               : 'bg-zinc-800 text-zinc-500 border-zinc-700 hover:bg-zinc-700'
                           }`}
                         >
-                          {cls.status}
+                          {cls.is_active ? 'Active' : 'Inactive'}
                         </button>
                       </td>
                       <td className="px-4 py-4">

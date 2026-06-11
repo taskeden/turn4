@@ -8,7 +8,7 @@ export default async function ClassesPage() {
 
   const { data } = await supabase
     .from('classes')
-    .select('id, name, short_name, color, sort_order, description, status')
+    .select('id, name, short_name, color, sort_order, description, is_active')
     .eq('tenant_id', activeTenantId)
     .order('sort_order')
     .order('name')
