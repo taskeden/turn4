@@ -164,6 +164,21 @@ export default async function PublicTrackPage({
   const raceCount = statsRacesRes.count ?? 0
   const sponsors = (sponsorsRes.data ?? []) as { id: string; name: string; logo_url: string | null }[]
 
+  // Pre-registration counts per upcoming event
+  const preRegCountsByEvent: Record<string, number> = {}
+  const upcomingEventIds = upcomingEvents.map(e => e.id as string)
+  if (upcomingEventIds.length > 0) {
+    const { data: regCounts } = await admin
+      .from('registrations')
+      .select('event_id')
+      .in('event_id', upcomingEventIds)
+      .eq('status', 'registered')
+    for (const r of regCounts ?? []) {
+      const eid = r.event_id as string
+      preRegCountsByEvent[eid] = (preRegCountsByEvent[eid] ?? 0) + 1
+    }
+  }
+
   type HomeDriver = {
     id: string
     first_name: string
@@ -595,7 +610,11 @@ export default async function PublicTrackPage({
             </div>
             <div className="divide-y divide-white/[0.03]">
               {upcomingEvents.map(ev => {
-                const isOpen = (ev.status as string) === 'open' || (ev.status as string) === 'registration_open'
+                const evStatus = ev.status as string
+                const isOpen = evStatus === 'open' || evStatus === 'registration_open'
+                const isScheduled = evStatus === 'scheduled'
+                const isPostponed = evStatus === 'postponed'
+                const preRegCount = preRegCountsByEvent[ev.id as string] ?? 0
                 return (
                   <div key={ev.id as string} className="flex items-center px-4 py-3 gap-3">
                     <div className="text-center w-9 flex-shrink-0">
@@ -604,6 +623,9 @@ export default async function PublicTrackPage({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white truncate">{ev.name as string}</p>
+                      {preRegCount > 0 && (
+                        <p className="text-[10px] text-zinc-600 mt-0.5">{preRegCount} pre-registered</p>
+                      )}
                     </div>
                     {isOpen && ev.slug ? (
                       <a
@@ -613,6 +635,18 @@ export default async function PublicTrackPage({
                       >
                         Register →
                       </a>
+                    ) : isScheduled && ev.slug ? (
+                      <a
+                        href={`/${trackSlug}/register/${ev.slug as string}`}
+                        className="text-[10px] font-black px-2.5 py-1 rounded flex-shrink-0 transition-colors"
+                        style={{ background: `${color}12`, color, borderWidth: 1, borderStyle: 'solid', borderColor: `${color}25` }}
+                      >
+                        Pre-register →
+                      </a>
+                    ) : isPostponed ? (
+                      <span className="text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0 bg-yellow-950/50 text-yellow-500 border border-yellow-900/30">
+                        Postponed
+                      </span>
                     ) : (
                       <span className="text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0 bg-zinc-800 text-zinc-500">
                         Upcoming

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { FollowButton } from '@/components/public/follow-button'
 
 interface TrackRow {
   id: string
@@ -15,6 +16,8 @@ interface TrackRow {
   description: string | null
   driverCount: number
   nextEvent: { name: string; date: string } | null
+  followerCount: number
+  isFollowing: boolean
 }
 
 function fmtDate(d: string) {
@@ -25,35 +28,36 @@ export default function TracksSearch({
   tracks,
   surfaceLabel,
   shapeLabel,
+  userId,
 }: {
   tracks: TrackRow[]
   surfaceLabel: Record<string, string>
   shapeLabel: Record<string, string>
+  userId: string | null
 }) {
   const [query, setQuery] = useState('')
+  const [stateFilter, setStateFilter] = useState('')
 
-  const filtered = query.trim()
-    ? tracks.filter(t => {
-        const q = query.toLowerCase()
-        return (
-          t.name.toLowerCase().includes(q) ||
-          (t.city ?? '').toLowerCase().includes(q) ||
-          (t.state ?? '').toLowerCase().includes(q)
-        )
-      })
-    : tracks
+  const states = [...new Set(tracks.map(t => t.state).filter(Boolean))].sort() as string[]
+
+  const filtered = tracks.filter(t => {
+    const q = query.trim().toLowerCase()
+    const matchesQuery = !q ||
+      t.name.toLowerCase().includes(q) ||
+      (t.city ?? '').toLowerCase().includes(q) ||
+      (t.state ?? '').toLowerCase().includes(q)
+    const matchesState = !stateFilter || t.state === stateFilter
+    return matchesQuery && matchesState
+  })
 
   return (
     <div>
-      {/* Search bar */}
-      <div className="mb-8 max-w-lg">
-        <div className="relative">
+      {/* Search + Filter bar */}
+      <div className="mb-8 flex gap-3">
+        <div className="relative flex-1">
           <svg
             className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
@@ -61,37 +65,47 @@ export default function TracksSearch({
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search by track name, city, or state…"
+            placeholder="Search by name, city, or state…"
             className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>
+        {states.length > 1 && (
+          <select
+            value={stateFilter}
+            onChange={e => setStateFilter(e.target.value)}
+            className="bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors appearance-none pr-8"
+          >
+            <option value="">All States</option>
+            {states.map(s => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        )}
       </div>
 
-      {/* Results count */}
-      {query && (
+      {(query || stateFilter) && (
         <p className="text-xs text-zinc-600 mb-6">
-          {filtered.length} {filtered.length === 1 ? 'track' : 'tracks'} matching &ldquo;{query}&rdquo;
+          {filtered.length} {filtered.length === 1 ? 'track' : 'tracks'} found
         </p>
       )}
 
       {filtered.length === 0 ? (
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-16 text-center">
           <p className="text-zinc-500 text-sm">
-            {query ? `No tracks match "${query}"` : 'No tracks yet. Check back soon.'}
+            {query || stateFilter ? 'No tracks match your filters.' : 'No tracks yet. Check back soon.'}
           </p>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(track => (
-            <a
+            <div
               key={track.id}
-              href={`/${track.slug}`}
-              className="group block bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-2xl p-6 transition-all hover:shadow-lg"
+              className="group bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-2xl p-6 transition-all hover:shadow-lg"
               style={{ borderLeftWidth: 3, borderLeftColor: track.color }}
             >
               {/* Track name + location */}
               <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="flex-1 min-w-0">
+                <a href={`/${track.slug}`} className="flex-1 min-w-0">
                   <h3 className="font-black text-white text-lg leading-tight truncate group-hover:text-[#E8651A] transition-colors">
                     {track.name}
                   </h3>
@@ -100,8 +114,7 @@ export default function TracksSearch({
                       {[track.city, track.state].filter(Boolean).join(', ')}
                     </p>
                   )}
-                </div>
-                {/* Color dot */}
+                </a>
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0 mt-1.5"
                   style={{ backgroundColor: track.color }}
@@ -136,11 +149,16 @@ export default function TracksSearch({
                 ) : (
                   <span className="text-zinc-600">No upcoming events</span>
                 )}
-                <span className="text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                  View Track →
-                </span>
+                <FollowButton
+                  type="track"
+                  id={track.id}
+                  userId={userId}
+                  initialIsFollowing={track.isFollowing}
+                  initialCount={track.followerCount}
+                  compact
+                />
               </div>
-            </a>
+            </div>
           ))}
         </div>
       )}

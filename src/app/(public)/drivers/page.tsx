@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import DriversSearch from './drivers-search'
 import { PublicNavbar } from '@/components/nav/public-navbar'
@@ -11,27 +11,52 @@ export const metadata: Metadata = {
 export const revalidate = 60
 
 export default async function DriversPage() {
+  const clientSupabase = await createClient()
+  const { data: { user } } = await clientSupabase.auth.getUser()
   const supabase = createAdminClient()
 
-  const { data: drivers, error } = await supabase
+  const { data: drivers } = await supabase
     .from('drivers')
     .select('id, first_name, last_name, city, state, avatar_url, number_graphic_url, career_starts, career_wins, is_active, profile_color')
     .eq('is_active', true)
     .order('last_name', { ascending: true })
 
-  console.log('drivers query result:', drivers?.length, error)
-
   const driverIds = drivers?.map(d => d.id as string) ?? []
 
-  let cars: { driver_id: string; car_number: string; color: string | null }[] = []
-  if (driverIds.length > 0) {
-    const { data: carsData } = await supabase
-      .from('cars')
-      .select('driver_id, car_number, color')
-      .in('driver_id', driverIds)
-      .eq('is_primary', true)
-    cars = (carsData ?? []) as typeof cars
+  const [carsRes, followCountsRes, userFollowsRes] = await Promise.all([
+    driverIds.length > 0
+      ? supabase
+          .from('cars')
+          .select('driver_id, car_number, color')
+          .in('driver_id', driverIds)
+          .eq('is_primary', true)
+      : Promise.resolve({ data: [] as { driver_id: string; car_number: string; color: string | null }[] }),
+    driverIds.length > 0
+      ? supabase
+          .from('follows')
+          .select('followable_id')
+          .eq('followable_type', 'driver')
+          .in('followable_id', driverIds)
+      : Promise.resolve({ data: [] as { followable_id: string }[] }),
+    user && driverIds.length > 0
+      ? supabase
+          .from('follows')
+          .select('followable_id')
+          .eq('follower_user_id', user.id)
+          .eq('followable_type', 'driver')
+          .in('followable_id', driverIds)
+      : Promise.resolve({ data: [] as { followable_id: string }[] }),
+  ])
+
+  const cars = carsRes.data ?? []
+
+  const followerCountByDriver: Record<string, number> = {}
+  for (const f of followCountsRes.data ?? []) {
+    const did = f.followable_id as string
+    followerCountByDriver[did] = (followerCountByDriver[did] ?? 0) + 1
   }
+
+  const followedDriverIds = new Set((userFollowsRes.data ?? []).map(f => f.followable_id as string))
 
   const driversWithCars = (drivers ?? []).map(d => ({
     id: d.id as string,
@@ -46,6 +71,8 @@ export default async function DriversPage() {
     profileColor: (d.profile_color as string | null) ?? undefined,
     starts: (d.career_starts as number | null) ?? 0,
     wins: (d.career_wins as number | null) ?? 0,
+    followerCount: followerCountByDriver[d.id as string] ?? 0,
+    isFollowing: followedDriverIds.has(d.id as string),
   }))
 
   return (
@@ -73,7 +100,7 @@ export default async function DriversPage() {
             </a>
           </div>
         ) : (
-          <DriversSearch drivers={driversWithCars} />
+          <DriversSearch drivers={driversWithCars} userId={user?.id ?? null} />
         )}
       </main>
 

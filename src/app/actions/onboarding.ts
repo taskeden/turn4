@@ -3,6 +3,7 @@
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { logActivity } from '@/lib/activity'
 
 export interface AccountData {
   firstName: string
@@ -303,6 +304,20 @@ export async function createTrack(data: OnboardingSubmit): Promise<{ slug?: stri
     path: '/',
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
+  })
+
+  // Log track_joined activity
+  void logActivity({
+    verb: 'track_joined',
+    headline: `${data.track.name} joined the Turn4 network`,
+    trackId: tenant.id as string,
+    payload: {
+      track_name: data.track.name,
+      track_slug: slug,
+      city: data.track.city || null,
+      state: data.track.state || null,
+      primary_color: data.track.primaryColor || null,
+    },
   })
 
   revalidatePath('/')

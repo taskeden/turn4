@@ -50,6 +50,15 @@ export interface RaceWithLineupAndResults extends Race {
   event_classes: EventClassWithClass | null
 }
 
+export interface PreRegistrationRow {
+  id: string
+  class_id: string
+  driver_id: string | null
+  status: string
+  driver_name: string
+  class_name: string
+}
+
 export interface RaceNightData {
   event: Event
   entries: EntryWithDriver[]
@@ -57,6 +66,7 @@ export interface RaceNightData {
   races: RaceWithLineupAndResults[]
   meta: RaceNightMeta
   checkedInCount: number
+  preRegistrations: PreRegistrationRow[]
 }
 
 export const STAGE_ORDER: RaceNightStage[] = [

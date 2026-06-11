@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import HomeSearch from '@/components/public/home-search'
 import HeroBackground from '@/components/public/hero-background'
 import { PublicNavbar } from '@/components/nav/public-navbar'
+import { NetworkFeed, type ActivityEvent } from '@/components/public/network-feed'
 
 export const metadata: Metadata = {
   title: 'Turn4 — Grassroots Racing Lives Here',
@@ -73,6 +74,10 @@ function fmtNum(n: number): string {
 export default async function HomePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  let fanUserId: string | null = null
+  let followedTrackIds: string[] = []
+  let followedDriverIds: string[] = []
+
   if (user) {
     const admin = createAdminClient()
     const { data: profile } = await admin
@@ -83,18 +88,40 @@ export default async function HomePage() {
     const role = profile?.role as string | undefined
     if (role === 'admin' || role === 'super_admin') redirect('/admin')
     if (role === 'driver') redirect('/my-profile')
-    if (role) redirect('/dashboard')
-    // No role on profile (broken onboarding) — check any membership and send to dashboard
-    const { data: membership } = await admin
-      .from('tenant_memberships')
-      .select('tenant_id')
-      .eq('profile_id', user.id)
-      .maybeSingle()
-    if (membership?.tenant_id) redirect('/dashboard')
+    // track_admin/staff → dashboard; fans stay here and see the personalized feed
+    if (role && role !== 'fan') redirect('/dashboard')
+    // No role on profile — check any membership and send to dashboard
+    if (!role) {
+      const { data: membership } = await admin
+        .from('tenant_memberships')
+        .select('tenant_id')
+        .eq('profile_id', user.id)
+        .maybeSingle()
+      if (membership?.tenant_id) redirect('/dashboard')
+    }
+    // Fan or no-role user: fetch their follows for the personalized tab
+    fanUserId = user.id
+    const { data: followsRaw } = await admin
+      .from('follows')
+      .select('followable_type, followable_id')
+      .eq('follower_user_id', user.id)
+    for (const f of followsRaw ?? []) {
+      if ((f.followable_type as string) === 'track') followedTrackIds.push(f.followable_id as string)
+      else if ((f.followable_type as string) === 'driver') followedDriverIds.push(f.followable_id as string)
+    }
   }
 
   const admin = createAdminClient()
   const today = new Date().toISOString().slice(0, 10)
+
+  // ── Activity feed ─────────────────────────────────────────────────────────
+  const { data: activitiesRaw } = await admin
+    .from('activity_events')
+    .select('id, verb, actor_driver_id, track_id, event_id, headline, payload, occurred_at')
+    .eq('is_public', true)
+    .order('occurred_at', { ascending: false })
+    .limit(20)
+  const activities = (activitiesRaw ?? []) as ActivityEvent[]
 
   // ── Batch 1: independent reads ────────────────────────────────────────────
   const [
@@ -452,6 +479,38 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── Activity Feed ── */}
+      <section className="py-16 px-5 bg-[#111111] border-y border-white/[0.05]">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-1">Network Activity</p>
+              <h2 className="text-2xl font-black text-white">Racing Never Stops</h2>
+            </div>
+            <a href="/feed" className="text-xs text-zinc-500 hover:text-[#E8651A] font-semibold transition-colors">
+              Full Feed →
+            </a>
+          </div>
+          <NetworkFeed
+            initialActivities={activities}
+            userId={fanUserId}
+            followedTrackIds={followedTrackIds}
+            followedDriverIds={followedDriverIds}
+            showTabs={!!fanUserId}
+          />
+          {!fanUserId && (
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <a href="/tracks" className="text-xs font-bold px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white transition-colors">
+                Find a Track →
+              </a>
+              <a href="/drivers/join" className="text-xs font-bold px-4 py-2 rounded-lg bg-[#E8651A] text-black hover:bg-[#E8651A]/80 transition-colors">
+                Build Your Driver Profile →
+              </a>
+            </div>
+          )}
         </div>
       </section>
 

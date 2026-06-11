@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import TracksSearch from './tracks-search'
 import { PublicNavbar } from '@/components/nav/public-navbar'
@@ -23,6 +23,8 @@ const SHAPE_LABEL: Record<string, string> = {
 }
 
 export default async function TracksPage() {
+  const clientSupabase = await createClient()
+  const { data: { user } } = await clientSupabase.auth.getUser()
   const supabase = createAdminClient()
 
   const { data: tracks } = await supabase
@@ -33,7 +35,7 @@ export default async function TracksPage() {
 
   const trackIds = (tracks ?? []).map(t => t.id as string)
 
-  const [driverCountsRes, nextEventsRes] = await Promise.all([
+  const [driverCountsRes, nextEventsRes, followCountsRes, userFollowsRes] = await Promise.all([
     trackIds.length > 0
       ? supabase
           .from('driver_track_history')
@@ -49,6 +51,23 @@ export default async function TracksPage() {
           .neq('status', 'cancelled')
           .order('event_date', { ascending: true })
       : Promise.resolve({ data: [] as { tenant_id: string; name: string; event_date: string }[] }),
+    // Follower counts for all tracks
+    trackIds.length > 0
+      ? supabase
+          .from('follows')
+          .select('followable_id')
+          .eq('followable_type', 'track')
+          .in('followable_id', trackIds)
+      : Promise.resolve({ data: [] as { followable_id: string }[] }),
+    // Current user's followed tracks
+    user && trackIds.length > 0
+      ? supabase
+          .from('follows')
+          .select('followable_id')
+          .eq('follower_user_id', user.id)
+          .eq('followable_type', 'track')
+          .in('followable_id', trackIds)
+      : Promise.resolve({ data: [] as { followable_id: string }[] }),
   ])
 
   const driversByTrack: Record<string, Set<string>> = {}
@@ -67,6 +86,14 @@ export default async function TracksPage() {
     }
   }
 
+  const followerCountByTrack: Record<string, number> = {}
+  for (const f of followCountsRes.data ?? []) {
+    const tid = f.followable_id as string
+    followerCountByTrack[tid] = (followerCountByTrack[tid] ?? 0) + 1
+  }
+
+  const followedTrackIds = new Set((userFollowsRes.data ?? []).map(f => f.followable_id as string))
+
   const tracksWithData = (tracks ?? []).map(t => ({
     id: t.id as string,
     name: t.name as string,
@@ -80,6 +107,8 @@ export default async function TracksPage() {
     description: t.description as string | null,
     driverCount: driversByTrack[t.id as string]?.size ?? 0,
     nextEvent: nextEventByTrack[t.id as string] ?? null,
+    followerCount: followerCountByTrack[t.id as string] ?? 0,
+    isFollowing: followedTrackIds.has(t.id as string),
   }))
 
   return (
@@ -103,7 +132,7 @@ export default async function TracksPage() {
           </p>
         </div>
 
-        <TracksSearch tracks={tracksWithData} surfaceLabel={SURFACE_LABEL} shapeLabel={SHAPE_LABEL} />
+        <TracksSearch tracks={tracksWithData} surfaceLabel={SURFACE_LABEL} shapeLabel={SHAPE_LABEL} userId={user?.id ?? null} />
       </main>
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">

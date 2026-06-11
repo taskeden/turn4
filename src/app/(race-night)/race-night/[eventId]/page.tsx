@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { RaceNightClient } from './client'
-import type { RaceNightData, RaceNightMeta, RaceNightStage } from '@/components/race-night/types'
+import type { RaceNightData, RaceNightMeta, RaceNightStage, PreRegistrationRow } from '@/components/race-night/types'
 import { DEFAULT_META } from '@/components/race-night/types'
 
 function parseMeta(settings: Record<string, unknown> | null | undefined): RaceNightMeta {
@@ -32,7 +32,7 @@ export default async function RaceNightPage({
   const { eventId } = await params
   const supabase = createAdminClient()
 
-  const [eventResult, entriesResult, eventClassesResult, racesResult] = await Promise.all([
+  const [eventResult, entriesResult, eventClassesResult, racesResult, preRegsResult] = await Promise.all([
     supabase.from('events').select('*').eq('id', eventId).single(),
     supabase
       .from('entries')
@@ -63,6 +63,11 @@ export default async function RaceNightPage({
       .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight))')
       .eq('event_id', eventId)
       .order('created_at'),
+    supabase
+      .from('registrations')
+      .select('id, class_id, driver_id, status, drivers(first_name, last_name), classes(name)')
+      .eq('event_id', eventId)
+      .eq('status', 'registered'),
   ])
 
   if (!eventResult.data) notFound()
@@ -99,6 +104,24 @@ export default async function RaceNightPage({
   // Server-computed count based on actual DB status
   const checkedInCount = allEntries.filter(e => (e.status as string) === 'checked_in').length
 
+  type RawPreReg = {
+    id: string
+    class_id: string
+    driver_id: string | null
+    status: string
+    drivers: { first_name: string; last_name: string } | null
+    classes: { name: string } | null
+  }
+
+  const preRegistrations: PreRegistrationRow[] = ((preRegsResult.data ?? []) as unknown as RawPreReg[]).map(r => ({
+    id: r.id,
+    class_id: r.class_id,
+    driver_id: r.driver_id,
+    status: r.status,
+    driver_name: r.drivers ? `${r.drivers.first_name} ${r.drivers.last_name}` : 'Unknown',
+    class_name: r.classes?.name ?? 'Unknown',
+  }))
+
   const data: RaceNightData = {
     event: eventResult.data,
     entries: allEntries,
@@ -106,6 +129,7 @@ export default async function RaceNightPage({
     races: (racesResult.data ?? []) as unknown as RaceNightData['races'],
     meta,
     checkedInCount,
+    preRegistrations,
   }
 
   return <RaceNightClient data={data} />

@@ -7,6 +7,7 @@ import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { sendResultsPosted } from '@/lib/email'
 import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
+import { logActivity } from '@/lib/activity'
 
 function getSupabase() {
   return createAdminClient()
@@ -934,12 +935,133 @@ export async function markEventComplete(eventId: string) {
   await supabase.from('events').update({ status: 'completed' }).eq('id', eventId)
   await calculatePointsForEvent(eventId)
 
+  // Write activity rows — non-blocking
+  void writeCompletionActivity(eventId, featureRaces ?? [])
+
   // Fire results emails in the background — non-blocking
   void sendResultsEmails(eventId, featureRaces ?? [])
 
   revalidatePath(`/race-night/${eventId}`)
   revalidatePath('/points')
   revalidatePath('/dashboard')
+}
+
+async function writeCompletionActivity(eventId: string, featureRaces: unknown[]) {
+  const supabase = getSupabase()
+
+  const { data: eventRow } = await supabase
+    .from('events')
+    .select('name, event_date, tenant_id, tenants(name, slug, primary_color)')
+    .eq('id', eventId)
+    .single()
+  if (!eventRow) return
+
+  const tenantRaw = eventRow.tenants as unknown
+  const tenantArr = Array.isArray(tenantRaw) ? tenantRaw : tenantRaw ? [tenantRaw] : []
+  const tenant = (tenantArr[0] ?? null) as { name: string; slug: string; primary_color: string | null } | null
+  if (!tenant) return
+
+  const tenantId = eventRow.tenant_id as string
+  const eventName = eventRow.name as string
+
+  // Count total entries across all feature races
+  let fieldSize = 0
+  const podiumDriverIds: string[] = []
+  type ResultRow = { driver_id: string; finishing_position: number | null }
+
+  for (const race of featureRaces) {
+    const r = race as Record<string, unknown>
+    const results = (r.results as ResultRow[] | null) ?? []
+    const sorted = [...results]
+      .filter(res => res.finishing_position != null)
+      .sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
+    fieldSize = Math.max(fieldSize, sorted.length)
+    for (const res of sorted.slice(0, 3)) {
+      if (!podiumDriverIds.includes(res.driver_id)) podiumDriverIds.push(res.driver_id)
+    }
+  }
+
+  // Fetch podium drivers + cars
+  const podiumData: { position: number; driver_name: string; car_number: string; car_color: string; driver_id: string }[] = []
+  if (podiumDriverIds.length > 0) {
+    const { data: driverRows } = await supabase
+      .from('drivers')
+      .select('id, first_name, last_name, cars(car_number, color, is_primary)')
+      .in('id', podiumDriverIds)
+
+    const driverMap = new Map<string, { name: string; carNumber: string; carColor: string }>()
+    for (const d of driverRows ?? []) {
+      const dRow = d as Record<string, unknown>
+      const carsArr = Array.isArray(dRow.cars) ? (dRow.cars as { car_number: string; color: string | null; is_primary: boolean }[]) : []
+      const car = carsArr.find(c => c.is_primary) ?? carsArr[0]
+      driverMap.set(dRow.id as string, {
+        name: `${dRow.first_name} ${dRow.last_name}`,
+        carNumber: car?.car_number ?? '?',
+        carColor: car?.color ?? '#E8651A',
+      })
+    }
+
+    // Get positions from the first feature race
+    const firstFeature = featureRaces[0] as Record<string, unknown> | undefined
+    const firstResults = (firstFeature?.results as ResultRow[] | null) ?? []
+    const sorted = [...firstResults]
+      .filter(r => r.finishing_position != null)
+      .sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
+      .slice(0, 3)
+
+    for (const res of sorted) {
+      const info = driverMap.get(res.driver_id)
+      if (info) {
+        podiumData.push({
+          position: res.finishing_position ?? 0,
+          driver_name: info.name,
+          car_number: info.carNumber,
+          car_color: info.carColor,
+          driver_id: res.driver_id,
+        })
+      }
+    }
+  }
+
+  const winner = podiumData[0]
+  const occurredAt = eventRow.event_date as string | null
+
+  // Insert event_completed row
+  await logActivity({
+    verb: 'event_completed',
+    headline: `${tenant.name} — ${eventName} went official · ${fieldSize} karts`,
+    trackId: tenantId,
+    eventId,
+    payload: {
+      event_name: eventName,
+      track_name: tenant.name,
+      track_slug: tenant.slug,
+      field_size: fieldSize,
+      podium: podiumData.map(({ driver_id: _id, ...rest }) => rest),
+    },
+    occurredAt: occurredAt ?? undefined,
+  })
+
+  // Insert driver_won row for the feature winner
+  if (winner) {
+    await logActivity({
+      verb: 'driver_won',
+      headline: `${winner.driver_name} won the feature at ${tenant.name}`,
+      actorDriverId: winner.driver_id,
+      trackId: tenantId,
+      eventId,
+      payload: {
+        driver_name: winner.driver_name,
+        driver_id: winner.driver_id,
+        car_number: winner.car_number,
+        car_color: winner.car_color,
+        event_name: eventName,
+        track_name: tenant.name,
+        track_slug: tenant.slug,
+      },
+      occurredAt: occurredAt ?? undefined,
+    })
+  }
 }
 
 export async function togglePayoutPaid(resultId: string, paid: boolean, eventId: string): Promise<{ error?: string }> {

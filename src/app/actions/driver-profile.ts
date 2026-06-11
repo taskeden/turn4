@@ -3,6 +3,7 @@
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import { logActivity } from '@/lib/activity'
 
 export async function updateFavoriteTrack(
   driverId: string,
@@ -202,6 +203,19 @@ export async function createAndLinkDriver(
     .eq('id', profileId)
   if (pErr) return { error: pErr.message }
 
+  // Log driver_joined activity
+  void logActivity({
+    verb: 'driver_joined',
+    headline: `${firstName} ${lastName} joined Turn4`,
+    actorDriverId: driver.id as string,
+    payload: {
+      driver_name: `${firstName} ${lastName}`,
+      driver_id: driver.id as string,
+      car_number: '0',
+      car_color: '#E8651A',
+    },
+  })
+
   revalidatePath('/my-profile')
   return { driverId: driver.id as string }
 }
@@ -296,6 +310,19 @@ export async function registerDriver(
   // Step 8 — Clear any stale tenant cookie (drivers don't have one)
   const cookieStore = await cookies()
   cookieStore.delete('active_tenant_id')
+
+  // Log driver_joined activity
+  void logActivity({
+    verb: 'driver_joined',
+    headline: `${data.firstName} ${data.lastName} joined Turn4`,
+    actorDriverId: driver.id as string,
+    payload: {
+      driver_name: `${data.firstName} ${data.lastName}`,
+      driver_id: driver.id as string,
+      car_number: data.carNumber || '0',
+      car_color: data.carColor || '#E8651A',
+    },
+  })
 
   revalidatePath('/my-profile')
   return {}

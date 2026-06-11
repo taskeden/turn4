@@ -2,6 +2,7 @@
 
 import { useTransition, useState, useCallback } from 'react'
 import { checkInDriver, undoCheckIn, lockPillDraw, setTechStatus, addWalkUpEntry, advanceToHotLaps } from '@/app/actions/race-night'
+import { checkInPreReg } from '@/app/actions/pre-registration'
 import { TechChecklist } from './tech-checklist'
 import { TECH_CHECKLIST } from '@/lib/constants/dirt-oval'
 import type { RaceNightData } from './types'
@@ -52,6 +53,10 @@ export function Stage1Checkin({ data }: Props) {
   // Stage advance
   const [hotLapsPending, startHotLapsTransition] = useTransition()
   const [hotLapsError, setHotLapsError] = useState<string | null>(null)
+
+  // Pre-reg check-in
+  const [preRegPendingIds, setPreRegPendingIds] = useState<Set<string>>(new Set())
+  const [preRegCheckedIn, setPreRegCheckedIn] = useState<Set<string>>(new Set())
 
   // Walk-up form state
   const [showWalkUp, setShowWalkUp] = useState(false)
@@ -122,6 +127,19 @@ export function Stage1Checkin({ data }: Props) {
     if (result.error) {
       clearLocal(entryId)
       showToast('error', 'Undo failed: ' + result.error)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id])
+
+  const handlePreRegCheckIn = useCallback(async (regId: string, eventClassId: string) => {
+    setPreRegPendingIds(prev => new Set(prev).add(regId))
+    const result = await checkInPreReg(regId, event.id, eventClassId)
+    setPreRegPendingIds(prev => { const n = new Set(prev); n.delete(regId); return n })
+    if (result.error) {
+      showToast('error', 'Check-in failed: ' + result.error)
+    } else {
+      setPreRegCheckedIn(prev => new Set(prev).add(regId))
+      showToast('success', 'Driver checked in from pre-registration!')
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event.id])
@@ -385,6 +403,65 @@ export function Stage1Checkin({ data }: Props) {
               )}
             </div>
           )}
+
+          {/* Pre-registered drivers */}
+          {!filtered && data.preRegistrations && data.preRegistrations.length > 0 && (() => {
+            const unconverted = data.preRegistrations.filter(reg => !preRegCheckedIn.has(reg.id))
+            if (unconverted.length === 0) return null
+            return (
+              <div className="mb-5 bg-zinc-900/50 border border-[#E8651A]/20 rounded-xl overflow-hidden">
+                <div className="px-5 py-3 border-b border-[#E8651A]/20 flex items-center gap-3">
+                  <h2 className="text-sm font-bold text-white">Pre-Registered</h2>
+                  <span className="text-xs bg-[#E8651A]/15 text-[#E8651A] px-2 py-0.5 rounded font-bold">
+                    {unconverted.length} waiting
+                  </span>
+                </div>
+                <div className="divide-y divide-white/[0.04]">
+                  {unconverted.map(reg => {
+                    // Find the event_class matching reg.class_id
+                    const eventClass = eventClasses.find(ec => (ec.class_id as string) === reg.class_id)
+                    const isPending = preRegPendingIds.has(reg.id)
+                    return (
+                      <div key={reg.id} className="flex items-center justify-between px-5 py-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="min-w-0">
+                            <span className="text-sm font-semibold text-zinc-300">{reg.driver_name}</span>
+                            <p className="text-[10px] text-zinc-600 mt-0.5">{reg.class_name}</p>
+                          </div>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E8651A]/10 text-[#E8651A] border border-[#E8651A]/20 flex-shrink-0">
+                            Pre-Reg
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (eventClass) {
+                              handlePreRegCheckIn(reg.id, eventClass.id)
+                            } else {
+                              showToast('error', 'Class not found for this event — add the class first.')
+                            }
+                          }}
+                          disabled={isPending || !eventClass}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 ml-3"
+                        >
+                          {isPending ? (
+                            <>
+                              <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                              </svg>
+                              Checking in…
+                            </>
+                          ) : (
+                            'Check In'
+                          )}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
 
           {/* Grouped by class */}
           {!filtered && (
