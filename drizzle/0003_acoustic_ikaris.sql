@@ -1,0 +1,1 @@
+ALTER TABLE `drivers` ADD `claimed` boolean DEFAULT false NOT NULL;

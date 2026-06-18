@@ -39,8 +39,25 @@ class OAuthService {
   }
 
   private decodeState(state: string): string {
-    const redirectUri = atob(state);
-    return redirectUri;
+    const decoded = atob(state);
+    // New format encodes JSON { redirectUri, returnPath }; old format is a raw URI.
+    try {
+      const parsed = JSON.parse(decoded);
+      if (parsed && typeof parsed.redirectUri === "string") return parsed.redirectUri;
+    } catch {
+      // not JSON — fall through to treat as a plain redirectUri
+    }
+    return decoded;
+  }
+
+  decodeReturnPath(state: string): string {
+    try {
+      const parsed = JSON.parse(atob(state));
+      if (parsed && typeof parsed.returnPath === "string") return parsed.returnPath;
+    } catch {
+      // ignore
+    }
+    return "/";
   }
 
   async getTokenByCode(
@@ -123,6 +140,10 @@ class SDKServer {
     state: string
   ): Promise<ExchangeTokenResponse> {
     return this.oauthService.getTokenByCode(code, state);
+  }
+
+  decodeReturnPath(state: string): string {
+    return this.oauthService.decodeReturnPath(state);
   }
 
   /**

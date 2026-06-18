@@ -3,33 +3,54 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import Layout from "./components/Layout";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import Claim from "./pages/Claim";
+import Dashboard from "./pages/Dashboard";
+import DriverProfile from "./pages/DriverProfile";
+import Drivers from "./pages/Drivers";
+import EventForm from "./pages/EventForm";
+import Feed from "./pages/Feed";
 import Home from "./pages/Home";
+import Onboarding from "./pages/Onboarding";
+import ProfileEditor from "./pages/ProfileEditor";
+import ResultsEntry from "./pages/ResultsEntry";
+import Search from "./pages/Search";
+import TrackForm from "./pages/TrackForm";
+import TrackPage from "./pages/TrackPage";
+import Tracks from "./pages/Tracks";
+import TrophyDesigner from "./pages/TrophyDesigner";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/onboarding" component={Onboarding} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/dashboard/profile" component={ProfileEditor} />
+        <Route path="/claim" component={Claim} />
+        <Route path="/drivers" component={Drivers} />
+        <Route path="/driver/:slug" component={DriverProfile} />
+        <Route path="/tracks" component={Tracks} />
+        <Route path="/track/new" component={TrackForm} />
+        <Route path="/track/:slug" component={TrackPage} />
+        <Route path="/track/:slug/results" component={ResultsEntry} />
+        <Route path="/track/:slug/events/new" component={EventForm} />
+        <Route path="/track/:slug/trophies/new" component={TrophyDesigner} />
+        <Route path="/feed" component={Feed} />
+        <Route path="/search" component={Search} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />

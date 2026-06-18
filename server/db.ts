@@ -1,11 +1,35 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  comments,
+  customTrophies,
+  driverBadges,
+  driverPhotos,
+  drivers,
+  events,
+  follows,
+  InsertComment,
+  InsertCustomTrophy,
+  InsertDriver,
+  InsertDriverBadge,
+  InsertDriverPhoto,
+  InsertEvent,
+  InsertPost,
+  InsertTrack,
+  InsertTrophyAward,
+  InsertUser,
+  posts,
+  raceSessions,
+  reactions,
+  results,
+  tracks,
+  trophyAwards,
+  users,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,26 +42,27 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
+async function requireDb() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db;
+}
 
+/* ----------------------------- Users / Auth ----------------------------- */
+
+export async function upsertUser(user: InsertUser): Promise<void> {
+  if (!user.openId) throw new Error("User openId is required for upsert");
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot upsert user: database not available");
     return;
   }
-
   try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
+    const values: InsertUser = { openId: user.openId };
     const updateSet: Record<string, unknown> = {};
 
     const textFields = ["name", "email", "loginMethod"] as const;
     type TextField = (typeof textFields)[number];
-
     const assignNullable = (field: TextField) => {
       const value = user[field];
       if (value === undefined) return;
@@ -45,7 +70,6 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values[field] = normalized;
       updateSet[field] = normalized;
     };
-
     textFields.forEach(assignNullable);
 
     if (user.lastSignedIn !== undefined) {
@@ -56,21 +80,13 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.role = user.role;
       updateSet.role = user.role;
     } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+      values.role = "admin";
+      updateSet.role = "admin";
     }
+    if (!values.lastSignedIn) values.lastSignedIn = new Date();
+    if (Object.keys(updateSet).length === 0) updateSet.lastSignedIn = new Date();
 
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
+    await db.insert(users).values(values).onDuplicateKeyUpdate({ set: updateSet });
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
@@ -79,14 +95,530 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
-
+  if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await requireDb();
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateUserProfile(
+  userId: number,
+  patch: Partial<Pick<InsertUser, "turn4Role" | "displayName" | "avatarKey" | "onboarded">>,
+) {
+  const db = await requireDb();
+  await db.update(users).set(patch).where(eq(users.id, userId));
+  return getUserById(userId);
+}
+
+export async function getUsersByIds(ids: number[]) {
+  if (ids.length === 0) return [];
+  const db = await requireDb();
+  return db.select().from(users).where(inArray(users.id, ids));
+}
+
+/* ------------------------------- Tracks --------------------------------- */
+
+export async function listTracks() {
+  const db = await requireDb();
+  return db.select().from(tracks).orderBy(desc(tracks.claimed), tracks.name);
+}
+
+export async function getTrackBySlug(slug: string) {
+  const db = await requireDb();
+  const r = await db.select().from(tracks).where(eq(tracks.slug, slug)).limit(1);
+  return r[0];
+}
+
+export async function getTrackById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(tracks).where(eq(tracks.id, id)).limit(1);
+  return r[0];
+}
+
+export async function getTracksByIds(ids: number[]) {
+  if (ids.length === 0) return [];
+  const db = await requireDb();
+  return db.select().from(tracks).where(inArray(tracks.id, ids));
+}
+
+export async function createTrack(data: InsertTrack) {
+  const db = await requireDb();
+  const r = await db.insert(tracks).values(data).$returningId();
+  return getTrackById(r[0].id);
+}
+
+export async function updateTrack(id: number, patch: Partial<InsertTrack>) {
+  const db = await requireDb();
+  await db.update(tracks).set(patch).where(eq(tracks.id, id));
+  return getTrackById(id);
+}
+
+export async function listTracksByOwner(ownerUserId: number) {
+  const db = await requireDb();
+  return db.select().from(tracks).where(eq(tracks.ownerUserId, ownerUserId)).orderBy(tracks.name);
+}
+
+/* ------------------------------- Drivers -------------------------------- */
+
+export async function listDrivers() {
+  const db = await requireDb();
+  return db.select().from(drivers).orderBy(desc(drivers.wins), drivers.name);
+}
+
+export async function getDriverBySlug(slug: string) {
+  const db = await requireDb();
+  const r = await db.select().from(drivers).where(eq(drivers.slug, slug)).limit(1);
+  return r[0];
+}
+
+export async function getDriverById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(drivers).where(eq(drivers.id, id)).limit(1);
+  return r[0];
+}
+
+export async function getDriverByUserId(userId: number) {
+  const db = await requireDb();
+  const r = await db.select().from(drivers).where(eq(drivers.userId, userId)).limit(1);
+  return r[0];
+}
+
+export async function getDriversByIds(ids: number[]) {
+  if (ids.length === 0) return [];
+  const db = await requireDb();
+  return db.select().from(drivers).where(inArray(drivers.id, ids));
+}
+
+export async function createDriver(data: InsertDriver) {
+  const db = await requireDb();
+  const r = await db.insert(drivers).values(data).$returningId();
+  return getDriverById(r[0].id);
+}
+
+export async function updateDriver(id: number, patch: Partial<InsertDriver>) {
+  const db = await requireDb();
+  await db.update(drivers).set(patch).where(eq(drivers.id, id));
+  return getDriverById(id);
+}
+
+export async function listDriversByHomeTrack(trackId: number) {
+  const db = await requireDb();
+  return db.select().from(drivers).where(eq(drivers.homeTrackId, trackId)).orderBy(desc(drivers.wins));
+}
+
+export async function listUnclaimedDrivers() {
+  const db = await requireDb();
+  return db.select().from(drivers).where(eq(drivers.claimed, false)).orderBy(desc(drivers.wins));
+}
+
+/** Best-effort match of a result row to an existing driver by car number then name. */
+export async function findDriverForResult(carNumber?: string | null, name?: string | null) {
+  const db = await requireDb();
+  if (carNumber) {
+    const byNum = await db.select().from(drivers).where(eq(drivers.carNumber, carNumber)).limit(1);
+    if (byNum.length > 0) return byNum[0];
+  }
+  if (name) {
+    const byName = await db.select().from(drivers).where(eq(drivers.name, name)).limit(1);
+    if (byName.length > 0) return byName[0];
+  }
+  return undefined;
+}
+
+export async function incrementDriverStats(
+  driverId: number,
+  delta: { wins?: number; podiums?: number; starts?: number; points?: number },
+) {
+  const db = await requireDb();
+  await db
+    .update(drivers)
+    .set({
+      wins: sql`${drivers.wins} + ${delta.wins ?? 0}`,
+      podiums: sql`${drivers.podiums} + ${delta.podiums ?? 0}`,
+      starts: sql`${drivers.starts} + ${delta.starts ?? 0}`,
+      points: sql`${drivers.points} + ${delta.points ?? 0}`,
+    })
+    .where(eq(drivers.id, driverId));
+}
+
+/* --------------------------- Driver photos ------------------------------ */
+
+export async function listDriverPhotos(driverId: number) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(driverPhotos)
+    .where(eq(driverPhotos.driverId, driverId))
+    .orderBy(desc(driverPhotos.createdAt));
+}
+
+export async function addDriverPhoto(data: InsertDriverPhoto) {
+  const db = await requireDb();
+  const r = await db.insert(driverPhotos).values(data).$returningId();
+  return r[0].id;
+}
+
+/* ------------------------------- Badges --------------------------------- */
+
+export async function listDriverBadges(driverId: number) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(driverBadges)
+    .where(eq(driverBadges.driverId, driverId))
+    .orderBy(desc(driverBadges.earnedAt));
+}
+
+export async function awardBadge(data: InsertDriverBadge) {
+  const db = await requireDb();
+  await db
+    .insert(driverBadges)
+    .values(data)
+    .onDuplicateKeyUpdate({ set: { note: data.note ?? null, tier: data.tier ?? "gold" } });
+}
+
+/* -------------------------- Custom trophies ----------------------------- */
+
+export async function listTrophiesByTrack(trackId: number) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(customTrophies)
+    .where(eq(customTrophies.trackId, trackId))
+    .orderBy(desc(customTrophies.createdAt));
+}
+
+export async function getCustomTrophyById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(customTrophies).where(eq(customTrophies.id, id)).limit(1);
+  return r[0];
+}
+
+export async function createCustomTrophy(data: InsertCustomTrophy) {
+  const db = await requireDb();
+  const r = await db.insert(customTrophies).values(data).$returningId();
+  return getCustomTrophyById(r[0].id);
+}
+
+export async function awardTrophy(data: InsertTrophyAward) {
+  const db = await requireDb();
+  const r = await db.insert(trophyAwards).values(data).$returningId();
+  return r[0].id;
+}
+
+/** Returns trophy awards for a driver joined with the trophy template + track name. */
+export async function listTrophyAwardsForDriver(driverId: number) {
+  const db = await requireDb();
+  return db
+    .select({
+      award: trophyAwards,
+      trophy: customTrophies,
+      trackName: tracks.name,
+      trackSlug: tracks.slug,
+    })
+    .from(trophyAwards)
+    .innerJoin(customTrophies, eq(trophyAwards.trophyId, customTrophies.id))
+    .leftJoin(tracks, eq(customTrophies.trackId, tracks.id))
+    .where(eq(trophyAwards.driverId, driverId))
+    .orderBy(desc(trophyAwards.awardedAt));
+}
+
+/* ------------------------------- Events --------------------------------- */
+
+export async function listEventsByTrack(trackId: number) {
+  const db = await requireDb();
+  return db.select().from(events).where(eq(events.trackId, trackId)).orderBy(events.startsAt);
+}
+
+export async function getEventById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(events).where(eq(events.id, id)).limit(1);
+  return r[0];
+}
+
+export async function createEvent(data: InsertEvent) {
+  const db = await requireDb();
+  const r = await db.insert(events).values(data).$returningId();
+  return getEventById(r[0].id);
+}
+
+export async function updateEvent(id: number, patch: Partial<InsertEvent>) {
+  const db = await requireDb();
+  await db.update(events).set(patch).where(eq(events.id, id));
+  return getEventById(id);
+}
+
+export async function listUpcomingEvents(limit = 6) {
+  const db = await requireDb();
+  return db
+    .select({ event: events, trackName: tracks.name, trackSlug: tracks.slug })
+    .from(events)
+    .innerJoin(tracks, eq(events.trackId, tracks.id))
+    .where(sql`${events.startsAt} >= NOW() AND ${events.status} != 'cancelled'`)
+    .orderBy(events.startsAt)
+    .limit(limit);
+}
+
+/* ------------------------- Sessions / results --------------------------- */
+
+export async function listSessionsByEvent(eventId: number) {
+  const db = await requireDb();
+  return db.select().from(raceSessions).where(eq(raceSessions.eventId, eventId));
+}
+
+export async function listResultsBySession(sessionId: number) {
+  const db = await requireDb();
+  return db.select().from(results).where(eq(results.sessionId, sessionId)).orderBy(results.finishPos);
+}
+
+export async function createRaceSession(data: {
+  eventId: number;
+  name: string;
+  classLabel?: string | null;
+  sessionType?: "practice" | "qualifying" | "heat" | "feature" | "other";
+}) {
+  const db = await requireDb();
+  const r = await db
+    .insert(raceSessions)
+    .values({
+      eventId: data.eventId,
+      name: data.name,
+      classLabel: data.classLabel ?? null,
+      sessionType: data.sessionType ?? "feature",
+      status: "official",
+    })
+    .$returningId();
+  return r[0].id;
+}
+
+export async function insertResults(
+  rows: {
+    sessionId: number;
+    driverId?: number | null;
+    driverName?: string | null;
+    carNumber?: string | null;
+    finishPos?: number | null;
+    laps?: number | null;
+    points?: number | null;
+  }[],
+) {
+  if (rows.length === 0) return;
+  const db = await requireDb();
+  await db.insert(results).values(rows);
+}
+
+/** Results for a track (joined through sessions+events), newest first. */
+export async function listResultsForTrack(trackId: number, limit = 100) {
+  const db = await requireDb();
+  return db
+    .select({
+      result: results,
+      sessionName: raceSessions.name,
+      classLabel: raceSessions.classLabel,
+      eventName: events.name,
+      eventDate: events.startsAt,
+    })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(eq(events.trackId, trackId))
+    .orderBy(desc(events.startsAt), results.finishPos)
+    .limit(limit);
+}
+
+/** Results for a driver (joined to session/event/track). */
+export async function listResultsForDriver(driverId: number, limit = 50) {
+  const db = await requireDb();
+  return db
+    .select({
+      result: results,
+      sessionName: raceSessions.name,
+      classLabel: raceSessions.classLabel,
+      eventName: events.name,
+      eventDate: events.startsAt,
+      trackName: tracks.name,
+      trackSlug: tracks.slug,
+    })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .innerJoin(tracks, eq(events.trackId, tracks.id))
+    .where(eq(results.driverId, driverId))
+    .orderBy(desc(events.startsAt))
+    .limit(limit);
+}
+
+/* ------------------------------- Follows -------------------------------- */
+
+export async function toggleFollow(
+  followerUserId: number,
+  targetType: "driver" | "track",
+  targetId: number,
+) {
+  const db = await requireDb();
+  const existing = await db
+    .select()
+    .from(follows)
+    .where(
+      and(
+        eq(follows.followerUserId, followerUserId),
+        eq(follows.targetType, targetType),
+        eq(follows.targetId, targetId),
+      ),
+    )
+    .limit(1);
+  if (existing.length > 0) {
+    await db.delete(follows).where(eq(follows.id, existing[0].id));
+    return { following: false };
+  }
+  await db.insert(follows).values({ followerUserId, targetType, targetId });
+  return { following: true };
+}
+
+export async function countFollowers(targetType: "driver" | "track", targetId: number) {
+  const db = await requireDb();
+  const r = await db
+    .select({ c: sql<number>`count(*)` })
+    .from(follows)
+    .where(and(eq(follows.targetType, targetType), eq(follows.targetId, targetId)));
+  return Number(r[0]?.c ?? 0);
+}
+
+export async function isFollowing(
+  followerUserId: number,
+  targetType: "driver" | "track",
+  targetId: number,
+) {
+  const db = await requireDb();
+  const r = await db
+    .select()
+    .from(follows)
+    .where(
+      and(
+        eq(follows.followerUserId, followerUserId),
+        eq(follows.targetType, targetType),
+        eq(follows.targetId, targetId),
+      ),
+    )
+    .limit(1);
+  return r.length > 0;
+}
+
+/* -------------------------------- Feed ---------------------------------- */
+
+export async function createPost(data: InsertPost) {
+  const db = await requireDb();
+  const r = await db.insert(posts).values(data).$returningId();
+  return r[0].id;
+}
+
+export async function listPosts(limit = 30) {
+  const db = await requireDb();
+  return db.select().from(posts).orderBy(desc(posts.createdAt)).limit(limit);
+}
+
+export async function getPostById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+  return r[0];
+}
+
+export async function deletePost(id: number) {
+  const db = await requireDb();
+  await db.delete(reactions).where(eq(reactions.postId, id));
+  await db.delete(comments).where(eq(comments.postId, id));
+  await db.delete(posts).where(eq(posts.id, id));
+}
+
+export async function toggleReaction(
+  postId: number,
+  userId: number,
+  type: "checkered" | "trophy" | "fire",
+) {
+  const db = await requireDb();
+  const existing = await db
+    .select()
+    .from(reactions)
+    .where(and(eq(reactions.postId, postId), eq(reactions.userId, userId), eq(reactions.type, type)))
+    .limit(1);
+  if (existing.length > 0) {
+    await db.delete(reactions).where(eq(reactions.id, existing[0].id));
+    return { active: false };
+  }
+  await db.insert(reactions).values({ postId, userId, type });
+  return { active: true };
+}
+
+export async function listReactionsForPosts(postIds: number[]) {
+  if (postIds.length === 0) return [];
+  const db = await requireDb();
+  return db.select().from(reactions).where(inArray(reactions.postId, postIds));
+}
+
+export async function addComment(data: InsertComment) {
+  const db = await requireDb();
+  const r = await db.insert(comments).values(data).$returningId();
+  return r[0].id;
+}
+
+export async function listComments(postId: number) {
+  const db = await requireDb();
+  return db.select().from(comments).where(eq(comments.postId, postId)).orderBy(comments.createdAt);
+}
+
+export async function countCommentsForPosts(postIds: number[]) {
+  if (postIds.length === 0) return [];
+  const db = await requireDb();
+  return db
+    .select({ postId: comments.postId, c: sql<number>`count(*)` })
+    .from(comments)
+    .where(inArray(comments.postId, postIds))
+    .groupBy(comments.postId);
+}
+
+/* ------------------------------- Search --------------------------------- */
+
+export async function searchTracksAndDrivers(q: string) {
+  const db = await requireDb();
+  const term = `%${q}%`;
+  const t = await db
+    .select()
+    .from(tracks)
+    .where(or(like(tracks.name, term), like(tracks.city, term), like(tracks.state, term)))
+    .limit(10);
+  const d = await db
+    .select()
+    .from(drivers)
+    .where(or(like(drivers.name, term), like(drivers.carNumber, term), like(drivers.hometown, term)))
+    .limit(10);
+  return { tracks: t, drivers: d };
+}
+
+/* ------------------------------- Stats ---------------------------------- */
+
+export async function getNetworkStats() {
+  const db = await requireDb();
+  const [trackCount, driverCount, eventCount] = await Promise.all([
+    db.select({ c: sql<number>`count(*)` }).from(tracks),
+    db.select({ c: sql<number>`count(*)` }).from(drivers),
+    db.select({ c: sql<number>`count(*)` }).from(events),
+  ]);
+  const next = await db
+    .select({ event: events, trackName: tracks.name })
+    .from(events)
+    .innerJoin(tracks, eq(events.trackId, tracks.id))
+    .where(sql`${events.startsAt} >= NOW() AND ${events.status} != 'cancelled'`)
+    .orderBy(events.startsAt)
+    .limit(1);
+  return {
+    tracks: Number(trackCount[0]?.c ?? 0),
+    drivers: Number(driverCount[0]?.c ?? 0),
+    events: Number(eventCount[0]?.c ?? 0),
+    nextEvent: next[0] ?? null,
+  };
+}
