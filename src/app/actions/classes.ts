@@ -28,7 +28,6 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
   }
 
   if (id) {
-    console.log('[saveClass] UPDATE payload:', JSON.stringify(payload))
     const { error } = await supabase
       .from('classes')
       .update(payload as object)
@@ -39,7 +38,6 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
       return { error: error.message }
     }
   } else {
-    console.log('[saveClass] INSERT payload:', JSON.stringify(payload))
     const { data, error } = await supabase
       .from('classes')
       .insert(payload as object)
@@ -61,7 +59,6 @@ export async function toggleClassStatus(classId: string, isActive: boolean): Pro
   const supabase = createAdminClient()
   const tenantId = await getActiveTenantId()
 
-  console.log('[toggleClassStatus] UPDATE payload:', JSON.stringify({ is_active: isActive }), 'classId:', classId)
   const { error } = await supabase
     .from('classes')
     .update({ is_active: isActive } as object)

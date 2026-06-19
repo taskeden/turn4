@@ -1,99 +1,45 @@
 'use client'
 
 import { useState } from 'react'
-import { createBrowserClient } from '@supabase/ssr'
+import Link from 'next/link'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  async function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
     setError('')
 
-    const emailTrimmed = email.trim()
-    const passwordTrimmed = password.trim()
+    const form = e.currentTarget
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim()
+    const password = (form.elements.namedItem('password') as HTMLInputElement).value.trim()
 
-    if (!emailTrimmed || !passwordTrimmed) {
+    if (!email || !password) {
       setError('Please enter your email and password.')
       setLoading(false)
       return
     }
 
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    )
-
     try {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: emailTrimmed,
-        password: passwordTrimmed,
+      // Authenticate server-side. The route sets the session cookies (httpOnly +
+      // secure), resolves role/tenant via the service-role client, and returns
+      // the destination path. The browser then performs a single navigation.
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       })
 
-      if (authError) {
-        if (authError.message.toLowerCase().includes('email not confirmed')) {
-          setError('Please confirm your email before signing in. Check your inbox for a confirmation link.')
-        } else if (authError.message.toLowerCase().includes('invalid login credentials') || authError.message.toLowerCase().includes('invalid credentials')) {
-          setError('Incorrect email or password. Please try again.')
-        } else {
-          setError(authError.message || 'Sign in failed. Please try again.')
-        }
+      const data = (await res.json().catch(() => ({}))) as { error?: string; redirectTo?: string }
+
+      if (!res.ok) {
+        setError(data.error ?? 'Sign in failed. Please try again.')
         return
       }
 
-      if (!data.user) {
-        setError('Sign in failed. Please try again.')
-        return
-      }
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', data.user.id)
-        .single()
-
-      if (profile?.role === 'track_admin' || profile?.role === 'staff') {
-        const { data: membership } = await supabase
-          .from('tenant_memberships')
-          .select('tenant_id')
-          .eq('profile_id', data.user.id)
-          .maybeSingle()
-
-        if (membership?.tenant_id) {
-          document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
-        }
-        window.location.assign('/dashboard')
-        return
-      }
-
-      if (profile?.role === 'super_admin' || profile?.role === 'admin') {
-        window.location.assign('/admin')
-        return
-      }
-
-      if (profile?.role === 'driver') {
-        window.location.assign('/my-profile')
-        return
-      }
-
-      // No role — check for any membership as fallback
-      const { data: membership } = await supabase
-        .from('tenant_memberships')
-        .select('tenant_id')
-        .eq('profile_id', data.user.id)
-        .maybeSingle()
-
-      if (membership?.tenant_id) {
-        document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
-        window.location.assign('/dashboard')
-        return
-      }
-
-      window.location.assign('/')
+      window.location.assign(data.redirectTo ?? '/')
     } catch {
       setError('Network error — check your connection and try again.')
     } finally {
@@ -127,8 +73,6 @@ export default function LoginPage() {
             name="email"
             type="email"
             autoComplete="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
             required
             placeholder="Email address"
             className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
@@ -138,8 +82,6 @@ export default function LoginPage() {
             name="password"
             type="password"
             autoComplete="current-password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
             required
             placeholder="Password"
             className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
@@ -156,9 +98,9 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center space-y-2 text-sm text-zinc-500">
-          <p>Track owner? <a href="/onboarding" className="text-[#E8651A]">Set up your track →</a></p>
-          <p>Driver? <a href="/drivers/join" className="text-[#E8651A]">Create your profile →</a></p>
-          <p>Admin? <a href="/admin/login" className="text-[#E8651A]">Admin login →</a></p>
+          <p>Track owner? <Link href="/onboarding" className="text-[#E8651A]">Set up your track →</Link></p>
+          <p>Driver? <Link href="/drivers/join" className="text-[#E8651A]">Create your profile →</Link></p>
+          <p>Admin? <Link href="/admin/login" className="text-[#E8651A]">Admin login →</Link></p>
         </div>
       </div>
     </div>
