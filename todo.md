@@ -52,7 +52,7 @@
 - [x] Loading / empty / error states
 - [x] Vitest tests (slugify, badges/constants, scoring rules, CSV parsing)
 - [x] Mobile responsiveness pass + screenshots
-- [ ] Checkpoint + deploy live
+- [x] Checkpoint + deploy live
 
 ## Owner Additions (requested)
 - [x] Extra-strong mobile-first focus: large tap targets, mobile bottom nav, phone-optimized layouts
@@ -91,3 +91,15 @@
 - [ ] Live race results (schema + LIVE badge present; realtime not launched per spec)
 - [ ] Drag-and-drop section/trophy/photo arranging (currently order is stored + rendered)
 - [ ] Parts marketplace (buy/sell/trade) — future module
+
+## Next Build Wave (continuing)
+- [x] Section reorder UI on driver profile (up/down arrows, saves to sectionOrder)
+- [x] Featured trophies selector on customizer (pick which trophies show first)
+- [ ] Pinned photos selector (pin up to 3 photos to the card highlight reel)
+- [x] Driver leaderboard / points standings page
+- [x] Fan dashboard (followed drivers + tracks feed, upcoming events)
+- [ ] Post delete button for own posts in feed
+- [x] Track owner dashboard (quick links: post results, add event, award, design trophy)
+- [ ] Notifications / activity feed for badge/trophy awards
+- [x] "Not Found" and error boundary polish
+- [ ] SEO meta tags (og:image using /api/card/:slug.svg, title, description per page)

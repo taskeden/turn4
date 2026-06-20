@@ -74,7 +74,13 @@ export default function DriverProfile() {
     ),
     trophies: (
       <section key="trophies">
-        <TrophyCase badges={badges} awards={awards} />
+        <TrophyCase
+          badges={badges}
+          awards={awards}
+          featuredIds={(() => {
+            try { return JSON.parse(driver.featuredTrophyIds ?? "") || []; } catch { return []; }
+          })()}
+        />
       </section>
     ),
     tabs: (

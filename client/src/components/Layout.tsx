@@ -11,11 +11,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { initials, LOGO_URL, storageUrl } from "@/lib/turn4";
-import { Flag, Home, LogOut, Search, Trophy, User, Users } from "lucide-react";
+import { Crown, Flag, Home, LogOut, Search, Trophy, User, Users } from "lucide-react";
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 
-const NAV = [
+// Desktop nav (all 5 items)
+const DESKTOP_NAV = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/feed", label: "Feed", icon: Flag },
+  { href: "/drivers", label: "Drivers", icon: Trophy },
+  { href: "/leaderboard", label: "Standings", icon: Crown },
+  { href: "/tracks", label: "Tracks", icon: Users },
+];
+
+// Mobile bottom nav (4 primary + profile)
+const MOBILE_NAV = [
   { href: "/", label: "Home", icon: Home },
   { href: "/feed", label: "Feed", icon: Flag },
   { href: "/drivers", label: "Drivers", icon: Trophy },
@@ -52,7 +62,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="hidden md:flex items-center gap-7">
-            {NAV.map((n) => (
+            {DESKTOP_NAV.map((n) => (
               <NavLink key={n.href} href={n.href} label={n.label} active={location === n.href} />
             ))}
           </nav>
@@ -118,7 +128,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       {/* Mobile bottom nav */}
       <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-border bg-background/95 backdrop-blur-md">
         <div className="grid grid-cols-5 h-16">
-          {NAV.map((n) => {
+          {MOBILE_NAV.map((n) => {
             const active = location === n.href;
             const Icon = n.icon;
             return (

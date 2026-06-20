@@ -15,7 +15,10 @@ export default function Dashboard() {
   useEffect(() => {
     if (!loading && !user) navigate("/");
     if (user && !user.onboarded) navigate("/onboarding");
-  }, [user, loading, navigate]);
+    // Route track owners and fans to their dedicated dashboards
+    if (user?.onboarded && user.turn4Role === "fan") navigate("/dashboard/fan");
+    if (user?.onboarded && user.turn4Role === "track_owner" && !myDriver.data) navigate("/dashboard/track-owner");
+  }, [user, loading, navigate, myDriver.data]);
 
   if (loading || !user) {
     return (

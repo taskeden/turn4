@@ -66,10 +66,24 @@ function CustomTrophyTile({ row }: { row: AwardRow }) {
 export default function TrophyCase({
   badges,
   awards,
+  featuredIds = [],
 }: {
   badges: DriverBadge[];
   awards: AwardRow[];
+  featuredIds?: number[];
 }) {
+  // Sort so featured items appear first
+  const featuredSet = new Set(featuredIds);
+  const sortedBadges = [...badges].sort((a, b) => {
+    const af = featuredSet.has(a.id) ? 0 : 1;
+    const bf = featuredSet.has(b.id) ? 0 : 1;
+    return af - bf;
+  });
+  const sortedAwards = [...awards].sort((a, b) => {
+    const af = featuredSet.has(-(a.award.id)) ? 0 : 1;
+    const bf = featuredSet.has(-(b.award.id)) ? 0 : 1;
+    return af - bf;
+  });
   const isEmpty = badges.length === 0 && awards.length === 0;
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
@@ -84,26 +98,36 @@ export default function TrophyCase({
         </p>
       ) : (
         <div className="space-y-6">
-          {badges.length > 0 && (
+          {sortedBadges.length > 0 && (
             <div>
               <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
                 Achievements
               </p>
               <div className="flex flex-wrap gap-4 sm:gap-5">
-                {badges.map((b) => (
-                  <BadgeHex key={b.id} badge={b} />
+                {sortedBadges.map((b) => (
+                  <div key={b.id} className="relative">
+                    {featuredSet.has(b.id) && (
+                      <span className="absolute -top-1 -right-1 z-10 text-[10px]">⭐</span>
+                    )}
+                    <BadgeHex badge={b} />
+                  </div>
                 ))}
               </div>
             </div>
           )}
-          {awards.length > 0 && (
+          {sortedAwards.length > 0 && (
             <div>
               <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
                 Track Trophies
               </p>
               <div className="flex flex-wrap gap-4 sm:gap-5">
-                {awards.map((a) => (
-                  <CustomTrophyTile key={a.award.id} row={a} />
+                {sortedAwards.map((a) => (
+                  <div key={a.award.id} className="relative">
+                    {featuredSet.has(-(a.award.id)) && (
+                      <span className="absolute -top-1 -right-1 z-10 text-[10px]">⭐</span>
+                    )}
+                    <CustomTrophyTile row={a} />
+                  </div>
                 ))}
               </div>
             </div>

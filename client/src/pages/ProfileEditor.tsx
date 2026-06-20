@@ -1,5 +1,7 @@
+import FeaturedTrophiesSelector from "@/components/FeaturedTrophiesSelector";
 import ImageUpload from "@/components/ImageUpload";
 import RacingCard, { CARD_THEMES, CardTheme } from "@/components/RacingCard";
+import SectionReorder from "@/components/SectionReorder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +31,10 @@ export default function ProfileEditor() {
   const utils = trpc.useUtils();
   const myDriver = trpc.profile.myDriver.useQuery();
   const tracks = trpc.tracks.list.useQuery();
+  const myDriverData = trpc.drivers.getBySlug.useQuery(
+    { slug: myDriver.data?.slug ?? "" },
+    { enabled: !!myDriver.data?.slug },
+  );
 
   const [form, setForm] = useState({
     name: "",
@@ -241,6 +247,26 @@ export default function ProfileEditor() {
           <Button size="lg" className="w-full font-display tracking-wide text-lg" disabled={save.isPending} onClick={submit}>
             {save.isPending ? "Saving…" : "Save Card"}
           </Button>
+
+          {/* Section reorder — only shown once a driver profile exists */}
+          {myDriver.data && (
+            <SectionReorder
+              currentOrder={(() => {
+                try { return JSON.parse(myDriver.data.sectionOrder ?? "") || ["stats","trophies","tabs"]; } catch { return ["stats","trophies","tabs"]; }
+              })()}
+            />
+          )}
+
+          {/* Featured trophies — only shown once a driver profile exists with trophies */}
+          {myDriver.data && myDriverData.data && (
+            <FeaturedTrophiesSelector
+              badges={myDriverData.data.badges}
+              awards={myDriverData.data.awards}
+              currentFeatured={(() => {
+                try { return JSON.parse(myDriver.data.featuredTrophyIds ?? "") || []; } catch { return []; }
+              })()}
+            />
+          )}
         </div>
 
         {/* Live preview */}
