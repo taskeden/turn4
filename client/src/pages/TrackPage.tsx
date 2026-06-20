@@ -2,6 +2,7 @@ import AwardDialog from "@/components/AwardDialog";
 import Countdown from "@/components/Countdown";
 import DriverCard from "@/components/DriverCard";
 import FollowButton from "@/components/FollowButton";
+import Standings from "@/components/Standings";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { TrophyGlyph } from "@/components/TrophyIcon";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatEventDate, storageUrl } from "@/lib/turn4";
 import { TRACK_TYPE_LABELS, type TrackType } from "@shared/turn4";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, Award, CalendarDays, CheckCircle2, Flag, ListChecks, MapPin, Plus, Trophy } from "lucide-react";
+import { ArrowLeft, Award, CalendarDays, CheckCircle2, Crown, Flag, ListChecks, MapPin, Plus, Radio, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useParams } from "wouter";
 
@@ -18,7 +19,15 @@ export default function TrackPage() {
   const { slug } = useParams();
   const { isAuthenticated } = useAuth();
   const utils = trpc.useUtils();
-  const { data, isLoading } = trpc.tracks.getBySlug.useQuery({ slug: slug! }, { enabled: !!slug });
+  const { data, isLoading } = trpc.tracks.getBySlug.useQuery(
+    { slug: slug! },
+    {
+      enabled: !!slug,
+      // Auto-refresh while a race night is live so spectators see updates.
+      refetchInterval: (q) =>
+        (q.state.data?.events?.some((e) => e.status === "live") ? 20000 : false),
+    },
+  );
   const claimTrack = trpc.tracks.claim.useMutation({
     onSuccess: async () => {
       await utils.tracks.getBySlug.invalidate({ slug: slug! });
@@ -27,9 +36,10 @@ export default function TrackPage() {
     },
     onError: (e) => toast.error(e.message),
   });
+  const isLive = Boolean(data?.events?.some((e) => e.status === "live"));
   const results = trpc.results.byTrack.useQuery(
     { trackId: data?.track.id ?? 0 },
-    { enabled: !!data?.track.id },
+    { enabled: !!data?.track.id, refetchInterval: isLive ? 20000 : false },
   );
 
   if (isLoading) {
@@ -70,6 +80,11 @@ export default function TrackPage() {
               <div className="flex items-center gap-2">
                 <h1 className="font-display text-4xl sm:text-5xl tracking-wide">{track.name}</h1>
                 {track.claimed && <CheckCircle2 className="h-5 w-5 text-electric-blue" />}
+                {events.some((e) => e.status === "live") && (
+                  <span className="flex items-center gap-1.5 rounded-full bg-[#E11D2A] px-2.5 py-1 text-white text-xs font-bold uppercase tracking-wider animate-live-pulse">
+                    <span className="h-1.5 w-1.5 rounded-full bg-white" /> Live
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                 <MapPin className="h-4 w-4" />
@@ -105,6 +120,11 @@ export default function TrackPage() {
                       <Award className="mr-1 h-4 w-4" /> Award
                     </Button>
                   </AwardDialog>
+                  <Link href={`/track/${track.slug}/live`}>
+                    <Button className="font-display tracking-wide" style={{ background: "#E11D2A" }}>
+                      <Radio className="mr-1 h-4 w-4" /> Go Live
+                    </Button>
+                  </Link>
                 </>
               )}
             </div>
@@ -133,6 +153,7 @@ export default function TrackPage() {
           <TabsList className="bg-card">
             <TabsTrigger value="events"><CalendarDays className="h-4 w-4 mr-1.5" /> Events</TabsTrigger>
             <TabsTrigger value="results"><ListChecks className="h-4 w-4 mr-1.5" /> Results</TabsTrigger>
+            <TabsTrigger value="standings"><Crown className="h-4 w-4 mr-1.5" /> Standings</TabsTrigger>
             <TabsTrigger value="drivers">Drivers</TabsTrigger>
             <TabsTrigger value="trophies"><Trophy className="h-4 w-4 mr-1.5" /> Trophies</TabsTrigger>
           </TabsList>
@@ -199,6 +220,12 @@ export default function TrackPage() {
             ) : (
               <p className="text-muted-foreground text-center py-8">No results posted yet.</p>
             )}
+          </TabsContent>
+
+          {/* Standings */}
+          <TabsContent value="standings" className="mt-4">
+            <h3 className="font-display text-xl tracking-wide mb-3">Season Points Standings</h3>
+            <Standings trackId={track.id} live={isLive} />
           </TabsContent>
 
           {/* Drivers */}

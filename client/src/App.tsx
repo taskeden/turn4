@@ -14,6 +14,7 @@ import FanDashboard from "./pages/FanDashboard";
 import Feed from "./pages/Feed";
 import Home from "./pages/Home";
 import Leaderboard from "./pages/Leaderboard";
+import LiveResults from "./pages/LiveResults";
 import Onboarding from "./pages/Onboarding";
 import ProfileEditor from "./pages/ProfileEditor";
 import ResultsEntry from "./pages/ResultsEntry";
@@ -42,6 +43,7 @@ function Router() {
         <Route path="/track/new" component={TrackForm} />
         <Route path="/track/:slug" component={TrackPage} />
         <Route path="/track/:slug/results" component={ResultsEntry} />
+        <Route path="/track/:slug/live" component={LiveResults} />
         <Route path="/track/:slug/events/new" component={EventForm} />
         <Route path="/track/:slug/trophies/new" component={TrophyDesigner} />
         <Route path="/feed" component={Feed} />

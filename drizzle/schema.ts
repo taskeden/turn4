@@ -366,3 +366,73 @@ export const comments = mysqlTable(
 
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = typeof comments.$inferInsert;
+
+/** In-app notifications. */
+export const notifications = mysqlTable(
+  "notifications",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull(),
+    type: mysqlEnum("type", [
+      "result_posted",
+      "trophy_earned",
+      "badge_earned",
+      "new_follower",
+      "race_night",
+      "live_results",
+    ]).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    body: varchar("body", { length: 400 }),
+    link: varchar("link", { length: 300 }),
+    read: boolean("read").default(false).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => ({
+    userIdx: index("notifications_user_idx").on(t.userId, t.read),
+    createdIdx: index("notifications_created_idx").on(t.createdAt),
+  }),
+);
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;
+
+/** Event RSVPs — drivers signal they're racing. */
+export const rsvps = mysqlTable(
+  "rsvps",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    eventId: int("eventId").notNull(),
+    userId: int("userId").notNull(),
+    driverId: int("driverId"),
+    status: mysqlEnum("status", ["racing", "interested"]).default("racing").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => ({
+    uniq: uniqueIndex("rsvps_uniq").on(t.eventId, t.userId),
+    eventIdx: index("rsvps_event_idx").on(t.eventId),
+  }),
+);
+
+export type Rsvp = typeof rsvps.$inferSelect;
+export type InsertRsvp = typeof rsvps.$inferInsert;
+
+/** Activity feed items — auto-generated from results, trophies, etc. */
+export const activity = mysqlTable(
+  "activity",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    type: mysqlEnum("type", ["result", "trophy", "badge", "event", "join"]).notNull(),
+    actorDriverId: int("actorDriverId"),
+    trackId: int("trackId"),
+    title: varchar("title", { length: 240 }).notNull(),
+    body: varchar("body", { length: 400 }),
+    link: varchar("link", { length: 300 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => ({
+    createdIdx: index("activity_created_idx").on(t.createdAt),
+  }),
+);
+
+export type Activity = typeof activity.$inferSelect;
+export type InsertActivity = typeof activity.$inferInsert;

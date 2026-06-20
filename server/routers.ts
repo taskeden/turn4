@@ -425,8 +425,115 @@ const resultsRouter = router({
         }
       }
 
+      // Notify followers + feed activity (fire-and-forget, non-blocking on errors).
+      try {
+        await db.notifyFollowers("track", input.trackId, {
+          type: "result_posted",
+          title: `${track.name} posted results`,
+          body: `${input.sessionName}${input.classLabel ? " · " + input.classLabel : ""}`,
+          link: `/track/${track.slug}`,
+        });
+        const winner = input.rows.find((r) => r.finishPos === 1);
+        await db.createActivity({
+          type: "result",
+          trackId: input.trackId,
+          title: `${track.name} — ${input.sessionName}${input.classLabel ? " (" + input.classLabel + ")" : ""}`,
+          body: winner ? `Winner: #${winner.carNumber ?? ""} ${winner.driverName ?? ""}`.trim() : undefined,
+          link: `/track/${track.slug}`,
+        });
+        // Notify matched drivers individually + trophy/badge feed.
+        for (const m of matched) {
+          const d = await db.getDriverById(m.driverId);
+          if (d && d.userId > 0) {
+            await db.createNotification({
+              userId: d.userId,
+              type: "result_posted",
+              title: `Your result is in at ${track.name}`,
+              body: `${input.sessionName}: P${m.finishPos ?? "-"}`,
+              link: `/driver/${d.slug}`,
+            });
+          }
+          if (m.finishPos === 1 && d) {
+            await db.createActivity({
+              type: "result",
+              actorDriverId: d.id,
+              trackId: input.trackId,
+              title: `${d.name} won ${input.sessionName} at ${track.name}! 🏁`,
+              link: `/driver/${d.slug}`,
+            });
+          }
+        }
+      } catch (e) {
+        console.error("[results.submit] notify/activity failed:", e);
+      }
+
       return { ok: true, total: input.rows.length, matched: matchedCount, sessionId, eventId };
     }),
+  /** Start a LIVE session for an event (track owner). Marks event + session live. */
+  goLive: protectedProcedure
+    .input(
+      z.object({
+        trackId: z.number(),
+        eventId: z.number().optional(),
+        eventName: z.string().max(180).optional(),
+        sessionName: z.string().min(1).max(160),
+        classLabel: z.string().max(120).optional(),
+        sessionType: z.enum(["practice", "qualifying", "heat", "feature", "other"]).default("feature"),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const track = await db.getTrackById(input.trackId);
+      if (!track) throw new TRPCError({ code: "NOT_FOUND" });
+      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
+        throw new TRPCError({ code: "FORBIDDEN" });
+      let eventId = input.eventId;
+      if (!eventId) {
+        const ev = await db.createEvent({
+          trackId: input.trackId,
+          createdByUserId: ctx.user.id,
+          name: input.eventName?.trim() || "Live Race Night",
+          startsAt: new Date(),
+          status: "live",
+        });
+        eventId = ev!.id;
+      } else {
+        await db.setEventStatus(eventId, "live");
+      }
+      const sessionId = await db.createRaceSession({
+        eventId,
+        name: input.sessionName,
+        classLabel: input.classLabel,
+        sessionType: input.sessionType,
+      });
+      await db.setSessionStatus(sessionId, "live");
+      // Notify followers a race night is live.
+      try {
+        await db.notifyFollowers("track", input.trackId, {
+          type: "live_results",
+          title: `🔴 ${track.name} is LIVE`,
+          body: `${input.sessionName} is underway — follow along!`,
+          link: `/track/${track.slug}`,
+        });
+      } catch (e) {
+        console.error("[goLive] notify failed:", e);
+      }
+      return { eventId, sessionId };
+    }),
+  /** Mark a live session official and the event completed. */
+  endLive: protectedProcedure
+    .input(z.object({ sessionId: z.number(), eventId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const session = await db.getRaceSessionById(input.sessionId);
+      if (!session) throw new TRPCError({ code: "NOT_FOUND" });
+      const ev = await db.getEventById(input.eventId);
+      const track = ev ? await db.getTrackById(ev.trackId) : undefined;
+      if (!track || (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin"))
+        throw new TRPCError({ code: "FORBIDDEN" });
+      await db.setSessionStatus(input.sessionId, "official");
+      await db.setEventStatus(input.eventId, "completed");
+      return { ok: true };
+    }),
+  liveEvents: publicProcedure.query(() => db.listLiveEvents()),
   byTrack: publicProcedure.input(z.object({ trackId: z.number() })).query(({ input }) => db.listResultsForTrack(input.trackId)),
   byDriver: publicProcedure.input(z.object({ driverId: z.number() })).query(({ input }) => db.listResultsForDriver(input.driverId)),
 });
@@ -474,6 +581,29 @@ const trophiesRouter = router({
         awardedByUserId: ctx.user.id,
         note: input.note,
       });
+      try {
+        const driver = await db.getDriverById(input.driverId);
+        if (driver) {
+          if (driver.userId > 0) {
+            await db.createNotification({
+              userId: driver.userId,
+              type: "trophy_earned",
+              title: `You earned a trophy: ${trophy.name}`,
+              body: input.note ?? `Awarded by ${track?.name ?? "a track"}`,
+              link: `/driver/${driver.slug}`,
+            });
+          }
+          await db.createActivity({
+            type: "trophy",
+            actorDriverId: driver.id,
+            trackId: trophy.trackId,
+            title: `${driver.name} earned the ${trophy.name} trophy! 🏆`,
+            link: `/driver/${driver.slug}`,
+          });
+        }
+      } catch (e) {
+        console.error("[trophies.award] notify failed:", e);
+      }
       return { ok: true };
     }),
 });
@@ -499,6 +629,20 @@ const badgesRouter = router({
         note: input.note,
         awardedByUserId: ctx.user.id,
       });
+      try {
+        const driver = await db.getDriverById(input.driverId);
+        if (driver?.userId && driver.userId > 0) {
+          await db.createNotification({
+            userId: driver.userId,
+            type: "badge_earned",
+            title: "You earned a new badge!",
+            body: input.note ?? undefined,
+            link: `/driver/${driver.slug}`,
+          });
+        }
+      } catch (e) {
+        console.error("[badges.award] notify failed:", e);
+      }
       return { ok: true };
     }),
 });
@@ -506,7 +650,28 @@ const badgesRouter = router({
 const followsRouter = router({
   toggle: protectedProcedure
     .input(z.object({ targetType: z.enum(["driver", "track"]), targetId: z.number() }))
-    .mutation(({ ctx, input }) => db.toggleFollow(ctx.user.id, input.targetType, input.targetId)),
+    .mutation(async ({ ctx, input }) => {
+      const result = await db.toggleFollow(ctx.user.id, input.targetType, input.targetId);
+      // Notify the driver when someone new follows them.
+      if (result.following && input.targetType === "driver") {
+        try {
+          const driver = await db.getDriverById(input.targetId);
+          if (driver && driver.userId > 0 && driver.userId !== ctx.user.id) {
+            const follower = await db.getUserById(ctx.user.id);
+            await db.createNotification({
+              userId: driver.userId,
+              type: "new_follower",
+              title: "You have a new follower",
+              body: `${follower?.displayName ?? follower?.name ?? "Someone"} is now following you.`,
+              link: `/driver/${driver.slug}`,
+            });
+          }
+        } catch (e) {
+          console.error("[follows.toggle] notify failed:", e);
+        }
+      }
+      return result;
+    }),
 });
 
 const feedRouter = router({
@@ -592,6 +757,39 @@ const searchRouter = router({
   query: publicProcedure.input(z.object({ q: z.string().min(1).max(80) })).query(({ input }) => db.searchTracksAndDrivers(input.q)),
 });
 
+const notificationsRouter = router({
+  list: protectedProcedure.query(({ ctx }) => db.listNotifications(ctx.user.id)),
+  unreadCount: protectedProcedure.query(({ ctx }) => db.countUnreadNotifications(ctx.user.id)),
+  markRead: protectedProcedure.mutation(async ({ ctx }) => {
+    await db.markNotificationsRead(ctx.user.id);
+    return { ok: true };
+  }),
+});
+
+const standingsRouter = router({
+  byTrack: publicProcedure
+    .input(z.object({ trackId: z.number(), classLabel: z.string().optional() }))
+    .query(({ input }) => db.getStandings(input.trackId, input.classLabel)),
+  classes: publicProcedure
+    .input(z.object({ trackId: z.number() }))
+    .query(({ input }) => db.getTrackClasses(input.trackId)),
+});
+
+const rsvpRouter = router({
+  toggle: protectedProcedure
+    .input(z.object({ eventId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const driver = await db.getDriverByUserId(ctx.user.id);
+      return db.toggleRsvp(input.eventId, ctx.user.id, driver?.id ?? null);
+    }),
+  list: publicProcedure.input(z.object({ eventId: z.number() })).query(({ input }) => db.listRsvps(input.eventId)),
+  mine: protectedProcedure.input(z.object({ eventId: z.number() })).query(({ ctx, input }) => db.isRsvped(input.eventId, ctx.user.id)),
+});
+
+const activityRouter = router({
+  list: publicProcedure.query(() => db.listActivity(40)),
+});
+
 const statsRouter = router({
   network: publicProcedure.query(() => db.getNetworkStats()),
 });
@@ -617,6 +815,10 @@ export const appRouter = router({
   feed: feedRouter,
   search: searchRouter,
   stats: statsRouter,
+  notifications: notificationsRouter,
+  standings: standingsRouter,
+  rsvp: rsvpRouter,
+  activity: activityRouter,
 });
 
 export type AppRouter = typeof appRouter;

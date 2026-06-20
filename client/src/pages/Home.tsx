@@ -14,6 +14,7 @@ export default function Home() {
   const stats = trpc.stats.network.useQuery();
   const drivers = trpc.drivers.list.useQuery();
   const tracks = trpc.tracks.list.useQuery();
+  const liveEvents = trpc.results.liveEvents.useQuery(undefined, { refetchInterval: 30000 });
 
   const topDrivers = (drivers.data ?? []).slice(0, 6);
   const featuredTracks = (tracks.data ?? []).slice(0, 4);
@@ -71,6 +72,31 @@ export default function Home() {
         drivers={stats.data?.drivers ?? 0}
         nextEventLabel={nextLabel}
       />
+
+      {/* LIVE NOW */}
+      {liveEvents.data && liveEvents.data.length > 0 && (
+        <section className="container pt-8">
+          <div className="rounded-2xl border border-[#E11D2A]/50 bg-card p-5 sm:p-6" style={{ boxShadow: "0 0 30px -10px rgba(225,29,42,0.5)" }}>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="flex items-center gap-1.5 rounded-full bg-[#E11D2A] px-2.5 py-1 text-white text-xs font-bold uppercase tracking-wider animate-live-pulse">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" /> Live Now
+              </span>
+              <h2 className="font-display text-2xl tracking-wide">Racing Right Now</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {liveEvents.data.map(({ event, trackName, trackSlug }) => (
+                <Link key={event.id} href={`/track/${trackSlug}`} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/50 p-4 hover:border-[#E11D2A]/60 transition">
+                  <Flag className="h-6 w-6 text-[#E11D2A]" />
+                  <div>
+                    <div className="font-display text-lg tracking-wide">{event.name}</div>
+                    <div className="text-xs text-muted-foreground">{trackName} · live results updating</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* DRIVERS */}
       <section className="container py-12">

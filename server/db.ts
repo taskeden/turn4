@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
+  activity,
   comments,
   customTrophies,
   driverBadges,
@@ -8,6 +9,8 @@ import {
   drivers,
   events,
   follows,
+  notifications,
+  rsvps,
   InsertComment,
   InsertCustomTrophy,
   InsertDriver,
@@ -621,6 +624,196 @@ export async function searchTracksAndDrivers(q: string) {
     .where(or(like(drivers.name, term), like(drivers.carNumber, term), like(drivers.hometown, term)))
     .limit(10);
   return { tracks: t, drivers: d };
+}
+
+/* ---------------------------- Notifications ----------------------------- */
+
+export async function createNotification(data: {
+  userId: number;
+  type: "result_posted" | "trophy_earned" | "badge_earned" | "new_follower" | "race_night" | "live_results";
+  title: string;
+  body?: string | null;
+  link?: string | null;
+}) {
+  const db = await requireDb();
+  await db.insert(notifications).values({
+    userId: data.userId,
+    type: data.type,
+    title: data.title,
+    body: data.body ?? null,
+    link: data.link ?? null,
+  });
+}
+
+export async function listNotifications(userId: number, limit = 40) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(notifications)
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt))
+    .limit(limit);
+}
+
+export async function countUnreadNotifications(userId: number) {
+  const db = await requireDb();
+  const r = await db
+    .select({ c: sql<number>`count(*)` })
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.read, false)));
+  return Number(r[0]?.c ?? 0);
+}
+
+export async function markNotificationsRead(userId: number) {
+  const db = await requireDb();
+  await db.update(notifications).set({ read: true }).where(eq(notifications.userId, userId));
+}
+
+/** Notify all followers of a driver or track. */
+export async function notifyFollowers(
+  targetType: "driver" | "track",
+  targetId: number,
+  notif: { type: any; title: string; body?: string; link?: string },
+) {
+  const db = await requireDb();
+  const fols = await db
+    .select()
+    .from(follows)
+    .where(and(eq(follows.targetType, targetType), eq(follows.targetId, targetId)));
+  for (const f of fols) {
+    await createNotification({ userId: f.followerUserId, ...notif });
+  }
+  return fols.length;
+}
+
+/* ------------------------------ Activity -------------------------------- */
+
+export async function createActivity(data: {
+  type: "result" | "trophy" | "badge" | "event" | "join";
+  actorDriverId?: number | null;
+  trackId?: number | null;
+  title: string;
+  body?: string | null;
+  link?: string | null;
+}) {
+  const db = await requireDb();
+  await db.insert(activity).values({
+    type: data.type,
+    actorDriverId: data.actorDriverId ?? null,
+    trackId: data.trackId ?? null,
+    title: data.title,
+    body: data.body ?? null,
+    link: data.link ?? null,
+  });
+}
+
+export async function listActivity(limit = 40) {
+  const db = await requireDb();
+  return db.select().from(activity).orderBy(desc(activity.createdAt)).limit(limit);
+}
+
+/* -------------------------------- RSVPs --------------------------------- */
+
+export async function toggleRsvp(eventId: number, userId: number, driverId: number | null) {
+  const db = await requireDb();
+  const existing = await db
+    .select()
+    .from(rsvps)
+    .where(and(eq(rsvps.eventId, eventId), eq(rsvps.userId, userId)))
+    .limit(1);
+  if (existing.length > 0) {
+    await db.delete(rsvps).where(eq(rsvps.id, existing[0].id));
+    return { racing: false };
+  }
+  await db.insert(rsvps).values({ eventId, userId, driverId, status: "racing" });
+  return { racing: true };
+}
+
+export async function listRsvps(eventId: number) {
+  const db = await requireDb();
+  return db
+    .select({ rsvp: rsvps, driver: drivers })
+    .from(rsvps)
+    .leftJoin(drivers, eq(rsvps.driverId, drivers.id))
+    .where(eq(rsvps.eventId, eventId));
+}
+
+export async function isRsvped(eventId: number, userId: number) {
+  const db = await requireDb();
+  const r = await db
+    .select()
+    .from(rsvps)
+    .where(and(eq(rsvps.eventId, eventId), eq(rsvps.userId, userId)))
+    .limit(1);
+  return r.length > 0;
+}
+
+/* ----------------------------- Live sessions ---------------------------- */
+
+export async function getRaceSessionById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(raceSessions).where(eq(raceSessions.id, id)).limit(1);
+  return r[0];
+}
+
+export async function setSessionStatus(id: number, status: "scheduled" | "live" | "official") {
+  const db = await requireDb();
+  await db.update(raceSessions).set({ status }).where(eq(raceSessions.id, id));
+}
+
+export async function setEventStatus(
+  id: number,
+  status: "scheduled" | "live" | "completed" | "cancelled",
+) {
+  const db = await requireDb();
+  await db.update(events).set({ status }).where(eq(events.id, id));
+}
+
+/** Any track currently running a LIVE event. */
+export async function listLiveEvents() {
+  const db = await requireDb();
+  return db
+    .select({ event: events, trackName: tracks.name, trackSlug: tracks.slug })
+    .from(events)
+    .innerJoin(tracks, eq(events.trackId, tracks.id))
+    .where(eq(events.status, "live"))
+    .orderBy(desc(events.startsAt));
+}
+
+/* ---------------------------- Season standings -------------------------- */
+
+/** Points standings for a track, optionally filtered by class label. */
+export async function getStandings(trackId: number, classLabel?: string) {
+  const db = await requireDb();
+  const conditions = [eq(events.trackId, trackId)];
+  if (classLabel) conditions.push(eq(raceSessions.classLabel, classLabel));
+  const rows = await db
+    .select({
+      driverId: results.driverId,
+      driverName: results.driverName,
+      carNumber: results.carNumber,
+      points: sql<number>`COALESCE(SUM(${results.points}),0)`,
+      starts: sql<number>`COUNT(*)`,
+      wins: sql<number>`SUM(CASE WHEN ${results.finishPos} = 1 THEN 1 ELSE 0 END)`,
+    })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(and(...conditions))
+    .groupBy(results.driverId, results.driverName, results.carNumber)
+    .orderBy(sql`SUM(${results.points}) DESC`);
+  return rows;
+}
+
+/** Distinct class labels seen at a track (for standings filter). */
+export async function getTrackClasses(trackId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .selectDistinct({ classLabel: raceSessions.classLabel })
+    .from(raceSessions)
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(eq(events.trackId, trackId));
+  return rows.map((r) => r.classLabel).filter(Boolean) as string[];
 }
 
 /* ------------------------------- Stats ---------------------------------- */

@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import NotificationsBell from "@/components/NotificationsBell";
 import { initials, LOGO_URL, storageUrl } from "@/lib/turn4";
 import { Crown, Flag, Home, LogOut, Search, Trophy, User, Users } from "lucide-react";
 import { ReactNode } from "react";
@@ -73,6 +74,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <Search className="h-5 w-5" />
               </Button>
             </Link>
+            {isAuthenticated && <NotificationsBell />}
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

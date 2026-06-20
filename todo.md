@@ -110,3 +110,30 @@
 - [ ] Set nolan@propix3d.com as ownerEmail for Pro Pix Racing now
 - [ ] "Claim This Track" button on unclaimed track pages for track owners
 - [ ] Admin: easy way to assign ownerEmail to any track via the dashboard
+
+
+## ============ NEXT FEATURE SET (waves) ============
+
+## Wave 1 (ASAP)
+- [x] Live race results: track owner opens a session as LIVE, posts results per heat/feature live, LIVE badge shows on track/event/home
+- [x] Live results auto-update driver stats + standings as posted
+- [x] Notifications: in-app notify when track posts results, trophy/badge earned, new follower, race night live
+- [x] Notifications bell/inbox UI + unread count
+- [x] Driver avatar + cover uploads (UI present) + track banner uploads
+- [x] Import existing avatar/hero images from Supabase (only Nolan's #7 graphic existed; imported)
+- [x] Season standings & points championships per track + per class (points table + class filter)
+
+## Wave 2
+- [ ] Scalable search & filters: by name, car number, state, class (filter chips, debounced)
+- [ ] Follow/feed improvements: follow drivers + tracks; feed surfaces their results, posts, trophies
+- [ ] Auto-generate feed activity items for results/trophies
+- [ ] Event RSVP / "I'm racing this" — drivers signal attendance, shown on event
+
+## Wave 3
+- [ ] Shareable result cards / race recaps — auto-generated podium/win images (server SVG)
+
+## Wave 4
+- [ ] Driver-vs-driver head-to-head & rivalries
+- [ ] Photo/video galleries per event
+- [ ] Track schedules synced to calendar (.ics export)
+- [ ] Admin tools: manage tracks, merge duplicate drivers, moderate feed
