@@ -4,6 +4,8 @@ import DriverCard from "@/components/DriverCard";
 import FollowButton from "@/components/FollowButton";
 import Standings from "@/components/Standings";
 import TrackMembers from "@/components/TrackMembers";
+import ClaimResultButton from "@/components/ClaimResultButton";
+import PendingClaims from "@/components/PendingClaims";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { TrophyGlyph } from "@/components/TrophyIcon";
 import { Button } from "@/components/ui/button";
@@ -241,18 +243,32 @@ export default function TrackPage() {
                 <div className="grid grid-cols-[40px_1fr_auto] gap-2 px-4 py-2 text-[11px] uppercase tracking-widest text-muted-foreground border-b border-border">
                   <span>Pos</span><span>Driver / Event</span><span>Pts</span>
                 </div>
-                {results.data.map((r) => (
+                {results.data.map((r) => {
+                  const claimable = Boolean(r.result.driverId && r.driverAutoCreated && !r.driverClaimed);
+                  return (
                   <div key={r.result.id} className="grid grid-cols-[40px_1fr_auto] gap-2 items-center px-4 py-2.5 border-b border-border/60">
                     <span className="font-display text-lg" style={{ color: (r.result.finishPos ?? 99) <= 3 ? "#FFC21A" : undefined }}>
                       {r.result.finishPos ?? "-"}
                     </span>
                     <span className="min-w-0">
-                      <span className="font-semibold block truncate">#{r.result.carNumber} {r.result.driverName}</span>
+                      <span className="font-semibold block truncate">
+                        {r.driverSlug && !claimable ? (
+                          <Link href={`/driver/${r.driverSlug}`} className="hover:text-primary">#{r.result.carNumber} {r.result.driverName}</Link>
+                        ) : (
+                          <>#{r.result.carNumber} {r.result.driverName}</>
+                        )}
+                      </span>
                       <span className="text-xs text-muted-foreground truncate block">{r.eventName} · {r.classLabel ?? r.sessionName}</span>
                     </span>
-                    <span className="font-score" style={{ color: "#FF5A1F" }}>{r.result.points ?? 0}</span>
+                    <span className="flex items-center gap-2">
+                      {claimable && r.result.driverId && (
+                        <ClaimResultButton trackId={track.id} sourceDriverId={r.result.driverId} />
+                      )}
+                      <span className="font-score" style={{ color: "#FF5A1F" }}>{r.result.points ?? 0}</span>
+                    </span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p className="text-muted-foreground text-center py-8">No results posted yet.</p>
@@ -278,7 +294,8 @@ export default function TrackPage() {
 
           {/* Team management (owner only) */}
           {isOwner && (
-            <TabsContent value="team" className="mt-4">
+            <TabsContent value="team" className="mt-4 space-y-4">
+              <PendingClaims trackId={track.id} autoTrust={(track as any).autoTrustClaims ?? false} />
               <TrackMembers trackId={track.id} isOwner={isOwner} />
             </TabsContent>
           )}

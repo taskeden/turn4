@@ -377,6 +377,10 @@ const resultsRouter = router({
         classLabel: z.string().max(120).optional(),
         sessionType: z.enum(["practice", "qualifying", "heat", "feature", "other"]).default("feature"),
         rows: z.array(resultRowInput).min(1).max(200),
+        // Optional: explicit driverId chosen by the owner for an uncertain row, keyed by row index.
+        confirmedMatches: z.record(z.string(), z.number()).optional(),
+        // When true, auto-create unclaimed cards for unmatched rows (default true).
+        autoCreateMissing: z.boolean().default(true),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -405,25 +409,52 @@ const resultsRouter = router({
         sessionType: input.sessionType,
       });
 
-      // Match each row to a driver and build result inserts.
+      // Smart match each row: confident fuzzy match → link; owner-confirmed → link;
+      // otherwise auto-create a lightweight unclaimed card so no result is orphaned.
       const matched: { driverId: number; finishPos: number | null; points: number | null }[] = [];
       const rows = [] as Parameters<typeof db.insertResults>[0];
       let matchedCount = 0;
-      for (const r of input.rows) {
-        const driver = await db.findDriverForResult(r.carNumber ?? undefined, r.driverName ?? undefined);
-        if (driver) matchedCount += 1;
+      let autoCreatedCount = 0;
+      const confirmed = input.confirmedMatches ?? {};
+      for (let i = 0; i < input.rows.length; i++) {
+        const r = input.rows[i];
+        let driverId: number | null = null;
+        let driverName = r.driverName ?? null;
+        let carNumber = r.carNumber ?? null;
+
+        // 1) Owner explicitly confirmed a driver for this row.
+        if (confirmed[String(i)]) {
+          driverId = confirmed[String(i)];
+        } else {
+          // 2) Fuzzy auto-match; accept only confident (likely/exact) matches automatically.
+          const ranked = await db.rankDriverMatches({ name: r.driverName, carNumber: r.carNumber });
+          if (ranked.length > 0 && ranked[0].score >= 0.72) {
+            driverId = ranked[0].driver.id;
+          }
+        }
+
+        // 3) Still unmatched + has a name → auto-create a lightweight unclaimed card.
+        if (!driverId && input.autoCreateMissing && (driverName || carNumber)) {
+          const created = await db.createAutoDriver(driverName || `#${carNumber}`, carNumber, input.trackId);
+          if (created) { driverId = created.id; autoCreatedCount += 1; }
+        }
+
+        if (driverId) {
+          matchedCount += 1;
+          const d = await db.getDriverById(driverId);
+          driverName = driverName ?? d?.name ?? null;
+          carNumber = carNumber ?? d?.carNumber ?? null;
+          matched.push({ driverId, finishPos: r.finishPos ?? null, points: r.points ?? null });
+        }
         rows.push({
           sessionId,
-          driverId: driver?.id ?? null,
-          driverName: r.driverName ?? driver?.name ?? null,
-          carNumber: r.carNumber ?? driver?.carNumber ?? null,
+          driverId,
+          driverName,
+          carNumber,
           finishPos: r.finishPos ?? null,
           laps: r.laps ?? null,
           points: r.points ?? null,
         });
-        if (driver) {
-          matched.push({ driverId: driver.id, finishPos: r.finishPos ?? null, points: r.points ?? null });
-        }
       }
       await db.insertResults(rows);
 
@@ -492,7 +523,40 @@ const resultsRouter = router({
         console.error("[results.submit] notify/activity failed:", e);
       }
 
-      return { ok: true, total: input.rows.length, matched: matchedCount, sessionId, eventId };
+      return { ok: true, total: input.rows.length, matched: matchedCount, autoCreated: autoCreatedCount, sessionId, eventId };
+    }),
+  /** Preview fuzzy matches for a set of rows before committing (X of Y matched + candidates). */
+  matchPreview: protectedProcedure
+    .input(z.object({ trackId: z.number(), rows: z.array(resultRowInput).min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const canPost = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canPost) throw new TRPCError({ code: "FORBIDDEN" });
+      const { confidenceFromScore } = await import("@shared/turn4");
+      const out = [] as Array<{
+        index: number;
+        driverName: string | null;
+        carNumber: string | null;
+        confidence: string;
+        bestDriverId: number | null;
+        candidates: { driverId: number; name: string; carNumber: string | null; score: number }[];
+      }>;
+      let confident = 0;
+      for (let i = 0; i < input.rows.length; i++) {
+        const r = input.rows[i];
+        const ranked = await db.rankDriverMatches({ name: r.driverName, carNumber: r.carNumber });
+        const top = ranked[0];
+        const confidence = top ? confidenceFromScore(top.score) : "none";
+        if (confidence === "exact" || confidence === "likely") confident += 1;
+        out.push({
+          index: i,
+          driverName: r.driverName ?? null,
+          carNumber: r.carNumber ?? null,
+          confidence,
+          bestDriverId: confidence === "exact" || confidence === "likely" ? top.driver.id : null,
+          candidates: ranked.slice(0, 4).map((m) => ({ driverId: m.driver.id, name: m.driver.name, carNumber: m.driver.carNumber, score: Math.round(m.score * 100) / 100 })),
+        });
+      }
+      return { total: input.rows.length, confident, rows: out };
     }),
   /** Start a LIVE session for an event (track owner). Marks event + session live. */
   goLive: protectedProcedure
@@ -561,6 +625,90 @@ const resultsRouter = router({
   liveEvents: publicProcedure.query(() => db.listLiveEvents()),
   byTrack: publicProcedure.input(z.object({ trackId: z.number() })).query(({ input }) => db.listResultsForTrack(input.trackId)),
   byDriver: publicProcedure.input(z.object({ driverId: z.number() })).query(({ input }) => db.listResultsForDriver(input.driverId)),
+
+  /** A logged-in driver self-claims an unclaimed/auto driver's results at a track. */
+  claim: protectedProcedure
+    .input(z.object({ trackId: z.number(), sourceDriverId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const myDriver = await db.getDriverByUserId(ctx.user.id);
+      if (!myDriver) throw new TRPCError({ code: "BAD_REQUEST", message: "Build your driver card first, then claim." });
+      const source = await db.getDriverById(input.sourceDriverId);
+      if (!source) throw new TRPCError({ code: "NOT_FOUND" });
+      if (source.claimed && source.userId > 0) throw new TRPCError({ code: "BAD_REQUEST", message: "That profile is already claimed." });
+      const track = await db.getTrackById(input.trackId);
+      if (!track) throw new TRPCError({ code: "NOT_FOUND" });
+
+      const claimId = await db.createResultClaim({
+        driverId: myDriver.id,
+        userId: ctx.user.id,
+        trackId: input.trackId,
+        sourceDriverId: input.sourceDriverId,
+        claimName: source.name,
+        claimCarNumber: source.carNumber,
+        status: track.autoTrustClaims ? "approved" : "pending",
+      });
+
+      if (track.autoTrustClaims) {
+        if (claimId) await db.finalizeResultClaim(claimId);
+        return { status: "approved" as const };
+      }
+      // Notify track owner of pending approval.
+      try {
+        if (track.ownerUserId) {
+          await db.createNotification({
+            userId: track.ownerUserId,
+            type: "result_posted",
+            title: "Driver claim needs approval",
+            body: `${myDriver.name} is claiming results for ${source.name} (#${source.carNumber ?? "?"})`,
+            link: `/track/${track.slug}`,
+          });
+        }
+      } catch (e) { console.error("[claim] notify failed", e); }
+      return { status: "pending" as const };
+    }),
+  /** Track owner: list pending claims awaiting approval. */
+  pendingClaims: protectedProcedure
+    .input(z.object({ trackId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      const canSee = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canSee) throw new TRPCError({ code: "FORBIDDEN" });
+      return db.listPendingClaimsForTrack(input.trackId);
+    }),
+  /** Track owner approves or rejects a pending claim. */
+  resolveClaim: protectedProcedure
+    .input(z.object({ claimId: z.number(), approve: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const claim = await db.getResultClaimById(input.claimId);
+      if (!claim) throw new TRPCError({ code: "NOT_FOUND" });
+      const canResolve = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, claim.trackId);
+      if (!canResolve) throw new TRPCError({ code: "FORBIDDEN" });
+      await db.setResultClaimStatus(input.claimId, input.approve ? "approved" : "rejected");
+      if (input.approve) {
+        await db.finalizeResultClaim(input.claimId);
+        // Notify the claimant.
+        try {
+          await db.createNotification({
+            userId: claim.userId,
+            type: "result_posted",
+            title: "Your results claim was approved! 🏁",
+            body: `Results for ${claim.claimName ?? "your car"} are now on your profile.`,
+            link: `/dashboard`,
+          });
+        } catch (e) { console.error("[resolveClaim] notify failed", e); }
+      }
+      return { ok: true };
+    }),
+  /** Toggle a track's auto-trust setting (instant claims, no approval). */
+  setAutoTrust: protectedProcedure
+    .input(z.object({ trackId: z.number(), autoTrust: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const track = await db.getTrackById(input.trackId);
+      if (!track) throw new TRPCError({ code: "NOT_FOUND" });
+      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only the track owner can change this." });
+      await db.updateTrack(input.trackId, { autoTrustClaims: input.autoTrust });
+      return { ok: true };
+    }),
 });
 
 const trophiesRouter = router({
@@ -911,6 +1059,10 @@ const adminRouter = router({
   deleteComment: adminProcedure.input(z.object({ commentId: z.number() })).mutation(async ({ input }) => {
     await db.adminDeleteComment(input.commentId);
     return { ok: true };
+  }),
+  /** Backfill orphaned results at a track through the auto-match/auto-create system. */
+  backfillResults: adminProcedure.input(z.object({ trackId: z.number() })).mutation(async ({ input }) => {
+    return db.backfillTrackResults(input.trackId);
   }),
 });
 

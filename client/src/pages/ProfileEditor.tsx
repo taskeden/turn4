@@ -108,6 +108,7 @@ export default function ProfileEditor() {
     pinnedPhotoIds: null,
     sectionOrder: null,
     claimed: true,
+    autoCreated: false,
     wins: myDriver.data?.wins ?? 0,
     podiums: myDriver.data?.podiums ?? 0,
     starts: myDriver.data?.starts ?? 0,

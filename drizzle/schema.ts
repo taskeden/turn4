@@ -55,6 +55,8 @@ export const tracks = mysqlTable(
     claimed: boolean("claimed").default(false).notNull(),
     // Pre-assigned owner email — auto-linked when a user with this email signs in.
     ownerEmail: varchar("ownerEmail", { length: 320 }),
+    // When true, driver self-claims at this track finalize instantly (no owner approval).
+    autoTrustClaims: boolean("autoTrustClaims").default(false).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
@@ -95,6 +97,8 @@ export const drivers = mysqlTable(
     sectionOrder: text("sectionOrder"),
     // Seed/unclaimed drivers have userId <= 0; claimed once a real user takes them.
     claimed: boolean("claimed").default(false).notNull(),
+    // True for lightweight cards auto-created from a results row (name + car number only).
+    autoCreated: boolean("autoCreated").default(false).notNull(),
     // Aggregate stats (can be denormalized / recomputed later from results).
     wins: int("wins").default(0).notNull(),
     podiums: int("podiums").default(0).notNull(),
@@ -290,6 +294,34 @@ export const results = mysqlTable(
 
 export type Result = typeof results.$inferSelect;
 export type InsertResult = typeof results.$inferInsert;
+
+/** Driver self-claims on result rows, optionally requiring track-owner approval. */
+export const resultClaims = mysqlTable(
+  "result_claims",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    // The driver profile the claimant wants results linked to (their own card).
+    driverId: int("driverId").notNull(),
+    // The user making the claim.
+    userId: int("userId").notNull(),
+    // The track the results belong to (for owner approval routing).
+    trackId: int("trackId").notNull(),
+    // The unclaimed/auto driver whose results are being claimed (source identity).
+    sourceDriverId: int("sourceDriverId"),
+    // Snapshot of what's being claimed for the approval card.
+    claimName: varchar("claimName", { length: 160 }),
+    claimCarNumber: varchar("claimCarNumber", { length: 8 }),
+    status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => ({
+    trackIdx: index("result_claims_track_idx").on(t.trackId, t.status),
+    userIdx: index("result_claims_user_idx").on(t.userId),
+  }),
+);
+
+export type ResultClaim = typeof resultClaims.$inferSelect;
+export type InsertResultClaim = typeof resultClaims.$inferInsert;
 
 /** Follows — fans/anyone follow drivers or tracks. */
 export const follows = mysqlTable(

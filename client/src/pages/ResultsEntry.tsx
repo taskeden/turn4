@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { parseCSV, rowsFromMatrix, type ResultRow as Row } from "@shared/csv";
-import { ArrowLeft, FileUp, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileUp, HelpCircle, Plus, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useParams } from "wouter";
@@ -34,6 +34,9 @@ export default function ResultsEntry() {
   });
   const [rows, setRows] = useState<Row[]>([emptyRow(), emptyRow(), emptyRow()]);
   const [pasteText, setPasteText] = useState("");
+  const [preview, setPreview] = useState<null | { total: number; confident: number; rows: any[] }>(null);
+  const [confirmed, setConfirmed] = useState<Record<string, number>>({});
+  const allDrivers = trpc.drivers.list.useQuery();
 
   const trackId = track.data?.track.id;
   const events = track.data?.events ?? [];
@@ -45,9 +48,26 @@ export default function ResultsEntry() {
         utils.results.byTrack.invalidate({ trackId: trackId! }),
         utils.drivers.list.invalidate(),
       ]);
-      toast.success(`Results posted! ${res.matched}/${res.total} rows linked to driver profiles.`);
+      const created = res.autoCreated ? ` (${res.autoCreated} new cards created)` : "";
+      toast.success(`Results posted! ${res.matched}/${res.total} rows linked${created}.`);
       navigate(`/track/${slug}`);
     },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const cleanedRows = () =>
+    rows
+      .filter((r) => r.carNumber || r.driverName || r.finishPos)
+      .map((r) => ({
+        finishPos: r.finishPos ? Number(r.finishPos) : null,
+        carNumber: r.carNumber || null,
+        driverName: r.driverName || null,
+        laps: r.laps ? Number(r.laps) : null,
+        points: r.points ? Number(r.points) : null,
+      }));
+
+  const matchPreview = trpc.results.matchPreview.useMutation({
+    onSuccess: (res) => { setPreview(res); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -58,18 +78,17 @@ export default function ResultsEntry() {
     toast.success(`Loaded ${parsed.length} rows — review and submit.`);
   };
 
-  const handleSubmit = () => {
-    const cleaned = rows
-      .filter((r) => r.carNumber || r.driverName || r.finishPos)
-      .map((r) => ({
-        finishPos: r.finishPos ? Number(r.finishPos) : null,
-        carNumber: r.carNumber || null,
-        driverName: r.driverName || null,
-        laps: r.laps ? Number(r.laps) : null,
-        points: r.points ? Number(r.points) : null,
-      }));
+  const runPreview = () => {
+    const cleaned = cleanedRows();
     if (cleaned.length === 0) return toast.error("Add at least one result row");
     if (!meta.sessionName.trim()) return toast.error("Name the session (e.g. A-Main Feature)");
+    setConfirmed({});
+    matchPreview.mutate({ trackId: trackId!, rows: cleaned });
+  };
+
+  const handleSubmit = () => {
+    const cleaned = cleanedRows();
+    if (cleaned.length === 0) return toast.error("Add at least one result row");
     submit.mutate({
       trackId: trackId!,
       eventName: meta.eventName || undefined,
@@ -78,6 +97,8 @@ export default function ResultsEntry() {
       classLabel: meta.classLabel || undefined,
       sessionType: meta.sessionType,
       rows: cleaned,
+      confirmedMatches: Object.keys(confirmed).length ? confirmed : undefined,
+      autoCreateMissing: true,
     });
   };
 
@@ -188,9 +209,50 @@ export default function ResultsEntry() {
         ))}
       </div>
 
-      <Button size="lg" className="w-full font-display tracking-wide text-lg" disabled={!trackId || submit.isPending} onClick={handleSubmit}>
-        {submit.isPending ? "Posting…" : "Post Results"}
-      </Button>
+      {!preview ? (
+        <Button size="lg" className="w-full font-display tracking-wide text-lg" disabled={!trackId || matchPreview.isPending} onClick={runPreview}>
+          {matchPreview.isPending ? "Matching…" : "Review Matches"}
+        </Button>
+      ) : (
+        <div className="rounded-2xl border border-primary/40 bg-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-track-green" />
+            <h2 className="font-display text-xl tracking-wide">
+              {preview.confident} of {preview.total} matched automatically
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Confident matches link automatically. Confirm the uncertain ones below, or leave them to
+            auto-create a new unclaimed card the driver can claim later.
+          </p>
+          {preview.rows.filter((r: any) => r.confidence !== "exact" && r.confidence !== "likely").map((r: any) => (
+            <div key={r.index} className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
+              <HelpCircle className="h-4 w-4 text-yellow-500 shrink-0" />
+              <span className="text-sm flex-1 min-w-[120px]">#{r.carNumber ?? "?"} {r.driverName ?? "(no name)"}</span>
+              <Select value={confirmed[String(r.index)] ? String(confirmed[String(r.index)]) : ""} onValueChange={(v) => setConfirmed({ ...confirmed, [String(r.index)]: Number(v) })}>
+                <SelectTrigger className="w-48 h-8"><SelectValue placeholder="Auto-create new card" /></SelectTrigger>
+                <SelectContent>
+                  {r.candidates.map((c: any) => (
+                    <SelectItem key={c.driverId} value={String(c.driverId)}>#{c.carNumber ?? "?"} {c.name} ({Math.round(c.score * 100)}%)</SelectItem>
+                  ))}
+                  {(allDrivers.data ?? []).filter((d) => !r.candidates.some((c: any) => c.driverId === d.id)).map((d) => (
+                    <SelectItem key={d.id} value={String(d.id)}>#{d.carNumber ?? "?"} {d.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ))}
+          {preview.rows.every((r: any) => r.confidence === "exact" || r.confidence === "likely") && (
+            <p className="text-sm text-track-green">All rows matched confidently — ready to post.</p>
+          )}
+          <div className="flex gap-2">
+            <Button variant="outline" className="border-foreground/30" onClick={() => setPreview(null)}>Back to Edit</Button>
+            <Button className="flex-1 font-display tracking-wide" disabled={submit.isPending} onClick={handleSubmit}>
+              {submit.isPending ? "Posting…" : "Confirm & Post Results"}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {events.length > 0 && (
         <p className="text-xs text-muted-foreground mt-3">

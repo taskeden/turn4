@@ -162,3 +162,15 @@
 - [x] Moderate feed: delete posts AND comments
 - [x] Manage users: view all, toggle role (user/admin)
 - [x] All admin endpoints use adminProcedure (owner-only, secure)
+
+## Self-Connecting Race Results System
+- [x] Schema: result_claims table (driverId/userId/trackId/sourceDriverId/status), tracks.autoTrustClaims, drivers.autoCreated
+- [x] Fuzzy-match helper (name normalize + car number, levenshtein) confident vs uncertain + tests
+- [x] Results submit: match preview endpoint (X of Y confident, uncertain rows w/ candidates)
+- [x] Auto-create lightweight unclaimed driver cards for unmatched rows
+- [x] Self-claim procedure: claim source driver's results at a track (relink + recompute stats)
+- [x] Owner approval: pending-claims list, approve/reject; auto-trust setting bypasses approval
+- [x] Self-claim UI ("Is this you?") on track results table
+- [x] Track-owner pending-claims approval UI + auto-trust toggle (Team tab)
+- [x] Backfill existing The Handle results (15 rows: 10 auto-created unclaimed cards, all claimable)
+- [x] Tests for fuzzy match (26 passing); deploy

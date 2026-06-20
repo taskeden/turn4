@@ -22,9 +22,11 @@ import {
   InsertTrack,
   InsertTrophyAward,
   InsertUser,
+  Driver,
   posts,
   raceSessions,
   reactions,
+  resultClaims,
   results,
   tracks,
   trophyAwards,
@@ -343,6 +345,190 @@ export async function findDriverForResult(carNumber?: string | null, name?: stri
   return undefined;
 }
 
+/** Fuzzy-match a result row against all drivers, returning ranked candidates. */
+export async function rankDriverMatches(
+  row: { name?: string | null; carNumber?: string | null },
+): Promise<{ driver: Driver; score: number }[]> {
+  const all = await listDrivers();
+  const { scoreDriverMatch } = await import("@shared/turn4");
+  return all
+    .map((d) => ({ driver: d, score: scoreDriverMatch(row, { name: d.name, carNumber: d.carNumber }) }))
+    .filter((m) => m.score > 0.4)
+    .sort((a, b) => b.score - a.score);
+}
+
+/** Create a lightweight, auto-generated unclaimed driver card from a result row. */
+export async function createAutoDriver(name: string, carNumber: string | null, homeTrackId?: number | null) {
+  const { slugify } = await import("@shared/turn4");
+  const base = slugify(name) || `driver-${carNumber ?? "x"}`;
+  let slug = base;
+  let n = 1;
+  while (await getDriverBySlug(slug)) {
+    slug = `${base}-${n++}`;
+  }
+  // Auto drivers use a negative placeholder userId (unique) until claimed.
+  const placeholderUserId = -Math.floor(Date.now() % 1_000_000) - Math.floor(Math.random() * 1000);
+  return createDriver({
+    userId: placeholderUserId,
+    name,
+    slug,
+    carNumber: carNumber ?? null,
+    homeTrackId: homeTrackId ?? null,
+    claimed: false,
+    autoCreated: true,
+  });
+}
+
+/* --------------------------- Result claims ------------------------------ */
+
+export async function createResultClaim(data: {
+  driverId: number;
+  userId: number;
+  trackId: number;
+  sourceDriverId?: number | null;
+  claimName?: string | null;
+  claimCarNumber?: string | null;
+  status?: "pending" | "approved" | "rejected";
+}) {
+  const db = await requireDb();
+  const r = await db.insert(resultClaims).values({
+    driverId: data.driverId,
+    userId: data.userId,
+    trackId: data.trackId,
+    sourceDriverId: data.sourceDriverId ?? null,
+    claimName: data.claimName ?? null,
+    claimCarNumber: data.claimCarNumber ?? null,
+    status: data.status ?? "pending",
+  }).$returningId();
+  return r[0]?.id;
+}
+
+export async function listPendingClaimsForTrack(trackId: number) {
+  const db = await requireDb();
+  return db
+    .select({ claim: resultClaims, driver: drivers })
+    .from(resultClaims)
+    .leftJoin(drivers, eq(resultClaims.driverId, drivers.id))
+    .where(and(eq(resultClaims.trackId, trackId), eq(resultClaims.status, "pending")))
+    .orderBy(desc(resultClaims.createdAt));
+}
+
+export async function getResultClaimById(id: number) {
+  const db = await requireDb();
+  const r = await db.select().from(resultClaims).where(eq(resultClaims.id, id)).limit(1);
+  return r[0];
+}
+
+export async function setResultClaimStatus(id: number, status: "approved" | "rejected") {
+  const db = await requireDb();
+  await db.update(resultClaims).set({ status }).where(eq(resultClaims.id, id));
+}
+
+/**
+ * Finalize a claim: relink all matching results at the track from the source/auto driver
+ * to the claimant's driver, recompute both drivers' stats, then delete the now-empty auto driver.
+ */
+export async function finalizeResultClaim(claimId: number) {
+  const db = await requireDb();
+  const claim = await getResultClaimById(claimId);
+  if (!claim) return;
+  const targetDriverId = claim.driverId;
+  const sourceDriverId = claim.sourceDriverId;
+
+  // Relink result rows: prefer source driver id; else match by name/car at the track.
+  const sessionRows = await db
+    .select({ id: results.id, sessionId: results.sessionId, driverId: results.driverId, driverName: results.driverName, carNumber: results.carNumber })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(eq(events.trackId, claim.trackId));
+
+  const { normalizeName, normalizeCarNumber } = await import("@shared/turn4");
+  const cn = normalizeName(claim.claimName);
+  const cc = normalizeCarNumber(claim.claimCarNumber);
+  for (const r of sessionRows) {
+    const matchBySource = sourceDriverId && r.driverId === sourceDriverId;
+    const matchByText = !r.driverId || (normalizeName(r.driverName) === cn && (!cc || normalizeCarNumber(r.carNumber) === cc));
+    if (matchBySource || (matchByText && cn && normalizeName(r.driverName) === cn)) {
+      await db.update(results).set({ driverId: targetDriverId }).where(eq(results.id, r.id));
+    }
+  }
+
+  // Recompute stats for the target driver from its linked results (feature sessions only count wins/podiums).
+  await recomputeDriverStats(targetDriverId);
+
+  // If the source was an auto-created card, remove it (its results are now moved).
+  if (sourceDriverId && sourceDriverId !== targetDriverId) {
+    const src = await getDriverById(sourceDriverId);
+    if (src?.autoCreated) {
+      await db.delete(drivers).where(eq(drivers.id, sourceDriverId));
+    } else {
+      await recomputeDriverStats(sourceDriverId);
+    }
+  }
+}
+
+/**
+ * Backfill orphaned (unlinked) result rows for a track: fuzzy-match to existing drivers
+ * where confident, else auto-create a lightweight unclaimed card. Returns counts.
+ */
+export async function backfillTrackResults(trackId: number) {
+  const db = await requireDb();
+  const orphans = await db
+    .select({ id: results.id, driverName: results.driverName, carNumber: results.carNumber })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(and(eq(events.trackId, trackId), sql`${results.driverId} IS NULL`));
+
+  let linked = 0;
+  let created = 0;
+  for (const o of orphans) {
+    let driverId: number | null = null;
+    const ranked = await rankDriverMatches({ name: o.driverName, carNumber: o.carNumber });
+    if (ranked.length > 0 && ranked[0].score >= 0.72) {
+      driverId = ranked[0].driver.id;
+      linked += 1;
+    }
+    if (!driverId && (o.driverName || o.carNumber)) {
+      const made = await createAutoDriver(o.driverName || `#${o.carNumber}`, o.carNumber, trackId);
+      if (made) { driverId = made.id; created += 1; }
+    }
+    if (driverId) {
+      await db.update(results).set({ driverId }).where(eq(results.id, o.id));
+    }
+  }
+
+  // Recompute stats for all drivers with results at the track.
+  const affected = await db
+    .selectDistinct({ driverId: results.driverId })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(and(eq(events.trackId, trackId), sql`${results.driverId} IS NOT NULL`));
+  for (const a of affected) {
+    if (a.driverId) await recomputeDriverStats(a.driverId);
+  }
+  return { processed: orphans.length, linked, created, recomputed: affected.length };
+}
+
+/** Recompute a driver's aggregate stats from their linked result rows. */
+export async function recomputeDriverStats(driverId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select({ finishPos: results.finishPos, points: results.points })
+    .from(results)
+    .where(eq(results.driverId, driverId));
+  let wins = 0, podiums = 0, starts = 0, points = 0;
+  for (const r of rows) {
+    starts += 1;
+    points += r.points ?? 0;
+    if (r.finishPos === 1) wins += 1;
+    if (r.finishPos !== null && r.finishPos <= 3) podiums += 1;
+  }
+  await db.update(drivers).set({ wins, podiums, starts, points }).where(eq(drivers.id, driverId));
+}
+
 export async function incrementDriverStats(
   driverId: number,
   delta: { wins?: number; podiums?: number; starts?: number; points?: number },
@@ -535,10 +721,14 @@ export async function listResultsForTrack(trackId: number, limit = 100) {
       classLabel: raceSessions.classLabel,
       eventName: events.name,
       eventDate: events.startsAt,
+      driverSlug: drivers.slug,
+      driverClaimed: drivers.claimed,
+      driverAutoCreated: drivers.autoCreated,
     })
     .from(results)
     .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
     .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .leftJoin(drivers, eq(results.driverId, drivers.id))
     .where(eq(events.trackId, trackId))
     .orderBy(desc(events.startsAt), results.finishPos)
     .limit(limit);
