@@ -2,6 +2,7 @@ import AwardDialog from "@/components/AwardDialog";
 import Countdown from "@/components/Countdown";
 import DriverCard from "@/components/DriverCard";
 import FollowButton from "@/components/FollowButton";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { TrophyGlyph } from "@/components/TrophyIcon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,12 +10,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatEventDate, storageUrl } from "@/lib/turn4";
 import { TRACK_TYPE_LABELS, type TrackType } from "@shared/turn4";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, Award, CalendarDays, CheckCircle2, ListChecks, MapPin, Plus, Trophy } from "lucide-react";
+import { ArrowLeft, Award, CalendarDays, CheckCircle2, Flag, ListChecks, MapPin, Plus, Trophy } from "lucide-react";
+import { toast } from "sonner";
 import { Link, useParams } from "wouter";
 
 export default function TrackPage() {
   const { slug } = useParams();
+  const { isAuthenticated } = useAuth();
+  const utils = trpc.useUtils();
   const { data, isLoading } = trpc.tracks.getBySlug.useQuery({ slug: slug! }, { enabled: !!slug });
+  const claimTrack = trpc.tracks.claim.useMutation({
+    onSuccess: async () => {
+      await utils.tracks.getBySlug.invalidate({ slug: slug! });
+      await utils.profile.myTracks.invalidate();
+      toast.success("Track claimed! You are now the owner.");
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const results = trpc.results.byTrack.useQuery(
     { trackId: data?.track.id ?? 0 },
     { enabled: !!data?.track.id },
@@ -68,8 +80,19 @@ export default function TrackPage() {
                 {followerCount} followers
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <FollowButton targetType="track" targetId={track.id} initialFollowing={following} />
+              {/* Claim button for tracks with no owner yet */}
+              {!track.ownerUserId && !isOwner && isAuthenticated && (
+                <Button
+                  variant="secondary"
+                  className="font-display tracking-wide"
+                  disabled={claimTrack.isPending}
+                  onClick={() => claimTrack.mutate({ trackId: track.id })}
+                >
+                  <Flag className="mr-1 h-4 w-4" /> Claim This Track
+                </Button>
+              )}
               {isOwner && (
                 <>
                   <Link href={`/track/${track.slug}/results`}>

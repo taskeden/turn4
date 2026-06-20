@@ -103,3 +103,10 @@
 - [ ] Notifications / activity feed for badge/trophy awards
 - [x] "Not Found" and error boundary polish
 - [ ] SEO meta tags (og:image using /api/card/:slug.svg, title, description per page)
+
+## Track Ownership Auto-Pairing
+- [ ] Add ownerEmail column to tracks table (for pre-assigning owner by email)
+- [ ] On login: if user email matches a track's ownerEmail, auto-set ownerUserId + mark claimed + set turn4Role=track_owner
+- [ ] Set nolan@propix3d.com as ownerEmail for Pro Pix Racing now
+- [ ] "Claim This Track" button on unclaimed track pages for track owners
+- [ ] Admin: easy way to assign ownerEmail to any track via the dashboard

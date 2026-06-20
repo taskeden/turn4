@@ -251,6 +251,31 @@ const tracksRouter = router({
         ...(bannerKey ? { bannerKey } : {}),
       });
     }),
+  /** Claim an unclaimed track (no ownerUserId yet). Any logged-in user can claim. */
+  claim: protectedProcedure
+    .input(z.object({ trackId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const track = await db.getTrackById(input.trackId);
+      if (!track) throw new TRPCError({ code: "NOT_FOUND" });
+      if (track.ownerUserId)
+        throw new TRPCError({ code: "BAD_REQUEST", message: "This track has already been claimed" });
+      await db.updateUserProfile(ctx.user.id, { turn4Role: "track_owner", onboarded: true });
+      return db.updateTrack(track.id, { ownerUserId: ctx.user.id, claimed: true });
+    }),
+  /** Admin-only: set the pre-assigned owner email for a track. */
+  setOwnerEmail: protectedProcedure
+    .input(z.object({ trackId: z.number(), email: z.string().email() }))
+    .mutation(async ({ ctx, input }) => {
+      if (ctx.user.role !== "admin")
+        throw new TRPCError({ code: "FORBIDDEN" });
+      return db.updateTrack(input.trackId, { ownerEmail: input.email });
+    }),
+  /** List all tracks with their ownerEmail for admin management. */
+  listWithOwners: protectedProcedure.query(async ({ ctx }) => {
+    if (ctx.user.role !== "admin")
+      throw new TRPCError({ code: "FORBIDDEN" });
+    return db.listTracks();
+  }),
 });
 
 const eventsRouter = router({

@@ -163,6 +163,30 @@ export async function listTracksByOwner(ownerUserId: number) {
   return db.select().from(tracks).where(eq(tracks.ownerUserId, ownerUserId)).orderBy(tracks.name);
 }
 
+/** Find tracks pre-assigned to an email that haven't been linked to a user yet. */
+export async function findUnlinkedTracksByEmail(email: string) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(tracks)
+    .where(and(eq(tracks.ownerEmail, email), sql`${tracks.ownerUserId} IS NULL`))
+    .limit(10);
+}
+
+/** Auto-link a user to any tracks pre-assigned to their email. */
+export async function autoLinkTracksByEmail(userId: number, email: string): Promise<number> {
+  const unlinked = await findUnlinkedTracksByEmail(email);
+  if (unlinked.length === 0) return 0;
+  const db = await requireDb();
+  for (const track of unlinked) {
+    await db
+      .update(tracks)
+      .set({ ownerUserId: userId, claimed: true })
+      .where(eq(tracks.id, track.id));
+  }
+  return unlinked.length;
+}
+
 /* ------------------------------- Drivers -------------------------------- */
 
 export async function listDrivers() {

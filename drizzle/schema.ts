@@ -53,11 +53,14 @@ export const tracks = mysqlTable(
     bannerKey: varchar("bannerKey", { length: 255 }),
     logoKey: varchar("logoKey", { length: 255 }),
     claimed: boolean("claimed").default(false).notNull(),
+    // Pre-assigned owner email — auto-linked when a user with this email signs in.
+    ownerEmail: varchar("ownerEmail", { length: 320 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
   (t) => ({
     ownerIdx: index("tracks_owner_idx").on(t.ownerUserId),
+    ownerEmailIdx: index("tracks_owner_email_idx").on(t.ownerEmail),
   }),
 );
 
