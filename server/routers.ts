@@ -757,12 +757,18 @@ const searchRouter = router({
   query: publicProcedure
     .input(
       z.object({
-        q: z.string().min(1).max(80),
+        q: z.string().max(80).default(""),
         state: z.string().optional(),
         classLabel: z.string().optional(),
       }),
     )
-    .query(({ input }) => db.searchTracksAndDrivers(input.q, { state: input.state, classLabel: input.classLabel })),
+    .query(({ input }) => {
+      // Require at least a query or one filter to avoid dumping the whole DB.
+      if (!input.q.trim() && !input.state && !input.classLabel) {
+        return { tracks: [], drivers: [] };
+      }
+      return db.searchTracksAndDrivers(input.q, { state: input.state, classLabel: input.classLabel });
+    }),
   options: publicProcedure.query(() => db.getFilterOptions()),
 });
 
