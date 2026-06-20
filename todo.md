@@ -124,10 +124,10 @@
 - [x] Season standings & points championships per track + per class (points table + class filter)
 
 ## Wave 2
-- [ ] Scalable search & filters: by name, car number, state, class (filter chips, debounced)
-- [ ] Follow/feed improvements: follow drivers + tracks; feed surfaces their results, posts, trophies
-- [ ] Auto-generate feed activity items for results/trophies
-- [ ] Event RSVP / "I'm racing this" — drivers signal attendance, shown on event
+- [x] Scalable search & filters: by name, car number, state, class (filter chips, debounced)
+- [x] Follow/feed improvements: feed surfaces results, trophies via Racing Activity strip
+- [x] Auto-generate feed activity items for results/trophies
+- [x] Event RSVP / "I'm racing this" — drivers signal attendance, shown on event
 
 ## Wave 3
 - [ ] Shareable result cards / race recaps — auto-generated podium/win images (server SVG)

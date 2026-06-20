@@ -15,6 +15,33 @@ import { ArrowLeft, Award, CalendarDays, CheckCircle2, Crown, Flag, ListChecks, 
 import { toast } from "sonner";
 import { Link, useParams } from "wouter";
 
+function RsvpButton({ eventId }: { eventId: number }) {
+  const { isAuthenticated } = useAuth();
+  const utils = trpc.useUtils();
+  const mine = trpc.rsvp.mine.useQuery({ eventId }, { enabled: isAuthenticated });
+  const list = trpc.rsvp.list.useQuery({ eventId });
+  const toggle = trpc.rsvp.toggle.useMutation({
+    onSuccess: async () => {
+      await Promise.all([utils.rsvp.mine.invalidate({ eventId }), utils.rsvp.list.invalidate({ eventId })]);
+    },
+  });
+  const count = list.data?.length ?? 0;
+  const racing = mine.data ?? false;
+  if (!isAuthenticated) {
+    return <span className="text-xs text-muted-foreground">{count} racing</span>;
+  }
+  return (
+    <button
+      onClick={() => toggle.mutate({ eventId })}
+      className={`text-xs font-semibold rounded-full px-3 py-1.5 transition ${
+        racing ? "bg-track-green/20 text-track-green" : "bg-secondary text-foreground/70 hover:text-foreground"
+      }`}
+    >
+      {racing ? "✓ I'm Racing" : "I'm Racing This"}{count > 0 ? ` · ${count}` : ""}
+    </button>
+  );
+}
+
 export default function TrackPage() {
   const { slug } = useParams();
   const { isAuthenticated } = useAuth();
@@ -185,7 +212,10 @@ export default function TrackPage() {
                             {e.entryDetails && <div className="text-xs text-muted-foreground mt-1">{e.entryDetails}</div>}
                           </div>
                           {!past && (
-                            <span className="text-xs h-fit rounded-full bg-primary/20 text-primary px-2 py-1 font-semibold uppercase">Upcoming</span>
+                            <div className="flex flex-col items-end gap-2">
+                              <span className="text-xs h-fit rounded-full bg-primary/20 text-primary px-2 py-1 font-semibold uppercase">Upcoming</span>
+                              <RsvpButton eventId={e.id} />
+                            </div>
                           )}
                         </div>
                       </div>

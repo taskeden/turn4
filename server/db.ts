@@ -610,20 +610,57 @@ export async function countCommentsForPosts(postIds: number[]) {
 
 /* ------------------------------- Search --------------------------------- */
 
-export async function searchTracksAndDrivers(q: string) {
+export async function searchTracksAndDrivers(q: string, filters?: { state?: string; classLabel?: string }) {
   const db = await requireDb();
   const term = `%${q}%`;
-  const t = await db
-    .select()
-    .from(tracks)
-    .where(or(like(tracks.name, term), like(tracks.city, term), like(tracks.state, term)))
-    .limit(10);
-  const d = await db
-    .select()
-    .from(drivers)
-    .where(or(like(drivers.name, term), like(drivers.carNumber, term), like(drivers.hometown, term)))
-    .limit(10);
+  const hasQuery = q.trim().length > 0;
+
+  // Drivers
+  const driverConds = [];
+  if (hasQuery) driverConds.push(or(like(drivers.name, term), like(drivers.carNumber, term), like(drivers.hometown, term)));
+  if (filters?.state) driverConds.push(like(drivers.hometown, `%${filters.state}%`));
+  let d = await db.select().from(drivers).where(driverConds.length ? and(...driverConds) : undefined).limit(30);
+
+  // If filtering by class, restrict drivers to those who raced that class.
+  if (filters?.classLabel) {
+    const classDrivers = await db
+      .selectDistinct({ driverId: results.driverId })
+      .from(results)
+      .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+      .where(eq(raceSessions.classLabel, filters.classLabel));
+    const ids = new Set(classDrivers.map((r) => r.driverId));
+    d = d.filter((dr) => ids.has(dr.id));
+  }
+
+  // Tracks
+  const trackConds = [];
+  if (hasQuery) trackConds.push(or(like(tracks.name, term), like(tracks.city, term), like(tracks.state, term)));
+  if (filters?.state) trackConds.push(eq(tracks.state, filters.state));
+  let t = await db.select().from(tracks).where(trackConds.length ? and(...trackConds) : undefined).limit(30);
+
+  // Class filter also narrows tracks to those that ran that class.
+  if (filters?.classLabel) {
+    const classTracks = await db
+      .selectDistinct({ trackId: events.trackId })
+      .from(raceSessions)
+      .innerJoin(events, eq(raceSessions.eventId, events.id))
+      .where(eq(raceSessions.classLabel, filters.classLabel));
+    const tIds = new Set(classTracks.map((r) => r.trackId));
+    t = t.filter((tr) => tIds.has(tr.id));
+  }
+
   return { tracks: t, drivers: d };
+}
+
+/** Distinct states across tracks + driver hometowns for filter options. */
+export async function getFilterOptions() {
+  const db = await requireDb();
+  const trackStates = await db.selectDistinct({ state: tracks.state }).from(tracks);
+  const classes = await db.selectDistinct({ classLabel: raceSessions.classLabel }).from(raceSessions);
+  return {
+    states: trackStates.map((r) => r.state).filter(Boolean) as string[],
+    classes: classes.map((r) => r.classLabel).filter(Boolean) as string[],
+  };
 }
 
 /* ---------------------------- Notifications ----------------------------- */
@@ -710,6 +747,24 @@ export async function createActivity(data: {
 export async function listActivity(limit = 40) {
   const db = await requireDb();
   return db.select().from(activity).orderBy(desc(activity.createdAt)).limit(limit);
+}
+
+/** Activity filtered to the drivers + tracks a user follows. */
+export async function listFollowingActivity(userId: number, limit = 40) {
+  const db = await requireDb();
+  const fols = await db.select().from(follows).where(eq(follows.followerUserId, userId));
+  const driverIds = fols.filter((f) => f.targetType === "driver").map((f) => f.targetId);
+  const trackIds = fols.filter((f) => f.targetType === "track").map((f) => f.targetId);
+  if (driverIds.length === 0 && trackIds.length === 0) return [];
+  const conds = [];
+  if (driverIds.length) conds.push(inArray(activity.actorDriverId, driverIds));
+  if (trackIds.length) conds.push(inArray(activity.trackId, trackIds));
+  return db
+    .select()
+    .from(activity)
+    .where(conds.length === 1 ? conds[0] : or(...conds))
+    .orderBy(desc(activity.createdAt))
+    .limit(limit);
 }
 
 /* -------------------------------- RSVPs --------------------------------- */

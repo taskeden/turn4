@@ -754,7 +754,16 @@ const feedRouter = router({
 });
 
 const searchRouter = router({
-  query: publicProcedure.input(z.object({ q: z.string().min(1).max(80) })).query(({ input }) => db.searchTracksAndDrivers(input.q)),
+  query: publicProcedure
+    .input(
+      z.object({
+        q: z.string().min(1).max(80),
+        state: z.string().optional(),
+        classLabel: z.string().optional(),
+      }),
+    )
+    .query(({ input }) => db.searchTracksAndDrivers(input.q, { state: input.state, classLabel: input.classLabel })),
+  options: publicProcedure.query(() => db.getFilterOptions()),
 });
 
 const notificationsRouter = router({
@@ -788,6 +797,45 @@ const rsvpRouter = router({
 
 const activityRouter = router({
   list: publicProcedure.query(() => db.listActivity(40)),
+  // Personalized: activity only from drivers/tracks the user follows.
+  following: protectedProcedure.query(async ({ ctx }) => {
+    const items = await db.listFollowingActivity(ctx.user.id, 40);
+    const driverIds = Array.from(new Set(items.map((a) => a.actorDriverId).filter(Boolean) as number[]));
+    const trackIds = Array.from(new Set(items.map((a) => a.trackId).filter(Boolean) as number[]));
+    const [drivers, tracksList] = await Promise.all([
+      db.getDriversByIds(driverIds),
+      db.getTracksByIds(trackIds),
+    ]);
+    const driverMap = new Map(drivers.map((d) => [d.id, d]));
+    const trackMap = new Map(tracksList.map((t) => [t.id, t]));
+    return items.map((a) => ({
+      activity: a,
+      driverName: a.actorDriverId ? driverMap.get(a.actorDriverId)?.name ?? null : null,
+      driverAccent: a.actorDriverId ? driverMap.get(a.actorDriverId)?.accentColor ?? null : null,
+      trackName: a.trackId ? trackMap.get(a.trackId)?.name ?? null : null,
+    }));
+  }),
+  // Enriched activity with actor driver info for the feed.
+  feed: publicProcedure.query(async () => {
+    const items = await db.listActivity(40);
+    const driverIds = Array.from(
+      new Set(items.map((a) => a.actorDriverId).filter(Boolean) as number[]),
+    );
+    const trackIds = Array.from(new Set(items.map((a) => a.trackId).filter(Boolean) as number[]));
+    const [drivers, tracksList] = await Promise.all([
+      db.getDriversByIds(driverIds),
+      db.getTracksByIds(trackIds),
+    ]);
+    const driverMap = new Map(drivers.map((d) => [d.id, d]));
+    const trackMap = new Map(tracksList.map((t) => [t.id, t]));
+    return items.map((a) => ({
+      activity: a,
+      driverName: a.actorDriverId ? driverMap.get(a.actorDriverId)?.name ?? null : null,
+      driverAvatar: a.actorDriverId ? driverMap.get(a.actorDriverId)?.avatarKey ?? null : null,
+      driverAccent: a.actorDriverId ? driverMap.get(a.actorDriverId)?.accentColor ?? null : null,
+      trackName: a.trackId ? trackMap.get(a.trackId)?.name ?? null : null,
+    }));
+  }),
 });
 
 const statsRouter = router({

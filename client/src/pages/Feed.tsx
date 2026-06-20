@@ -8,7 +8,8 @@ import { getLoginUrl } from "@/const";
 import { initials, storageUrl, timeAgo } from "@/lib/turn4";
 import { REACTION_EMOJI, type ReactionType } from "@shared/turn4";
 import { trpc } from "@/lib/trpc";
-import { MessageCircle, Send } from "lucide-react";
+import { Flag, MessageCircle, Send, Trophy } from "lucide-react";
+import { Link } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -57,6 +58,50 @@ function CommentThread({ postId }: { postId: number }) {
   );
 }
 
+function RacingActivity() {
+  const { isAuthenticated } = useAuth();
+  const [tab, setTab] = useState<"all" | "following">("all");
+  const all = trpc.activity.feed.useQuery();
+  const following = trpc.activity.following.useQuery(undefined, { enabled: isAuthenticated && tab === "following" });
+  const data = tab === "following" ? following.data : all.data;
+  if ((!all.data || all.data.length === 0) && !isAuthenticated) return null;
+  return (
+    <div className="mb-6">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-xs uppercase tracking-widest text-muted-foreground">Racing Activity</h2>
+        {isAuthenticated && (
+          <div className="flex gap-1 text-xs">
+            <button onClick={() => setTab("all")} className={`px-2 py-1 rounded-full ${tab === "all" ? "bg-primary/20 text-primary" : "text-muted-foreground"}`}>All</button>
+            <button onClick={() => setTab("following")} className={`px-2 py-1 rounded-full ${tab === "following" ? "bg-primary/20 text-primary" : "text-muted-foreground"}`}>Following</button>
+          </div>
+        )}
+      </div>
+      {tab === "following" && (!data || data.length === 0) ? (
+        <p className="text-sm text-muted-foreground py-2">Follow drivers and tracks to see their racing activity here.</p>
+      ) : (
+      <div className="space-y-2">
+        {(data ?? []).slice(0, 6).map((a) => {
+          const Icon = a.activity.type === "trophy" ? Trophy : Flag;
+          const color = a.activity.type === "trophy" ? "#FFC21A" : a.driverAccent || "#FF5A1F";
+          const body = (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 px-4 py-2.5">
+              <Icon className="h-4 w-4 shrink-0" style={{ color }} />
+              <span className="text-sm flex-1 min-w-0 truncate">{a.activity.title}</span>
+              <span className="text-[10px] text-muted-foreground shrink-0">{timeAgo(a.activity.createdAt)}</span>
+            </div>
+          );
+          return a.activity.link ? (
+            <Link key={a.activity.id} href={a.activity.link} className="block hover:opacity-80 transition">{body}</Link>
+          ) : (
+            <div key={a.activity.id}>{body}</div>
+          );
+        })}
+      </div>
+      )}
+    </div>
+  );
+}
+
 export default function Feed() {
   const { user, isAuthenticated } = useAuth();
   const utils = trpc.useUtils();
@@ -85,6 +130,8 @@ export default function Feed() {
         <p className="text-primary font-semibold uppercase tracking-widest text-xs">The Community</p>
         <h1 className="font-display text-4xl tracking-wide">Feed</h1>
       </div>
+
+      <RacingActivity />
 
       {/* Composer */}
       {isAuthenticated ? (
