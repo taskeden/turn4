@@ -80,10 +80,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.lastSignedIn = user.lastSignedIn;
       updateSet.lastSignedIn = user.lastSignedIn;
     }
+    const emailIsAdmin = user.email ? ENV.adminEmails.includes(user.email.toLowerCase()) : false;
     if (user.role !== undefined) {
       values.role = user.role;
       updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
+    } else if (user.openId === ENV.ownerOpenId || emailIsAdmin) {
       values.role = "admin";
       updateSet.role = "admin";
     }
@@ -960,6 +961,101 @@ export async function getTrackClasses(trackId: number) {
 }
 
 /* ------------------------------- Stats ---------------------------------- */
+
+/* ------------------------------- Admin ---------------------------------- */
+
+export async function getAdminStats() {
+  const db = await requireDb();
+  const [u, d, t, e, p] = await Promise.all([
+    db.select({ c: sql<number>`count(*)` }).from(users),
+    db.select({ c: sql<number>`count(*)` }).from(drivers),
+    db.select({ c: sql<number>`count(*)` }).from(tracks),
+    db.select({ c: sql<number>`count(*)` }).from(events),
+    db.select({ c: sql<number>`count(*)` }).from(posts),
+  ]);
+  return {
+    users: Number(u[0]?.c ?? 0),
+    drivers: Number(d[0]?.c ?? 0),
+    tracks: Number(t[0]?.c ?? 0),
+    events: Number(e[0]?.c ?? 0),
+    posts: Number(p[0]?.c ?? 0),
+  };
+}
+
+export async function listAllUsers() {
+  const db = await requireDb();
+  return db.select().from(users).orderBy(desc(users.createdAt)).limit(500);
+}
+
+export async function setUserRole(userId: number, role: "user" | "admin") {
+  const db = await requireDb();
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+}
+
+export async function adminDeleteTrack(trackId: number) {
+  const db = await requireDb();
+  // Clean up dependent rows to avoid orphans.
+  const evs = await db.select({ id: events.id }).from(events).where(eq(events.trackId, trackId));
+  for (const ev of evs) {
+    const sess = await db.select({ id: raceSessions.id }).from(raceSessions).where(eq(raceSessions.eventId, ev.id));
+    for (const s of sess) {
+      await db.delete(results).where(eq(results.sessionId, s.id));
+    }
+    await db.delete(raceSessions).where(eq(raceSessions.eventId, ev.id));
+  }
+  await db.delete(events).where(eq(events.trackId, trackId));
+  await db.delete(customTrophies).where(eq(customTrophies.trackId, trackId));
+  await db.delete(trackMembers).where(eq(trackMembers.trackId, trackId));
+  await db.delete(tracks).where(eq(tracks.id, trackId));
+}
+
+export async function adminUpdateDriver(driverId: number, patch: Partial<InsertDriver>) {
+  const db = await requireDb();
+  await db.update(drivers).set(patch).where(eq(drivers.id, driverId));
+}
+
+export async function adminDeleteDriver(driverId: number) {
+  const db = await requireDb();
+  await db.delete(driverBadges).where(eq(driverBadges.driverId, driverId));
+  await db.delete(driverPhotos).where(eq(driverPhotos.driverId, driverId));
+  await db.delete(trophyAwards).where(eq(trophyAwards.driverId, driverId));
+  await db.delete(drivers).where(eq(drivers.id, driverId));
+}
+
+/** Merge duplicate driver: move badges/awards/results from source to target, delete source. */
+export async function adminMergeDrivers(sourceId: number, targetId: number) {
+  const db = await requireDb();
+  await db.update(results).set({ driverId: targetId }).where(eq(results.driverId, sourceId));
+  await db.update(trophyAwards).set({ driverId: targetId }).where(eq(trophyAwards.driverId, sourceId));
+  // Badges have a unique (driverId,badgeKey); move only those not already on target.
+  const srcBadges = await db.select().from(driverBadges).where(eq(driverBadges.driverId, sourceId));
+  const tgtBadges = await db.select().from(driverBadges).where(eq(driverBadges.driverId, targetId));
+  const tgtKeys = new Set(tgtBadges.map((b) => b.badgeKey));
+  for (const b of srcBadges) {
+    if (!tgtKeys.has(b.badgeKey)) {
+      await db.update(driverBadges).set({ driverId: targetId }).where(eq(driverBadges.id, b.id));
+    } else {
+      await db.delete(driverBadges).where(eq(driverBadges.id, b.id));
+    }
+  }
+  await db.update(driverPhotos).set({ driverId: targetId }).where(eq(driverPhotos.driverId, sourceId));
+  await db.delete(drivers).where(eq(drivers.id, sourceId));
+}
+
+export async function adminDeleteComment(commentId: number) {
+  const db = await requireDb();
+  await db.delete(comments).where(eq(comments.id, commentId));
+}
+
+export async function listRecentComments(limit = 50) {
+  const db = await requireDb();
+  return db
+    .select({ comment: comments, authorName: users.displayName, authorRealName: users.name })
+    .from(comments)
+    .leftJoin(users, eq(comments.userId, users.id))
+    .orderBy(desc(comments.createdAt))
+    .limit(limit);
+}
 
 export async function getNetworkStats() {
   const db = await requireDb();

@@ -7,7 +7,7 @@ import * as db from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { storagePut } from "./storage";
 import { systemRouter } from "./_core/systemRouter";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 
 /* -------------------------- helpers -------------------------- */
 
@@ -873,6 +873,47 @@ const statsRouter = router({
   network: publicProcedure.query(() => db.getNetworkStats()),
 });
 
+const adminRouter = router({
+  stats: adminProcedure.query(() => db.getAdminStats()),
+  users: adminProcedure.query(() => db.listAllUsers()),
+  setUserRole: adminProcedure
+    .input(z.object({ userId: z.number(), role: z.enum(["user", "admin"]) }))
+    .mutation(async ({ input }) => {
+      await db.setUserRole(input.userId, input.role);
+      return { ok: true };
+    }),
+  deleteTrack: adminProcedure.input(z.object({ trackId: z.number() })).mutation(async ({ input }) => {
+    await db.adminDeleteTrack(input.trackId);
+    return { ok: true };
+  }),
+  updateDriver: adminProcedure
+    .input(z.object({ driverId: z.number(), name: z.string().optional(), carNumber: z.string().optional(), hometown: z.string().optional() }))
+    .mutation(async ({ input }) => {
+      await db.adminUpdateDriver(input.driverId, {
+        ...(input.name ? { name: input.name } : {}),
+        ...(input.carNumber !== undefined ? { carNumber: input.carNumber } : {}),
+        ...(input.hometown !== undefined ? { hometown: input.hometown } : {}),
+      });
+      return { ok: true };
+    }),
+  deleteDriver: adminProcedure.input(z.object({ driverId: z.number() })).mutation(async ({ input }) => {
+    await db.adminDeleteDriver(input.driverId);
+    return { ok: true };
+  }),
+  mergeDrivers: adminProcedure
+    .input(z.object({ sourceId: z.number(), targetId: z.number() }))
+    .mutation(async ({ input }) => {
+      if (input.sourceId === input.targetId) throw new TRPCError({ code: "BAD_REQUEST", message: "Pick two different drivers" });
+      await db.adminMergeDrivers(input.sourceId, input.targetId);
+      return { ok: true };
+    }),
+  comments: adminProcedure.query(() => db.listRecentComments(60)),
+  deleteComment: adminProcedure.input(z.object({ commentId: z.number() })).mutation(async ({ input }) => {
+    await db.adminDeleteComment(input.commentId);
+    return { ok: true };
+  }),
+});
+
 export const appRouter = router({
   system: systemRouter,
   auth: router({
@@ -894,6 +935,7 @@ export const appRouter = router({
   feed: feedRouter,
   search: searchRouter,
   stats: statsRouter,
+  admin: adminRouter,
   notifications: notificationsRouter,
   standings: standingsRouter,
   rsvp: rsvpRouter,

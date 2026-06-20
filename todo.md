@@ -153,3 +153,12 @@
 - [x] Build/Claim driver card + Add track CTAs both present for any user
 - [x] Onboarding clarifies you can race AND run a track from one account
 - [x] My Garage exposes both contexts; per-track quick actions (Go Live/Results/Event/Trophy) inline
+
+## Owner Control Center (site admin)
+- [x] Set nolan@propix3d.com as admin (+ demotteglass + n.mckim11); ADMIN_EMAILS allowlist grants admin on every login
+- [x] Admin overview stats: users, drivers, tracks, events, posts counts
+- [x] Manage tracks: assign owner email, delete track (cascades events/results/trophies)
+- [x] Manage drivers: edit (name/car#/hometown), delete + merge duplicates (moves results/trophies/badges)
+- [x] Moderate feed: delete posts AND comments
+- [x] Manage users: view all, toggle role (user/admin)
+- [x] All admin endpoints use adminProcedure (owner-only, secure)
