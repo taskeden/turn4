@@ -64,7 +64,7 @@ const profileRouter = router({
       });
     }),
   myDriver: protectedProcedure.query(({ ctx }) => db.getDriverByUserId(ctx.user.id)),
-  myTracks: protectedProcedure.query(({ ctx }) => db.listTracksByOwner(ctx.user.id)),
+  myTracks: protectedProcedure.query(({ ctx }) => db.listTracksForUser(ctx.user.id)),
 });
 
 const driversRouter = router({
@@ -194,7 +194,9 @@ const tracksRouter = router({
       db.countFollowers("track", track.id),
     ]);
     const following = ctx.user ? await db.isFollowing(ctx.user.id, "track", track.id) : false;
-    const isOwner = Boolean(ctx.user && track.ownerUserId === ctx.user.id);
+    const isOwner = ctx.user
+      ? (ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, track.id))
+      : false;
     return { track, events, roster, trophies, followerCount, following, isOwner };
   }),
   create: protectedProcedure
@@ -239,8 +241,8 @@ const tracksRouter = router({
     .mutation(async ({ ctx, input }) => {
       const track = await db.getTrackById(input.id);
       if (!track) throw new TRPCError({ code: "NOT_FOUND" });
-      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canEdit = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.id);
+      if (!canEdit) throw new TRPCError({ code: "FORBIDDEN" });
       const bannerKey = await maybeUploadDataUrl(input.banner);
       return db.updateTrack(input.id, {
         ...(input.name ? { name: input.name } : {}),
@@ -261,6 +263,29 @@ const tracksRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "This track has already been claimed" });
       await db.updateUserProfile(ctx.user.id, { turn4Role: "track_owner", onboarded: true });
       return db.updateTrack(track.id, { ownerUserId: ctx.user.id, claimed: true });
+    }),
+  /** List members of a track (owner + all invited members). */
+  members: publicProcedure
+    .input(z.object({ trackId: z.number() }))
+    .query(({ input }) => db.listTrackMembers(input.trackId)),
+  /** Invite a co-owner/promoter/staff to a track by email. */
+  invite: protectedProcedure
+    .input(z.object({ trackId: z.number(), email: z.string().email(), role: z.enum(["owner", "promoter", "staff"]) }))
+    .mutation(async ({ ctx, input }) => {
+      const canInvite = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canInvite) throw new TRPCError({ code: "FORBIDDEN" });
+      return db.inviteTrackMember({ trackId: input.trackId, inviteEmail: input.email, role: input.role });
+    }),
+  /** Remove a member from a track (owner-only or admin). */
+  removeMember: protectedProcedure
+    .input(z.object({ memberId: z.number(), trackId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const track = await db.getTrackById(input.trackId);
+      if (!track) throw new TRPCError({ code: "NOT_FOUND" });
+      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only the track owner can remove members" });
+      await db.removeTrackMember(input.memberId);
+      return { ok: true };
     }),
   /** Admin-only: set the pre-assigned owner email for a track. */
   setOwnerEmail: protectedProcedure
@@ -292,8 +317,8 @@ const eventsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const track = await db.getTrackById(input.trackId);
       if (!track) throw new TRPCError({ code: "NOT_FOUND" });
-      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canEvent = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canEvent) throw new TRPCError({ code: "FORBIDDEN" });
       return db.createEvent({
         trackId: input.trackId,
         createdByUserId: ctx.user.id,
@@ -318,8 +343,8 @@ const eventsRouter = router({
       const ev = await db.getEventById(input.id);
       if (!ev) throw new TRPCError({ code: "NOT_FOUND" });
       const track = await db.getTrackById(ev.trackId);
-      if (track?.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canUpdateEvent = ctx.user.role === "admin" || (track ? await db.isTrackMember(ctx.user.id, track.id) : false);
+      if (!canUpdateEvent) throw new TRPCError({ code: "FORBIDDEN" });
       return db.updateEvent(input.id, {
         ...(input.name ? { name: input.name } : {}),
         ...(input.startsAt ? { startsAt: new Date(input.startsAt) } : {}),
@@ -357,8 +382,8 @@ const resultsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const track = await db.getTrackById(input.trackId);
       if (!track) throw new TRPCError({ code: "NOT_FOUND" });
-      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN", message: "Only the track owner can post results" });
+      const canPost = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canPost) throw new TRPCError({ code: "FORBIDDEN", message: "Only track members can post results" });
 
       // Resolve or create the event.
       let eventId = input.eventId;
@@ -484,8 +509,8 @@ const resultsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const track = await db.getTrackById(input.trackId);
       if (!track) throw new TRPCError({ code: "NOT_FOUND" });
-      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canLive = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canLive) throw new TRPCError({ code: "FORBIDDEN" });
       let eventId = input.eventId;
       if (!eventId) {
         const ev = await db.createEvent({
@@ -527,8 +552,8 @@ const resultsRouter = router({
       if (!session) throw new TRPCError({ code: "NOT_FOUND" });
       const ev = await db.getEventById(input.eventId);
       const track = ev ? await db.getTrackById(ev.trackId) : undefined;
-      if (!track || (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin"))
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canEnd = ctx.user.role === "admin" || (track ? await db.isTrackMember(ctx.user.id, track.id) : false);
+      if (!track || !canEnd) throw new TRPCError({ code: "FORBIDDEN" });
       await db.setSessionStatus(input.sessionId, "official");
       await db.setEventStatus(input.eventId, "completed");
       return { ok: true };
@@ -554,8 +579,8 @@ const trophiesRouter = router({
     .mutation(async ({ ctx, input }) => {
       const track = await db.getTrackById(input.trackId);
       if (!track) throw new TRPCError({ code: "NOT_FOUND" });
-      if (track.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canTrophy = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, input.trackId);
+      if (!canTrophy) throw new TRPCError({ code: "FORBIDDEN" });
       return db.createCustomTrophy({
         trackId: input.trackId,
         createdByUserId: ctx.user.id,
@@ -572,8 +597,8 @@ const trophiesRouter = router({
       const trophy = await db.getCustomTrophyById(input.trophyId);
       if (!trophy) throw new TRPCError({ code: "NOT_FOUND" });
       const track = await db.getTrackById(trophy.trackId);
-      if (track?.ownerUserId !== ctx.user.id && ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN" });
+      const canAward = ctx.user.role === "admin" || (track ? await db.isTrackMember(ctx.user.id, track.id) : false);
+      if (!canAward) throw new TRPCError({ code: "FORBIDDEN" });
       await db.awardTrophy({
         trophyId: input.trophyId,
         driverId: input.driverId,

@@ -367,6 +367,30 @@ export const comments = mysqlTable(
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = typeof comments.$inferInsert;
 
+/** Track membership — supports multiple owners/promoters per track. */
+export const trackMembers = mysqlTable(
+  "track_members",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    trackId: int("trackId").notNull(),
+    userId: int("userId"),
+    // Email for pending invites (before the person has signed up).
+    inviteEmail: varchar("inviteEmail", { length: 320 }),
+    role: mysqlEnum("role", ["owner", "promoter", "staff"]).default("promoter").notNull(),
+    status: mysqlEnum("status", ["active", "pending"]).default("pending").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => ({
+    trackIdx: index("track_members_track_idx").on(t.trackId),
+    userIdx: index("track_members_user_idx").on(t.userId),
+    emailIdx: index("track_members_email_idx").on(t.inviteEmail),
+    uniqUser: uniqueIndex("track_members_uniq_user").on(t.trackId, t.userId),
+  }),
+);
+
+export type TrackMember = typeof trackMembers.$inferSelect;
+export type InsertTrackMember = typeof trackMembers.$inferInsert;
+
 /** In-app notifications. */
 export const notifications = mysqlTable(
   "notifications",

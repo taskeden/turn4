@@ -31,12 +31,17 @@ export default function TrackOwnerDashboard() {
         <Skeleton className="h-48 rounded-2xl" />
       ) : myTracks.data && myTracks.data.length > 0 ? (
         <div className="space-y-4">
-          {myTracks.data.map((t) => (
+          {myTracks.data.map((t) => {
+            const isPrimaryOwner = t.ownerUserId === user?.id;
+            return (
             <div key={t.id} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="font-display text-2xl tracking-wide">{t.name}</h2>
-                  <p className="text-sm text-muted-foreground">{[t.city, t.state].filter(Boolean).join(", ")}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {[t.city, t.state].filter(Boolean).join(", ")}
+                    {!isPrimaryOwner && <span className="ml-2 text-xs rounded-full bg-secondary px-2 py-0.5">Member</span>}
+                  </p>
                 </div>
                 <Link href={`/track/${t.slug}`}>
                   <Button variant="outline" size="sm" className="border-foreground/30">View Page</Button>
@@ -73,7 +78,8 @@ export default function TrackOwnerDashboard() {
                 </Link>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-8 text-center">

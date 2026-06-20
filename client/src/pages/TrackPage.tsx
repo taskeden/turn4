@@ -3,6 +3,7 @@ import Countdown from "@/components/Countdown";
 import DriverCard from "@/components/DriverCard";
 import FollowButton from "@/components/FollowButton";
 import Standings from "@/components/Standings";
+import TrackMembers from "@/components/TrackMembers";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { TrophyGlyph } from "@/components/TrophyIcon";
 import { Button } from "@/components/ui/button";
@@ -188,6 +189,7 @@ export default function TrackPage() {
             <TabsTrigger value="standings"><Crown className="h-4 w-4 mr-1.5" /> Standings</TabsTrigger>
             <TabsTrigger value="drivers">Drivers</TabsTrigger>
             <TabsTrigger value="trophies"><Trophy className="h-4 w-4 mr-1.5" /> Trophies</TabsTrigger>
+            {isOwner && <TabsTrigger value="team">Team</TabsTrigger>}
           </TabsList>
 
           {/* Events */}
@@ -273,6 +275,13 @@ export default function TrackPage() {
               <p className="text-muted-foreground text-center py-8">No drivers call this track home yet.</p>
             )}
           </TabsContent>
+
+          {/* Team management (owner only) */}
+          {isOwner && (
+            <TabsContent value="team" className="mt-4">
+              <TrackMembers trackId={track.id} isOwner={isOwner} />
+            </TabsContent>
+          )}
 
           {/* Trophies */}
           <TabsContent value="trophies" className="mt-4">

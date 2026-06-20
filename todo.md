@@ -137,3 +137,12 @@
 - [~] Photo/video galleries per event (/track/:slug/gallery — UI + upload scaffolded; event-scoped media table + real retrieval = next iteration)
 - [x] Track schedules synced to calendar (.ics export at /track/:slug/schedule)
 - [x] Admin tools: manage tracks (set owner email), view/moderate drivers + feed (/admin, admin-role only)
+
+## Multi-Owner Track Membership
+- [x] track_members table (trackId, userId, role: owner|promoter|staff, inviteEmail for pending invites)
+- [x] Auth checks: isTrackMember() helper replaces single ownerUserId checks everywhere
+- [x] Invite flow: track owner enters email → pending invite → auto-accepts on login
+- [x] Track owner dashboard shows all tracks user is a member of (owned + member)
+- [x] Track page Team tab for owners: list members, invite by email + role, remove members
+- [x] Auto-link: on login, check pending invites by email and auto-accept
+- [x] Keep ownerUserId as the primary owner (can't be removed); members are additional

@@ -36,25 +36,26 @@ export function registerOAuthRoutes(app: Express) {
         lastSignedIn: new Date(),
       });
 
-      // Auto-link tracks pre-assigned to this email address.
+      // Auto-link tracks pre-assigned to this email address + accept pending invites.
       if (userInfo.email) {
         try {
           const user = await db.getUserByOpenId(userInfo.openId);
           if (user) {
             const linked = await db.autoLinkTracksByEmail(user.id, userInfo.email);
-            if (linked > 0) {
+            const accepted = await db.acceptPendingTrackInvites(user.id, userInfo.email);
+            if (linked > 0 || accepted > 0) {
               // Promote to track_owner role and mark onboarded if not already.
               await db.updateUserProfile(user.id, {
                 turn4Role: "track_owner",
                 onboarded: true,
                 displayName: user.displayName ?? user.name ?? undefined,
               });
-              console.log(`[OAuth] Auto-linked ${linked} track(s) to user ${user.id} (${userInfo.email})`);
+              console.log(`[OAuth] Auto-linked ${linked} track(s), accepted ${accepted} invite(s) for ${userInfo.email}`);
             }
           }
         } catch (linkErr) {
           // Non-fatal — don't block login if auto-link fails.
-          console.error("[OAuth] Auto-link tracks failed:", linkErr);
+          console.error("[OAuth] Auto-link/invite failed:", linkErr);
         }
       }
 

@@ -11,6 +11,7 @@ import {
   follows,
   notifications,
   rsvps,
+  trackMembers,
   InsertComment,
   InsertCustomTrophy,
   InsertDriver,
@@ -164,6 +165,90 @@ export async function updateTrack(id: number, patch: Partial<InsertTrack>) {
 export async function listTracksByOwner(ownerUserId: number) {
   const db = await requireDb();
   return db.select().from(tracks).where(eq(tracks.ownerUserId, ownerUserId)).orderBy(tracks.name);
+}
+
+/** All tracks a user has access to (owns OR is a member of). */
+export async function listTracksForUser(userId: number) {
+  const db = await requireDb();
+  // Tracks they own directly
+  const owned = await db.select().from(tracks).where(eq(tracks.ownerUserId, userId));
+  // Tracks they're a member of
+  const memberships = await db
+    .select({ track: tracks })
+    .from(trackMembers)
+    .innerJoin(tracks, eq(trackMembers.trackId, tracks.id))
+    .where(and(eq(trackMembers.userId, userId), eq(trackMembers.status, "active")));
+  const memberTracks = memberships.map((m) => m.track);
+  // Deduplicate
+  const seen = new Set(owned.map((t) => t.id));
+  return [...owned, ...memberTracks.filter((t) => !seen.has(t.id))];
+}
+
+/** Check if a user has any access to a track (owner or active member). */
+export async function isTrackMember(userId: number, trackId: number): Promise<boolean> {
+  const db = await requireDb();
+  const track = await getTrackById(trackId);
+  if (track?.ownerUserId === userId) return true;
+  const r = await db
+    .select()
+    .from(trackMembers)
+    .where(and(eq(trackMembers.trackId, trackId), eq(trackMembers.userId, userId), eq(trackMembers.status, "active")))
+    .limit(1);
+  return r.length > 0;
+}
+
+export async function listTrackMembers(trackId: number) {
+  const db = await requireDb();
+  return db
+    .select({ member: trackMembers, user: users })
+    .from(trackMembers)
+    .leftJoin(users, eq(trackMembers.userId, users.id))
+    .where(eq(trackMembers.trackId, trackId))
+    .orderBy(trackMembers.createdAt);
+}
+
+export async function inviteTrackMember(data: {
+  trackId: number;
+  inviteEmail: string;
+  role: "owner" | "promoter" | "staff";
+}) {
+  const db = await requireDb();
+  // Check if already a member by email
+  const existing = await db
+    .select()
+    .from(trackMembers)
+    .where(and(eq(trackMembers.trackId, data.trackId), eq(trackMembers.inviteEmail, data.inviteEmail)))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+  const r = await db.insert(trackMembers).values({
+    trackId: data.trackId,
+    inviteEmail: data.inviteEmail,
+    role: data.role,
+    status: "pending",
+  }).$returningId();
+  return r[0];
+}
+
+export async function removeTrackMember(memberId: number) {
+  const db = await requireDb();
+  await db.delete(trackMembers).where(eq(trackMembers.id, memberId));
+}
+
+/** Auto-accept pending track invites for a user by email. */
+export async function acceptPendingTrackInvites(userId: number, email: string): Promise<number> {
+  const db = await requireDb();
+  const pending = await db
+    .select()
+    .from(trackMembers)
+    .where(and(eq(trackMembers.inviteEmail, email), eq(trackMembers.status, "pending")));
+  if (pending.length === 0) return 0;
+  for (const m of pending) {
+    await db
+      .update(trackMembers)
+      .set({ userId, status: "active" })
+      .where(eq(trackMembers.id, m.id));
+  }
+  return pending.length;
 }
 
 /** Find tracks pre-assigned to an email that haven't been linked to a user yet. */
