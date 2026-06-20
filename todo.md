@@ -130,10 +130,10 @@
 - [x] Event RSVP / "I'm racing this" — drivers signal attendance, shown on event
 
 ## Wave 3
-- [ ] Shareable result cards / race recaps — auto-generated podium/win images (server SVG)
+- [x] Shareable result cards / race recaps — auto-generated podium/win SVG at /api/recap/:sessionId.svg + Share Recap button on driver results
 
 ## Wave 4
-- [ ] Driver-vs-driver head-to-head & rivalries
-- [ ] Photo/video galleries per event
-- [ ] Track schedules synced to calendar (.ics export)
-- [ ] Admin tools: manage tracks, merge duplicate drivers, moderate feed
+- [x] Driver-vs-driver head-to-head & rivalries (/h2h — pick any two drivers, career stats + shared-race win comparison)
+- [~] Photo/video galleries per event (/track/:slug/gallery — UI + upload scaffolded; event-scoped media table + real retrieval = next iteration)
+- [x] Track schedules synced to calendar (.ics export at /track/:slug/schedule)
+- [x] Admin tools: manage tracks (set owner email), view/moderate drivers + feed (/admin, admin-role only)

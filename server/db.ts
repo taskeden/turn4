@@ -458,6 +458,9 @@ export async function listResultsForTrack(trackId: number, limit = 100) {
     .limit(limit);
 }
 
+/** Results for a track, returning sessionId for recap links. */
+// (already returns sessionId via result.sessionId)
+
 /** Results for a driver (joined to session/event/track). */
 export async function listResultsForDriver(driverId: number, limit = 50) {
   const db = await requireDb();

@@ -128,6 +128,65 @@ function buildSvg(d: {
 </svg>`;
 }
 
+/** Builds a race-recap / podium card SVG for a session. */
+function buildRecapSvg(d: {
+  trackName: string;
+  sessionName: string;
+  classLabel: string | null;
+  eventDate: Date;
+  podium: { pos: number; carNumber: string | null; driverName: string | null; points: number | null }[];
+}): string {
+  const W = 800;
+  const H = 480;
+  const accent = "#FF5A1F";
+  const gold = "#FFC21A";
+  const medals = [gold, "#C7CBD1", "#CD7F32"];
+  const dateStr = d.eventDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+
+  const podiumRows = d.podium.slice(0, 5).map((r, i) => {
+    const y = 200 + i * 52;
+    const isTop3 = i < 3;
+    const color = isTop3 ? medals[i] : "#ffffff88";
+    return `
+      <rect x="40" y="${y - 32}" width="${W - 80}" height="46" rx="10" fill="${isTop3 ? color + "22" : "#ffffff08"}" />
+      <text x="70" y="${y}" class="display" font-size="28" fill="${color}">P${r.pos}</text>
+      <text x="130" y="${y}" class="display" font-size="28" fill="${isTop3 ? color : "#ffffffcc"}">#${esc(r.carNumber ?? "?")} ${esc(r.driverName ?? "Unknown")}</text>
+      ${r.points ? `<text x="${W - 50}" y="${y}" text-anchor="end" class="body" font-size="18" fill="${accent}">${r.points} pts</text>` : ""}`;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e13"/>
+      <stop offset="100%" stop-color="#151a22"/>
+    </linearGradient>
+    <style>
+      .display { font-family: 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; }
+      .body { font-family: Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#bg)" rx="20"/>
+  <rect x="0" y="0" width="${W}" height="8" rx="4" fill="${accent}"/>
+
+  <!-- Header -->
+  <text x="40" y="60" class="display" font-size="36" fill="#ffffff">TURN<tspan fill="${accent}">4</tspan></text>
+  <text x="${W - 40}" y="60" text-anchor="end" class="body" font-size="16" fill="#ffffff88">${esc(dateStr)}</text>
+
+  <!-- Track + session -->
+  <text x="40" y="105" class="display" font-size="32" fill="#ffffff">${esc(d.trackName)}</text>
+  <text x="40" y="140" class="body" font-size="18" fill="${accent}">${esc(d.sessionName)}${d.classLabel ? " · " + esc(d.classLabel) : ""}</text>
+
+  <!-- Divider -->
+  <rect x="40" y="155" width="${W - 80}" height="2" fill="${accent}44"/>
+
+  <!-- Podium rows -->
+  ${podiumRows}
+
+  <!-- Footer -->
+  <text x="${W / 2}" y="${H - 18}" text-anchor="middle" class="body" font-size="13" fill="#ffffff44">turn4.live</text>
+</svg>`;
+}
+
 export function registerShareCard(app: Express) {
   app.get("/api/card/:slug.svg", async (req: Request, res: Response) => {
     try {
@@ -160,6 +219,42 @@ export function registerShareCard(app: Express) {
       });
       res.setHeader("Content-Type", "image/svg+xml");
       res.setHeader("Cache-Control", "public, max-age=300");
+      res.send(svg);
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
+    }
+  });
+
+  // Race recap card: /api/recap/:sessionId.svg
+  app.get("/api/recap/:sessionId.svg", async (req: Request, res: Response) => {
+    try {
+      const sessionId = parseInt(req.params.sessionId, 10);
+      if (isNaN(sessionId)) { res.status(400).send("Invalid session id"); return; }
+      const session = await db.getRaceSessionById(sessionId);
+      if (!session) { res.status(404).send("Not found"); return; }
+      const ev = await db.getEventById(session.eventId);
+      if (!ev) { res.status(404).send("Event not found"); return; }
+      const track = await db.getTrackById(ev.trackId);
+      const rows = await db.listResultsBySession(sessionId);
+      const podium = rows
+        .filter((r) => r.finishPos !== null)
+        .sort((a, b) => (a.finishPos ?? 99) - (b.finishPos ?? 99))
+        .slice(0, 5)
+        .map((r) => ({
+          pos: r.finishPos!,
+          carNumber: r.carNumber,
+          driverName: r.driverName,
+          points: r.points,
+        }));
+      const svg = buildRecapSvg({
+        trackName: track?.name ?? "Turn4",
+        sessionName: session.name,
+        classLabel: session.classLabel,
+        eventDate: ev.startsAt,
+        podium,
+      });
+      res.setHeader("Content-Type", "image/svg+xml");
+      res.setHeader("Cache-Control", "public, max-age=3600");
       res.send(svg);
     } catch (err) {
       res.status(500).json({ error: String(err) });

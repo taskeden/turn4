@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flag, Pencil, Plus, Share2, Trophy, Users } from "lucide-react";
+import { Flag, Pencil, Plus, Share2, Shield, Swords, Trophy, Users } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -118,9 +118,12 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
-        <Users className="h-4 w-4" />
-        <Link href="/feed" className="hover:text-foreground">Jump into the community feed →</Link>
+      <div className="mt-6 flex flex-wrap gap-3 text-sm text-muted-foreground">
+        <Link href="/feed" className="hover:text-foreground flex items-center gap-1"><Users className="h-4 w-4" /> Community feed →</Link>
+        <Link href="/h2h" className="hover:text-foreground flex items-center gap-1"><Swords className="h-4 w-4" /> Head-to-Head →</Link>
+        {user?.role === "admin" && (
+          <Link href="/admin" className="hover:text-foreground flex items-center gap-1 text-primary"><Shield className="h-4 w-4" /> Admin Tools →</Link>
+        )}
       </div>
     </div>
   );

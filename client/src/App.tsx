@@ -15,7 +15,11 @@ import Feed from "./pages/Feed";
 import Home from "./pages/Home";
 import Leaderboard from "./pages/Leaderboard";
 import LiveResults from "./pages/LiveResults";
+import Admin from "./pages/Admin";
+import EventGallery from "./pages/EventGallery";
+import HeadToHead from "./pages/HeadToHead";
 import Onboarding from "./pages/Onboarding";
+import TrackSchedule from "./pages/TrackSchedule";
 import ProfileEditor from "./pages/ProfileEditor";
 import ResultsEntry from "./pages/ResultsEntry";
 import Search from "./pages/Search";
@@ -45,9 +49,13 @@ function Router() {
         <Route path="/track/:slug/results" component={ResultsEntry} />
         <Route path="/track/:slug/live" component={LiveResults} />
         <Route path="/track/:slug/events/new" component={EventForm} />
+        <Route path="/track/:slug/schedule" component={TrackSchedule} />
+        <Route path="/track/:slug/gallery" component={EventGallery} />
         <Route path="/track/:slug/trophies/new" component={TrophyDesigner} />
         <Route path="/feed" component={Feed} />
         <Route path="/search" component={Search} />
+        <Route path="/h2h" component={HeadToHead} />
+        <Route path="/admin" component={Admin} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

@@ -1,5 +1,6 @@
 import FollowButton from "@/components/FollowButton";
 import RacingCard from "@/components/RacingCard";
+import RecapShareButton from "@/components/RecapShareButton";
 import StatScoreboard from "@/components/StatScoreboard";
 import TrophyCase from "@/components/TrophyCase";
 import ShareCardDialog from "@/components/ShareCardDialog";
@@ -111,8 +112,9 @@ export default function DriverProfile() {
                       <div className="font-semibold truncate">
                         {r.trackName} · {r.classLabel ?? r.sessionName}
                       </div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-xs text-muted-foreground flex items-center gap-2">
                         {formatEventDate(r.eventDate)} · {r.result.laps ?? 0} laps
+                        <RecapShareButton sessionId={r.result.sessionId} label={r.sessionName} />
                       </div>
                     </div>
                     <div className="font-score text-lg" style={{ color: accent }}>

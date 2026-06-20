@@ -142,6 +142,11 @@ export default function TrackPage() {
                       <ListChecks className="mr-1 h-4 w-4" /> Post Results
                     </Button>
                   </Link>
+                  <Link href={`/track/${track.slug}/schedule`}>
+                    <Button variant="outline" className="font-display tracking-wide border-foreground/30">
+                      <CalendarDays className="mr-1 h-4 w-4" /> Schedule
+                    </Button>
+                  </Link>
                   <AwardDialog trackId={track.id} trackSlug={track.slug} trophies={trophies} roster={roster}>
                     <Button className="font-display tracking-wide" style={{ background: "#FFC21A", color: "#0b0e13" }}>
                       <Award className="mr-1 h-4 w-4" /> Award
