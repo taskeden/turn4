@@ -65,7 +65,7 @@ export default function Onboarding() {
       <div className="text-center mb-8">
         <p className="text-primary font-semibold uppercase tracking-widest text-xs">Welcome</p>
         <h1 className="font-display text-4xl sm:text-5xl tracking-wide">Join the Community</h1>
-        <p className="text-muted-foreground mt-2">Pick how you want to roll. You can always add more later.</p>
+        <p className="text-muted-foreground mt-2">Pick how you mainly roll — you can race AND run a track from the same account. Add the other anytime from My Garage.</p>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4 mb-8">

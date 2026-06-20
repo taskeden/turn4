@@ -146,3 +146,10 @@
 - [x] Track page Team tab for owners: list members, invite by email + role, remove members
 - [x] Auto-link: on login, check pending invites by email and auto-accept
 - [x] Keep ownerUserId as the primary owner (can't be removed); members are additional
+
+## Dual Role: Driver + Track Owner/Promoter
+- [x] Unified "My Garage" dashboard shows BOTH driver card + tracks sections always
+- [x] Removed forced redirects that bounced track_owners away from My Garage
+- [x] Build/Claim driver card + Add track CTAs both present for any user
+- [x] Onboarding clarifies you can race AND run a track from one account
+- [x] My Garage exposes both contexts; per-track quick actions (Go Live/Results/Event/Trophy) inline

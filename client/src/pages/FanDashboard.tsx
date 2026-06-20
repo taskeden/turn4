@@ -17,6 +17,7 @@ export default function FanDashboard() {
     if (!loading && !user) navigate("/");
   }, [user, loading, navigate]);
 
+  // Note: Fan dashboard is a view, not a gate — users can still reach My Garage to add a driver card or track.
   const upcoming = trpc.events.upcoming.useQuery();
   const drivers = trpc.drivers.list.useQuery();
   const tracks = trpc.tracks.list.useQuery();
@@ -102,13 +103,19 @@ export default function FanDashboard() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/dashboard">
+          <Button className="font-display tracking-wide">My Garage</Button>
+        </Link>
         <Link href="/feed">
           <Button variant="secondary" className="font-display tracking-wide">Community Feed</Button>
         </Link>
         <Link href="/search">
-          <Button variant="outline" className="font-display tracking-wide border-foreground/30">Search Drivers & Tracks</Button>
+          <Button variant="outline" className="font-display tracking-wide border-foreground/30">Search</Button>
         </Link>
       </div>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Race yourself or help run a track? Head to <Link href="/dashboard" className="text-primary hover:underline">My Garage</Link> to build a driver card or add a track — you can do both from this account.
+      </p>
     </div>
   );
 }
