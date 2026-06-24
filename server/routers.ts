@@ -698,6 +698,16 @@ const resultsRouter = router({
       }
       return { ok: true };
     }),
+  /** Reassign a single result row to a different driver (track member or admin). */
+  reassign: protectedProcedure
+    .input(z.object({ resultId: z.number(), driverId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const trackId = await db.getTrackIdForResult(input.resultId);
+      if (!trackId) throw new TRPCError({ code: "NOT_FOUND", message: "Result not found" });
+      const canEdit = ctx.user.role === "admin" || await db.isTrackMember(ctx.user.id, trackId);
+      if (!canEdit) throw new TRPCError({ code: "FORBIDDEN", message: "Only track members can reassign results" });
+      return db.reassignResult(input.resultId, input.driverId);
+    }),
   /** Toggle a track's auto-trust setting (instant claims, no approval). */
   setAutoTrust: protectedProcedure
     .input(z.object({ trackId: z.number(), autoTrust: z.boolean() }))

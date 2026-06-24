@@ -174,3 +174,17 @@
 - [x] Track-owner pending-claims approval UI + auto-trust toggle (Team tab)
 - [x] Backfill existing The Handle results (15 rows: 10 auto-created unclaimed cards, all claimable)
 - [x] Tests for fuzzy match (26 passing); deploy
+
+## Reassign Result to Driver
+- [x] db.reassignResult(resultId, newDriverId): update driverId, recompute old + new driver stats
+- [x] results.reassign tRPC: perms = track member of the result's track OR admin
+- [x] Track results: include resultId + whether driver is missing (Unassigned)
+- [x] Results UI: Reassign dialog with driver search/select (owner/admin only)
+- [x] Orphaned (null driverId) rows show "Unassigned" + reassign option
+- [x] Deploy + explain
+
+## Push to GitHub + Supabase migration
+- [ ] Push codebase to nmckim3413/turn4 (force, clobber old history)
+- [ ] Translate schema MySQL->Postgres, create in Supabase
+- [ ] Migrate all current data into Supabase
+- [ ] Re-point app DB connection to Supabase (rewrite mysql2->postgres) + verify

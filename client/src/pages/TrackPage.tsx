@@ -6,6 +6,7 @@ import Standings from "@/components/Standings";
 import TrackMembers from "@/components/TrackMembers";
 import ClaimResultButton from "@/components/ClaimResultButton";
 import PendingClaims from "@/components/PendingClaims";
+import ReassignDriverDialog from "@/components/ReassignDriverDialog";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { TrophyGlyph } from "@/components/TrophyIcon";
 import { Button } from "@/components/ui/button";
@@ -244,7 +245,10 @@ export default function TrackPage() {
                   <span>Pos</span><span>Driver / Event</span><span>Pts</span>
                 </div>
                 {results.data.map((r) => {
-                  const claimable = Boolean(r.result.driverId && r.driverAutoCreated && !r.driverClaimed);
+                  // Unassigned = no driverId OR the linked driver was deleted (no joined slug).
+                  const driverMissing = !r.driverSlug;
+                  const claimable = Boolean(r.result.driverId && r.driverSlug && r.driverAutoCreated && !r.driverClaimed);
+                  const unassigned = !r.result.driverId || driverMissing;
                   return (
                   <div key={r.result.id} className="grid grid-cols-[40px_1fr_auto] gap-2 items-center px-4 py-2.5 border-b border-border/60">
                     <span className="font-display text-lg" style={{ color: (r.result.finishPos ?? 99) <= 3 ? "#FFC21A" : undefined }}>
@@ -252,7 +256,9 @@ export default function TrackPage() {
                     </span>
                     <span className="min-w-0">
                       <span className="font-semibold block truncate">
-                        {r.driverSlug && !claimable ? (
+                        {unassigned ? (
+                          <span className="text-yellow-500">#{r.result.carNumber ?? "?"} {r.result.driverName ?? "Unassigned"} · Unassigned</span>
+                        ) : r.driverSlug && !claimable ? (
                           <Link href={`/driver/${r.driverSlug}`} className="hover:text-primary">#{r.result.carNumber} {r.result.driverName}</Link>
                         ) : (
                           <>#{r.result.carNumber} {r.result.driverName}</>
@@ -261,6 +267,13 @@ export default function TrackPage() {
                       <span className="text-xs text-muted-foreground truncate block">{r.eventName} · {r.classLabel ?? r.sessionName}</span>
                     </span>
                     <span className="flex items-center gap-2">
+                      {isOwner && (
+                        <ReassignDriverDialog
+                          resultId={r.result.id}
+                          currentLabel={r.result.driverName ? `#${r.result.carNumber ?? "?"} ${r.result.driverName}` : "Unassigned"}
+                          onDone={() => { results.refetch(); utils.standings.byTrack.invalidate(); utils.drivers.list.invalidate(); }}
+                        />
+                      )}
                       {claimable && r.result.driverId && (
                         <ClaimResultButton trackId={track.id} sourceDriverId={r.result.driverId} />
                       )}

@@ -512,6 +512,38 @@ export async function backfillTrackResults(trackId: number) {
   return { processed: orphans.length, linked, created, recomputed: affected.length };
 }
 
+/** Get the trackId a result belongs to (via session -> event). */
+export async function getTrackIdForResult(resultId: number): Promise<number | null> {
+  const db = await requireDb();
+  const r = await db
+    .select({ trackId: events.trackId })
+    .from(results)
+    .innerJoin(raceSessions, eq(results.sessionId, raceSessions.id))
+    .innerJoin(events, eq(raceSessions.eventId, events.id))
+    .where(eq(results.id, resultId))
+    .limit(1);
+  return r[0]?.trackId ?? null;
+}
+
+/** Reassign a single result row to a different driver; recompute both drivers' stats. */
+export async function reassignResult(resultId: number, newDriverId: number) {
+  const db = await requireDb();
+  const existing = await db.select().from(results).where(eq(results.id, resultId)).limit(1);
+  if (existing.length === 0) throw new Error("Result not found");
+  const oldDriverId = existing[0].driverId;
+  const newDriver = await getDriverById(newDriverId);
+  if (!newDriver) throw new Error("Target driver not found");
+
+  await db
+    .update(results)
+    .set({ driverId: newDriverId, driverName: newDriver.name, carNumber: existing[0].carNumber ?? newDriver.carNumber })
+    .where(eq(results.id, resultId));
+
+  if (oldDriverId && oldDriverId !== newDriverId) await recomputeDriverStats(oldDriverId);
+  await recomputeDriverStats(newDriverId);
+  return { oldDriverId, newDriverId };
+}
+
 /** Recompute a driver's aggregate stats from their linked result rows. */
 export async function recomputeDriverStats(driverId: number) {
   const db = await requireDb();
