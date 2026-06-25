@@ -184,7 +184,7 @@
 - [x] Deploy + explain
 
 ## Push to GitHub + Supabase migration
-- [ ] Push codebase to nmckim3413/turn4 (force, clobber old history)
+- [x] Push codebase to nmckim3413/turn4 (force, clobbered old history; commit e9891b6)
 - [ ] Translate schema MySQL->Postgres, create in Supabase
 - [ ] Migrate all current data into Supabase
 - [ ] Re-point app DB connection to Supabase (rewrite mysql2->postgres) + verify

@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import {
   activity,
   comments,
@@ -35,11 +36,13 @@ import {
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
+let _client: ReturnType<typeof postgres> | null = null;
 
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _client = postgres(process.env.DATABASE_URL, { ssl: "require" });
+      _db = drizzle(_client);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
@@ -93,7 +96,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     if (!values.lastSignedIn) values.lastSignedIn = new Date();
     if (Object.keys(updateSet).length === 0) updateSet.lastSignedIn = new Date();
 
-    await db.insert(users).values(values).onDuplicateKeyUpdate({ set: updateSet });
+    await db.insert(users).values(values).onConflictDoUpdate({ target: users.openId, set: updateSet });
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
@@ -155,7 +158,7 @@ export async function getTracksByIds(ids: number[]) {
 
 export async function createTrack(data: InsertTrack) {
   const db = await requireDb();
-  const r = await db.insert(tracks).values(data).$returningId();
+  const r = await db.insert(tracks).values(data).returning({ id: sql`id` as any });
   return getTrackById(r[0].id);
 }
 
@@ -228,7 +231,7 @@ export async function inviteTrackMember(data: {
     inviteEmail: data.inviteEmail,
     role: data.role,
     status: "pending",
-  }).$returningId();
+  }).returning({ id: sql`id` as any });
   return r[0];
 }
 
@@ -311,7 +314,7 @@ export async function getDriversByIds(ids: number[]) {
 
 export async function createDriver(data: InsertDriver) {
   const db = await requireDb();
-  const r = await db.insert(drivers).values(data).$returningId();
+  const r = await db.insert(drivers).values(data).returning({ id: sql`id` as any });
   return getDriverById(r[0].id);
 }
 
@@ -399,7 +402,7 @@ export async function createResultClaim(data: {
     claimName: data.claimName ?? null,
     claimCarNumber: data.claimCarNumber ?? null,
     status: data.status ?? "pending",
-  }).$returningId();
+  }).returning({ id: sql`id` as any });
   return r[0]?.id;
 }
 
@@ -590,7 +593,7 @@ export async function listDriverPhotos(driverId: number) {
 
 export async function addDriverPhoto(data: InsertDriverPhoto) {
   const db = await requireDb();
-  const r = await db.insert(driverPhotos).values(data).$returningId();
+  const r = await db.insert(driverPhotos).values(data).returning({ id: sql`id` as any });
   return r[0].id;
 }
 
@@ -610,7 +613,7 @@ export async function awardBadge(data: InsertDriverBadge) {
   await db
     .insert(driverBadges)
     .values(data)
-    .onDuplicateKeyUpdate({ set: { note: data.note ?? null, tier: data.tier ?? "gold" } });
+    .onConflictDoUpdate({ target: [driverBadges.driverId, driverBadges.badgeKey], set: { note: data.note ?? null, tier: data.tier ?? "gold" } });
 }
 
 /* -------------------------- Custom trophies ----------------------------- */
@@ -632,13 +635,13 @@ export async function getCustomTrophyById(id: number) {
 
 export async function createCustomTrophy(data: InsertCustomTrophy) {
   const db = await requireDb();
-  const r = await db.insert(customTrophies).values(data).$returningId();
+  const r = await db.insert(customTrophies).values(data).returning({ id: sql`id` as any });
   return getCustomTrophyById(r[0].id);
 }
 
 export async function awardTrophy(data: InsertTrophyAward) {
   const db = await requireDb();
-  const r = await db.insert(trophyAwards).values(data).$returningId();
+  const r = await db.insert(trophyAwards).values(data).returning({ id: sql`id` as any });
   return r[0].id;
 }
 
@@ -674,7 +677,7 @@ export async function getEventById(id: number) {
 
 export async function createEvent(data: InsertEvent) {
   const db = await requireDb();
-  const r = await db.insert(events).values(data).$returningId();
+  const r = await db.insert(events).values(data).returning({ id: sql`id` as any });
   return getEventById(r[0].id);
 }
 
@@ -723,7 +726,7 @@ export async function createRaceSession(data: {
       sessionType: data.sessionType ?? "feature",
       status: "official",
     })
-    .$returningId();
+    .returning({ id: sql`id` as any });
   return r[0].id;
 }
 
@@ -851,7 +854,7 @@ export async function isFollowing(
 
 export async function createPost(data: InsertPost) {
   const db = await requireDb();
-  const r = await db.insert(posts).values(data).$returningId();
+  const r = await db.insert(posts).values(data).returning({ id: sql`id` as any });
   return r[0].id;
 }
 
@@ -900,7 +903,7 @@ export async function listReactionsForPosts(postIds: number[]) {
 
 export async function addComment(data: InsertComment) {
   const db = await requireDb();
-  const r = await db.insert(comments).values(data).$returningId();
+  const r = await db.insert(comments).values(data).returning({ id: sql`id` as any });
   return r[0].id;
 }
 
