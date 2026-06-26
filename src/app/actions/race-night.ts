@@ -352,7 +352,7 @@ export async function buildBMainAndFeature(
       .select('id')
       .eq('event_id', eventId)
       .eq('event_class_id', eventClassId)
-      .eq('race_type', 'qualifier')
+      .eq('race_type', 'b_main')
       .maybeSingle()
 
     if (!existingBMain) {
@@ -362,7 +362,7 @@ export async function buildBMainAndFeature(
           event_id: eventId,
           event_class_id: eventClassId,
           tenant_id: activeTenantId,
-          race_type: 'qualifier',
+          race_type: 'b_main',
           status: 'scheduled',
           race_number: 1,
           laps_scheduled: bMainLaps,
@@ -460,7 +460,7 @@ export async function addBMainTransfers(
     .select('id, results(driver_id, finishing_position), lineups(entry_id, entries(driver_id))')
     .eq('event_id', eventId)
     .eq('event_class_id', eventClassId)
-    .eq('race_type', 'qualifier')
+    .eq('race_type', 'b_main')
     .eq('status', 'complete')
     .maybeSingle()
 

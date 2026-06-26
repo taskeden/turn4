@@ -18,7 +18,7 @@ export function Stage5BMain({ data }: Props) {
   const [promoteError, setPromoteError] = useState<string | null>(null)
 
   const bmains = races
-    .filter(r => r.race_type === 'qualifier')
+    .filter(r => r.race_type === 'b_main')
     .sort((a, b) => (a.race_number ?? 0) - (b.race_number ?? 0))
 
   function initDraft(race: RaceNightData['races'][0]) {

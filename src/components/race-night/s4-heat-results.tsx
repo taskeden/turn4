@@ -297,7 +297,7 @@ export function Stage4HeatResults({ data }: Props) {
           if (!allComplete) return null
 
           const featureExists = races.some(r => r.event_class_id === ec.id && r.race_type === 'feature')
-          const bMainExists = races.some(r => r.event_class_id === ec.id && r.race_type === 'qualifier')
+          const bMainExists = races.some(r => r.event_class_id === ec.id && r.race_type === 'b_main')
           const bothExist = featureExists
           const className = ec.classes?.name ?? 'Unknown'
           const cfg = buildConfig[ec.id] ?? { transfers: 6, bMainLaps: 10, featureLaps: 20 }
