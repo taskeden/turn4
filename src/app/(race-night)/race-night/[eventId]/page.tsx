@@ -122,11 +122,26 @@ export default async function RaceNightPage({
     class_name: r.classes?.name ?? 'Unknown',
   }))
 
+  // The races query uses `.select('*')`, which returns the real DB column names
+  // (status / laps_scheduled / laps_complete). The race-night components and the
+  // RaceNightData type read the app-side aliases (race_status / scheduled_laps /
+  // laps_completed), so map them here. Nested results expose laps_completed too.
+  const mappedRaces = ((racesResult.data ?? []) as unknown as Record<string, unknown>[]).map(r => ({
+    ...r,
+    race_status: r.status,
+    scheduled_laps: r.laps_scheduled,
+    laps_completed: r.laps_complete,
+    results: (((r.results as Record<string, unknown>[]) ?? [])).map(res => ({
+      ...res,
+      laps_completed: res.laps_complete,
+    })),
+  }))
+
   const data: RaceNightData = {
     event: eventResult.data,
     entries: allEntries,
     eventClasses,
-    races: (racesResult.data ?? []) as unknown as RaceNightData['races'],
+    races: mappedRaces as unknown as RaceNightData['races'],
     meta,
     checkedInCount,
     preRegistrations,
