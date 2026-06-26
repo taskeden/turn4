@@ -58,6 +58,10 @@ export function Stage1Checkin({ data }: Props) {
   const [preRegPendingIds, setPreRegPendingIds] = useState<Set<string>>(new Set())
   const [preRegCheckedIn, setPreRegCheckedIn] = useState<Set<string>>(new Set())
 
+  // Tech inspection — optimistic one-click pass/fail
+  const [localTech, setLocalTech] = useState<Map<string, 'passed' | 'failed' | 'pending'>>(new Map())
+  const [techPendingIds, setTechPendingIds] = useState<Set<string>>(new Set())
+
   // Walk-up form state
   const [showWalkUp, setShowWalkUp] = useState(false)
   const [walkUpForm, setWalkUpForm] = useState<WalkUpForm>({
@@ -155,7 +159,54 @@ export function Stage1Checkin({ data }: Props) {
     const passed = TECH_CHECKLIST.filter(i => state[i.id] === 'pass').length
     const failed = TECH_CHECKLIST.filter(i => state[i.id] === 'fail').length
     const summary = passed === TECH_CHECKLIST.length ? 'passed' : failed > 0 ? 'failed' : 'pending'
+    setLocalTech(prev => new Map(prev).set(entryId, summary))
     await setTechStatus(event.id, entryId, summary)
+  }
+
+  function techStatusOf(entryId: string): 'passed' | 'failed' | 'pending' {
+    if (localTech.has(entryId)) return localTech.get(entryId)!
+    return (meta.techStatus[entryId] as 'passed' | 'failed' | 'pending' | undefined) ?? 'pending'
+  }
+
+  const handleQuickTech = useCallback(async (entryId: string, status: 'passed' | 'failed' | 'pending') => {
+    const prevStatus = localTech.get(entryId) ?? (meta.techStatus[entryId] as 'passed' | 'failed' | 'pending' | undefined) ?? 'pending'
+    setLocalTech(prev => new Map(prev).set(entryId, status))
+    setTechPendingIds(prev => new Set(prev).add(entryId))
+    try {
+      await setTechStatus(event.id, entryId, status)
+    } catch {
+      setLocalTech(prev => new Map(prev).set(entryId, prevStatus))
+      showToast('error', 'Could not save tech status — try again.')
+    } finally {
+      setTechPendingIds(prev => { const n = new Set(prev); n.delete(entryId); return n })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id, localTech])
+
+  async function handlePassAll() {
+    const toPass = checkedInEntries.filter(e => techStatusOf(e.id) !== 'passed')
+    if (toPass.length === 0) return
+    // Optimistically flip all, then persist sequentially.
+    setLocalTech(prev => {
+      const n = new Map(prev)
+      toPass.forEach(e => n.set(e.id, 'passed'))
+      return n
+    })
+    setTechPendingIds(prev => {
+      const n = new Set(prev)
+      toPass.forEach(e => n.add(e.id))
+      return n
+    })
+    for (const e of toPass) {
+      try {
+        await setTechStatus(event.id, e.id, 'passed')
+      } catch {
+        showToast('error', `Could not pass ${e.drivers ? e.drivers.first_name : 'driver'} — try again.`)
+      } finally {
+        setTechPendingIds(prev => { const n = new Set(prev); n.delete(e.id); return n })
+      }
+    }
+    showToast('success', `Passed ${toPass.length} driver${toPass.length !== 1 ? 's' : ''} through tech.`)
   }
 
   function submitWalkUp() {
@@ -207,8 +258,8 @@ export function Stage1Checkin({ data }: Props) {
   const totalEntries = entries.length
 
   const checkedInEntries = entries.filter(e => isCheckedIn(e.id))
-  const techPassed = checkedInEntries.filter(e => meta.techStatus[e.id] === 'passed').length
-  const techFailed = checkedInEntries.filter(e => meta.techStatus[e.id] === 'failed').length
+  const techPassed = checkedInEntries.filter(e => techStatusOf(e.id) === 'passed').length
+  const techFailed = checkedInEntries.filter(e => techStatusOf(e.id) === 'failed').length
 
   const filtered = search.trim()
     ? entries.filter(e => {
@@ -579,24 +630,37 @@ export function Stage1Checkin({ data }: Props) {
               <p className="text-zinc-600 text-sm">No drivers checked in yet.</p>
             </div>
           ) : (
-            checkedInEntries.map(entry => {
-              const currentStatus = meta.techStatus[entry.id] ?? 'pending'
-              const initialState = currentStatus !== 'pending'
-                ? Object.fromEntries(
-                    TECH_CHECKLIST.map(i => [i.id as TechCheckItemId, currentStatus === 'passed' ? 'pass' as const : null])
-                  )
-                : {}
-              return (
-                <TechChecklist
+            <>
+              {/* One-click bulk pass */}
+              <div className="flex items-center justify-between bg-zinc-900/50 border border-white/[0.06] rounded-xl px-5 py-3">
+                <p className="text-xs text-zinc-500">
+                  <span className="text-green-400 font-bold">{techPassed}</span>
+                  {' of '}
+                  <span className="text-zinc-400">{checkedInEntries.length}</span>
+                  {' passed tech'}
+                  {techFailed > 0 && <span className="text-red-400 font-semibold">{' · '}{techFailed} failed</span>}
+                </p>
+                <button
+                  onClick={handlePassAll}
+                  disabled={techPassed === checkedInEntries.length}
+                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-600/15 text-green-400 hover:bg-green-600/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  ✓ Pass All
+                </button>
+              </div>
+
+              {checkedInEntries.map(entry => (
+                <TechRow
                   key={entry.id}
-                  entryId={entry.id}
-                  driverName={entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
-                  carNumber={entry.car_number}
-                  initialState={initialState}
-                  onSave={handleTechSave}
+                  entry={entry}
+                  status={techStatusOf(entry.id)}
+                  isPending={techPendingIds.has(entry.id)}
+                  onPass={() => handleQuickTech(entry.id, 'passed')}
+                  onFail={() => handleQuickTech(entry.id, techStatusOf(entry.id) === 'failed' ? 'pending' : 'failed')}
+                  onSaveChecklist={handleTechSave}
                 />
-              )
-            })
+              ))}
+            </>
           )}
         </div>
       )}
@@ -694,6 +758,103 @@ function EntryRow({ entry, checked, checkedInAt, isPending, pill, onCheckIn, onU
           </button>
         )}
       </div>
+    </div>
+  )
+}
+
+// ── Tech inspection row — one-click pass/fail with optional checklist ───────────
+
+interface TechRowProps {
+  entry: {
+    id: string
+    car_number: string | null
+    car_color?: string
+    drivers: { first_name: string; last_name: string } | null
+  }
+  status: 'passed' | 'failed' | 'pending'
+  isPending: boolean
+  onPass: () => void
+  onFail: () => void
+  onSaveChecklist: (entryId: string, state: Record<string, 'pass' | 'fail' | null>) => Promise<void>
+}
+
+function TechRow({ entry, status, isPending, onPass, onFail, onSaveChecklist }: TechRowProps) {
+  const [showChecklist, setShowChecklist] = useState(false)
+  const name = entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'
+
+  const borderClass =
+    status === 'passed' ? 'border-green-900/40' : status === 'failed' ? 'border-red-900/40' : 'border-white/[0.06]'
+
+  return (
+    <div className={`border rounded-xl overflow-hidden transition-colors ${borderClass}`}>
+      <div className={`flex items-center justify-between px-5 py-3 ${status === 'passed' ? 'bg-green-950/10' : status === 'failed' ? 'bg-red-950/10' : ''}`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="font-mono text-xs w-7 flex-shrink-0 font-bold" style={{ color: entry.car_color ?? '#666666' }}>
+            {entry.car_number ?? '—'}
+          </span>
+          <span className="text-sm font-semibold text-white truncate">{name}</span>
+          {status === 'passed' && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-900/40 text-green-400 border border-green-900/30 flex-shrink-0">
+              Passed
+            </span>
+          )}
+          {status === 'failed' && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/40 text-red-400 border border-red-900/30 flex-shrink-0">
+              Failed
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+          {isPending && (
+            <svg className="w-4 h-4 animate-spin text-zinc-500" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+          )}
+          <button
+            onClick={onPass}
+            disabled={isPending}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 ${
+              status === 'passed'
+                ? 'bg-green-600 text-white'
+                : 'bg-green-600/15 text-green-400 hover:bg-green-600/30'
+            }`}
+          >
+            ✓ Pass
+          </button>
+          <button
+            onClick={onFail}
+            disabled={isPending}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 ${
+              status === 'failed'
+                ? 'bg-red-600 text-white'
+                : 'bg-zinc-800 text-zinc-400 hover:bg-red-600/20 hover:text-red-400'
+            }`}
+          >
+            Fail
+          </button>
+          <button
+            onClick={() => setShowChecklist(v => !v)}
+            className="text-[10px] font-semibold text-zinc-600 hover:text-zinc-300 transition-colors px-1.5 py-1"
+            title="Open the full tech checklist"
+          >
+            {showChecklist ? 'Hide' : 'Checklist'}
+          </button>
+        </div>
+      </div>
+
+      {showChecklist && (
+        <div className="px-3 pb-3 pt-1 border-t border-white/[0.04]">
+          <TechChecklist
+            entryId={entry.id}
+            driverName={name}
+            carNumber={entry.car_number}
+            initialState={status === 'passed' ? Object.fromEntries(TECH_CHECKLIST.map(i => [i.id as TechCheckItemId, 'pass' as const])) : {}}
+            onSave={async (id, state) => { await onSaveChecklist(id, state); setShowChecklist(false) }}
+          />
+        </div>
+      )}
     </div>
   )
 }
