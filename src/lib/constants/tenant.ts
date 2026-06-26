@@ -1,6 +1,6 @@
 // TEMPORARY — hardcoded fallback while tenant_memberships query is debugged.
 // Search for THE_HANDLE_TENANT_ID to remove once multi-tenant auth works.
-export const THE_HANDLE_TENANT_ID = 'b2000000-0000-0000-0000-000000000001'
+export const THE_HANDLE_TENANT_ID = '9dbd2f7d-98ae-4d3c-8cc5-0668816a9363'
 
 export const THE_HANDLE_TENANT = {
   id: THE_HANDLE_TENANT_ID,
