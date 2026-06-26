@@ -60,7 +60,7 @@ export default async function RaceNightPage({
       .eq('event_id', eventId),
     supabase
       .from('races')
-      .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight:weight_min_lbs))')
+      .select('*, lineups(*, entries(car_number, driver_id, drivers(first_name, last_name))), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight:weight_min_lbs))')
       .eq('event_id', eventId)
       .order('created_at'),
     supabase
@@ -137,6 +137,17 @@ export default async function RaceNightPage({
         ...res,
         laps_completed: res.laps_complete,
       })),
+      // lineups are entry-based; flatten the embedded entry so components can read
+      // lineup.drivers / lineup.car_number / lineup.driver_id directly
+      lineups: (((r.lineups as Record<string, unknown>[]) ?? [])).map(l => {
+        const ent = l.entries as Record<string, unknown> | null
+        return {
+          ...l,
+          car_number: ent?.car_number ?? null,
+          driver_id: ent?.driver_id ?? null,
+          drivers: ent?.drivers ?? null,
+        }
+      }),
       event_classes: ec
         ? { ...ec, purse: ec.total_purse, laps: ec.heat_race_laps }
         : ec,
