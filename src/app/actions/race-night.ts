@@ -49,7 +49,7 @@ async function saveMeta(eventId: string, meta: RaceNightMeta, existingSettings: 
 
 function stageToClassStatus(stage: RaceNightStage): string {
   switch (stage) {
-    case 'checkin': return 'check_in'
+    case 'checkin': return 'scheduled'
     case 'hotlaps': return 'hot_laps'
     case 'heat_lineups':
     case 'heat_results': return 'heat_races'

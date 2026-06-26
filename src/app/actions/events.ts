@@ -74,7 +74,7 @@ export async function createEvent(
       event_id: event.id,
       class_id: classId,
       tenant_id: activeTenantId,
-      status: 'check_in',
+      status: 'scheduled',
       entry_fee: entryFeeNum,
     }))
     const { error: classError } = await supabase
