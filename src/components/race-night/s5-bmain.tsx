@@ -60,11 +60,11 @@ export function Stage5BMain({ data }: Props) {
     return (
       <div className="p-6 max-w-4xl">
         <div className="mb-6">
-          <h1 className="text-xl font-black text-white">B-Main</h1>
-          <p className="text-sm text-zinc-500 mt-0.5">No B-Main races configured for this event.</p>
+          <h1 className="text-xl font-black text-white">LCQ</h1>
+          <p className="text-sm text-zinc-500 mt-0.5">No LCQ races configured for this event.</p>
         </div>
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-xl px-5 py-12 text-center">
-          <p className="text-zinc-600 text-sm">B-Main is optional.</p>
+          <p className="text-zinc-600 text-sm">LCQ is optional.</p>
           <p className="text-zinc-700 text-xs mt-1">
             If all drivers transferred directly from heats to the feature, skip to Stage 6.
           </p>
@@ -76,7 +76,7 @@ export function Stage5BMain({ data }: Props) {
   return (
     <div className="p-6 max-w-4xl">
       <div className="mb-6">
-        <h1 className="text-xl font-black text-white">B-Main</h1>
+        <h1 className="text-xl font-black text-white">LCQ</h1>
         <p className="text-sm text-zinc-500 mt-0.5">Last chance to transfer into the feature</p>
       </div>
 
@@ -100,7 +100,7 @@ export function Stage5BMain({ data }: Props) {
             <div key={race.id} className={`bg-zinc-900/50 border rounded-xl overflow-hidden ${isLive ? 'border-yellow-900/50' : isCompleted ? 'border-green-900/30' : 'border-white/[0.06]'}`}>
               <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <h2 className="text-sm font-bold text-white">{className} B-Main</h2>
+                  <h2 className="text-sm font-bold text-white">{className} LCQ</h2>
                   <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
                 </div>
                 <div className="flex gap-2">
@@ -211,7 +211,7 @@ export function Stage5BMain({ data }: Props) {
               )}
               {isCompleted && !isActive && featureRace && alreadyPromoted && (
                 <div className="px-5 py-3 border-t border-white/[0.04]">
-                  <p className="text-xs text-green-400 font-semibold">✓ B-Main transfers added to Feature</p>
+                  <p className="text-xs text-green-400 font-semibold">✓ LCQ transfers added to Feature</p>
                 </div>
               )}
 
@@ -234,7 +234,7 @@ export function Stage5BMain({ data }: Props) {
       {/* Advance to Feature */}
       {bmains.every(r => r.race_status === 'complete') && bmains.length > 0 && (
         <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
-          <p className="text-xs text-zinc-500">B-Main complete. Ready for the Feature.</p>
+          <p className="text-xs text-zinc-500">LCQ complete. Ready for the Feature.</p>
           <button
             onClick={() => startAdvanceTransition(() => setStage(event.id, 'feature'))}
             disabled={advancePending}
@@ -246,7 +246,7 @@ export function Stage5BMain({ data }: Props) {
       )}
       {bmains.length === 0 && (
         <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
-          <p className="text-xs text-zinc-500">No B-Main. Go directly to the Feature.</p>
+          <p className="text-xs text-zinc-500">No LCQ. Go directly to the Feature.</p>
           <button
             onClick={() => startAdvanceTransition(() => setStage(event.id, 'feature'))}
             disabled={advancePending}

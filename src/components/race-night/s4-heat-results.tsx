@@ -98,7 +98,7 @@ export function Stage4HeatResults({ data }: Props) {
     <div className="p-6 max-w-4xl">
       <div className="mb-6">
         <h1 className="text-xl font-black text-white">Heat Results</h1>
-        <p className="text-sm text-zinc-500 mt-0.5">Enter finishing order for each heat, then build B-Main and Feature lineups</p>
+        <p className="text-sm text-zinc-500 mt-0.5">Enter finishing order for each heat, then build LCQ and Feature lineups</p>
       </div>
 
       <div className="space-y-4">
@@ -287,7 +287,7 @@ export function Stage4HeatResults({ data }: Props) {
         )}
       </div>
 
-      {/* Per-class: Build B-Main & Feature section */}
+      {/* Per-class: Build LCQ & Feature section */}
       {eventClasses
         .sort((a, b) => (a.classes?.sort_order ?? 0) - (b.classes?.sort_order ?? 0))
         .map(ec => {
@@ -308,9 +308,9 @@ export function Stage4HeatResults({ data }: Props) {
                 <div className="flex items-center gap-3">
                   <span className="text-green-400 text-lg">✓</span>
                   <div>
-                    <p className="text-sm font-bold text-green-400">{className} — B-Main & Feature Built</p>
-                    {bMainExists && <p className="text-xs text-zinc-500 mt-0.5">B-Main and Feature lineups are set.</p>}
-                    {!bMainExists && <p className="text-xs text-zinc-500 mt-0.5">Feature lineup is set. No B-Main needed.</p>}
+                    <p className="text-sm font-bold text-green-400">{className} — LCQ & Feature Built</p>
+                    {bMainExists && <p className="text-xs text-zinc-500 mt-0.5">LCQ and Feature lineups are set.</p>}
+                    {!bMainExists && <p className="text-xs text-zinc-500 mt-0.5">Feature lineup is set. No LCQ needed.</p>}
                   </div>
                 </div>
                 <button
@@ -318,7 +318,7 @@ export function Stage4HeatResults({ data }: Props) {
                   disabled={advancePending}
                   className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-[#ff5a1f] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
                 >
-                  {advancePending ? 'Loading…' : bMainExists ? 'Continue to B-Main →' : 'Continue to Feature →'}
+                  {advancePending ? 'Loading…' : bMainExists ? 'Continue to LCQ →' : 'Continue to Feature →'}
                 </button>
               </div>
             )
@@ -328,7 +328,7 @@ export function Stage4HeatResults({ data }: Props) {
             <div key={ec.id} className="mt-6 bg-zinc-900/50 border border-[#ff5a1f]/20 rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-[#ff5a1f]/10">
                 <h2 className="text-sm font-bold text-white">
-                  {className} — Build B-Main &amp; Feature
+                  {className} — Build LCQ &amp; Feature
                 </h2>
                 <p className="text-xs text-zinc-500 mt-0.5">All heats complete. Configure lineups for the next rounds.</p>
               </div>
@@ -347,7 +347,7 @@ export function Stage4HeatResults({ data }: Props) {
                     <p className="text-[10px] text-zinc-600 mt-1">Go directly to Feature</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-400 font-semibold mb-1.5">B-Main Laps</label>
+                    <label className="block text-xs text-zinc-400 font-semibold mb-1.5">LCQ Laps</label>
                     <input
                       type="number"
                       min={1}
@@ -377,7 +377,7 @@ export function Stage4HeatResults({ data }: Props) {
                   disabled={pending}
                   className="bg-[#ff5a1f] hover:bg-[#c0312a] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
                 >
-                  {pending ? 'Building…' : 'Build B-Main & Feature Lineups'}
+                  {pending ? 'Building…' : 'Build LCQ & Feature Lineups'}
                 </button>
               </div>
             </div>

@@ -457,25 +457,32 @@ export async function addBMainTransfers(
 
   const { data: bMain } = await supabase
     .from('races')
-    .select('id, results(driver_id, finishing_position), lineups(driver_id, car_number)')
+    .select('id, results(driver_id, finishing_position), lineups(entry_id, entries(driver_id))')
     .eq('event_id', eventId)
     .eq('event_class_id', eventClassId)
     .eq('race_type', 'qualifier')
     .eq('status', 'complete')
     .maybeSingle()
 
-  if (!bMain) return { error: 'No completed B-Main found.' }
+  if (!bMain) return { error: 'No completed LCQ found.' }
+
+  // lineups are entry-based — resolve each LCQ driver to their entry id
+  const entryByDriver = new Map<string, string>()
+  for (const l of (bMain.lineups ?? []) as unknown as { entry_id: string; entries: { driver_id: string } | null }[]) {
+    const did = l.entries?.driver_id
+    if (did && !entryByDriver.has(did)) entryByDriver.set(did, l.entry_id)
+  }
 
   const bMainTransfers = [...(bMain.results ?? [])]
     .filter(r => r.finishing_position != null)
     .sort((a, b) => (a.finishing_position ?? 99) - (b.finishing_position ?? 99))
     .slice(0, transferCount)
 
-  if (bMainTransfers.length === 0) return { error: 'No B-Main results found.' }
+  if (bMainTransfers.length === 0) return { error: 'No LCQ results found.' }
 
   const { data: feature } = await supabase
     .from('races')
-    .select('id, lineups(driver_id, starting_position)')
+    .select('id, lineups(starting_position, entries(driver_id))')
     .eq('event_id', eventId)
     .eq('event_class_id', eventClassId)
     .eq('race_type', 'feature')
@@ -483,20 +490,19 @@ export async function addBMainTransfers(
 
   if (!feature) return { error: 'No feature race found. Build feature first.' }
 
-  const maxPos = Math.max(0, ...(feature.lineups ?? []).map(l => l.starting_position ?? 0))
-  const carByDriver = new Map(bMain.lineups?.map(l => [l.driver_id, l.car_number]) ?? [])
+  const featureLineups = (feature.lineups ?? []) as unknown as { starting_position: number | null; entries: { driver_id: string } | null }[]
+  const maxPos = Math.max(0, ...featureLineups.map(l => l.starting_position ?? 0))
+  const existingDriverIds = new Set(featureLineups.map(l => l.entries?.driver_id).filter(Boolean))
 
-  const existingDriverIds = new Set(feature.lineups?.map(l => l.driver_id) ?? [])
-  const newTransfers = bMainTransfers.filter(r => !existingDriverIds.has(r.driver_id))
+  const newTransfers = bMainTransfers.filter(r => !existingDriverIds.has(r.driver_id) && entryByDriver.has(r.driver_id))
 
   if (newTransfers.length === 0) return {}
 
   const newLineups = newTransfers.map((r, idx) => ({
     race_id: feature.id,
     tenant_id: activeTenantId,
-    driver_id: r.driver_id,
+    entry_id: entryByDriver.get(r.driver_id)!,
     starting_position: maxPos + idx + 1,
-    car_number: carByDriver.get(r.driver_id) ?? null,
   }))
 
   await supabase.from('lineups').insert(newLineups as unknown as LineupInsert[])
