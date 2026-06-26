@@ -113,9 +113,9 @@ export function Stage6Feature({ data }: Props) {
 
       {/* Feature races */}
       {features.map(race => {
-        const isCompleted = race.race_status === 'completed'
+        const isCompleted = race.race_status === 'complete'
         const isLive = race.race_status === 'in_progress'
-        const isRedFlag = race.race_status === 'red_flagged'
+        const isRedFlag = race.race_status === 'red_flag'
         const isActive = activeRaceId === race.id
         const className = race.event_classes?.classes?.name ?? 'Unknown'
         const results = [...(race.results ?? [])].sort(
@@ -339,7 +339,7 @@ export function Stage6Feature({ data }: Props) {
       })}
 
       {/* Advance to Payouts */}
-      {features.every(r => r.race_status === 'completed') && features.length > 0 && (
+      {features.every(r => r.race_status === 'complete') && features.length > 0 && (
         <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
           <p className="text-xs text-zinc-500">Feature complete. Proceed to payouts and close out.</p>
           <button

@@ -142,7 +142,7 @@ export async function advanceToHeats(
 export async function checkInEntry(eventId: string, entryId: string, checked: boolean) {
   await getSupabase()
     .from('entries')
-    .update({ status: checked ? 'confirmed' : 'pending' })
+    .update({ status: checked ? 'checked_in' : 'pending' })
     .eq('id', entryId)
   revalidatePath(`/race-night/${eventId}`)
 }
@@ -201,10 +201,10 @@ export async function createHeats(
         event_class_id: eventClassId,
         tenant_id: activeTenantId,
         race_type: 'heat',
-        race_status: 'scheduled',
+        status: 'scheduled',
         race_number: h + 1,
-        scheduled_laps: scheduledLaps,
-        laps_completed: 0,
+        laps_scheduled: scheduledLaps,
+        laps_complete: 0,
         started_at: null,
         completed_at: null,
         notes: null,
@@ -243,7 +243,7 @@ export async function buildBMainAndFeature(
     .eq('event_id', eventId)
     .eq('event_class_id', eventClassId)
     .eq('race_type', 'heat')
-    .eq('race_status', 'completed')
+    .eq('status', 'complete')
     .order('race_number')
 
   if (!heats || heats.length === 0) return { error: 'No completed heats found. Complete all heat races first.' }
@@ -289,10 +289,10 @@ export async function buildBMainAndFeature(
           event_class_id: eventClassId,
           tenant_id: activeTenantId,
           race_type: 'qualifier',
-          race_status: 'scheduled',
+          status: 'scheduled',
           race_number: 1,
-          scheduled_laps: bMainLaps,
-          laps_completed: 0,
+          laps_scheduled: bMainLaps,
+          laps_complete: 0,
           started_at: null,
           completed_at: null,
           notes: null,
@@ -345,10 +345,10 @@ export async function buildBMainAndFeature(
           event_class_id: eventClassId,
           tenant_id: activeTenantId,
           race_type: 'feature',
-          race_status: 'scheduled',
+          status: 'scheduled',
           race_number: 1,
-          scheduled_laps: featureLaps,
-          laps_completed: 0,
+          laps_scheduled: featureLaps,
+          laps_complete: 0,
           started_at: null,
           completed_at: null,
           notes: null,
@@ -387,7 +387,7 @@ export async function addBMainTransfers(
     .eq('event_id', eventId)
     .eq('event_class_id', eventClassId)
     .eq('race_type', 'qualifier')
-    .eq('race_status', 'completed')
+    .eq('status', 'complete')
     .maybeSingle()
 
   if (!bMain) return { error: 'No completed B-Main found.' }
@@ -534,14 +534,14 @@ export async function undoCheckIn(entryId: string, eventId: string): Promise<{ e
 export async function startRace(eventId: string, raceId: string) {
   await getSupabase()
     .from('races')
-    .update({ race_status: 'in_progress', started_at: new Date().toISOString() })
+    .update({ status: 'in_progress', started_at: new Date().toISOString() })
     .eq('id', raceId)
   revalidatePath(`/race-night/${eventId}`)
 }
 
 export async function setRaceFlag(eventId: string, raceId: string, flag: 'green' | 'yellow' | 'red') {
-  const statusMap = { green: 'in_progress', yellow: 'in_progress', red: 'red_flagged' } as const
-  await getSupabase().from('races').update({ race_status: statusMap[flag] }).eq('id', raceId)
+  const statusMap = { green: 'in_progress', yellow: 'caution', red: 'red_flag' } as const
+  await getSupabase().from('races').update({ status: statusMap[flag] }).eq('id', raceId)
   revalidatePath(`/race-night/${eventId}`)
 }
 
@@ -561,7 +561,7 @@ export async function saveResults(
     driver_id: r.driverId,
     finishing_position: r.position,
     starting_position: null,
-    laps_completed: r.laps,
+    laps_complete: r.laps,
     best_lap: null,
     total_time: null,
     status: (r.status as ResultInsert['status']) ?? 'confirmed',
@@ -572,7 +572,7 @@ export async function saveResults(
   await supabase.from('results').insert(inserts as unknown as ResultInsert[])
   await supabase
     .from('races')
-    .update({ race_status: 'completed', completed_at: new Date().toISOString() })
+    .update({ status: 'complete', completed_at: new Date().toISOString() })
     .eq('id', raceId)
 
   revalidatePath(`/race-night/${eventId}`)
@@ -603,7 +603,7 @@ async function calculatePointsForEvent(eventId: string): Promise<void> {
     .select('id, event_class_id, results(id, driver_id, finishing_position, status)')
     .eq('event_id', eventId)
     .eq('race_type', 'feature')
-    .eq('race_status', 'completed')
+    .eq('status', 'complete')
 
   if (!featureRaces?.length) return
 
@@ -701,7 +701,7 @@ async function rebuildStandingsForProgram(programId: string): Promise<void> {
     .select('id')
     .in('event_class_id', validEventClassIds)
     .eq('race_type', 'feature')
-    .eq('race_status', 'completed')
+    .eq('status', 'complete')
 
   if (!featureRaces?.length) return
 
@@ -925,7 +925,7 @@ export async function markEventComplete(eventId: string) {
     .select('id, event_class_id, results(id, driver_id, finishing_position), event_classes(classes(name))')
     .eq('event_id', eventId)
     .eq('race_type', 'feature')
-    .eq('race_status', 'completed')
+    .eq('status', 'complete')
 
   if (featureRaces?.length) {
     const raceIds = featureRaces.map(r => (r as Record<string, unknown>).id as string)

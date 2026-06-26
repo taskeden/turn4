@@ -108,22 +108,22 @@ export default async function ComparePage({
 
   const [resARes, resBRes] = await Promise.all([
     admin.from('results')
-      .select('id, race_id, finishing_position, races(id, race_type, race_status, event_id, events(id, name, event_date, tenants(slug, name)))')
+      .select('id, race_id, finishing_position, races(id, race_type, race_status:status, event_id, events(id, name, event_date, tenants(slug, name)))')
       .eq('driver_id', idA)
       .order('created_at', { ascending: false })
       .limit(200),
     admin.from('results')
-      .select('id, race_id, finishing_position, races(id, race_type, race_status, event_id, events(id, name, event_date, tenants(slug, name)))')
+      .select('id, race_id, finishing_position, races(id, race_type, race_status:status, event_id, events(id, name, event_date, tenants(slug, name)))')
       .eq('driver_id', idB)
       .order('created_at', { ascending: false })
       .limit(200),
   ])
 
   const resultsA = ((resARes.data ?? []) as unknown as ResultRow[]).filter(
-    r => r.races?.race_type === 'feature' && r.races?.race_status === 'completed'
+    r => r.races?.race_type === 'feature' && r.races?.race_status === 'complete'
   )
   const resultsB = ((resBRes.data ?? []) as unknown as ResultRow[]).filter(
-    r => r.races?.race_type === 'feature' && r.races?.race_status === 'completed'
+    r => r.races?.race_type === 'feature' && r.races?.race_status === 'complete'
   )
 
   // Build race_id → result maps

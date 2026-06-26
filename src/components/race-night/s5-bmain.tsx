@@ -82,7 +82,7 @@ export function Stage5BMain({ data }: Props) {
 
       <div className="space-y-4">
         {bmains.map(race => {
-          const isCompleted = race.race_status === 'completed'
+          const isCompleted = race.race_status === 'complete'
           const isLive = race.race_status === 'in_progress'
           const isActive = activeRaceId === race.id
           const results = [...(race.results ?? [])].sort(
@@ -232,7 +232,7 @@ export function Stage5BMain({ data }: Props) {
       </div>
 
       {/* Advance to Feature */}
-      {bmains.every(r => r.race_status === 'completed') && bmains.length > 0 && (
+      {bmains.every(r => r.race_status === 'complete') && bmains.length > 0 && (
         <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between">
           <p className="text-xs text-zinc-500">B-Main complete. Ready for the Feature.</p>
           <button

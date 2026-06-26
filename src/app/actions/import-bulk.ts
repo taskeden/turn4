@@ -474,10 +474,10 @@ export async function commitResultsImport(
         event_class_id: eventClassId,
         tenant_id: tenantId,
         race_type: 'feature',
-        race_status: 'completed',
+        status: 'complete',
         race_number: 1,
-        scheduled_laps: 20,
-        laps_completed: 20,
+        laps_scheduled: 20,
+        laps_complete: 20,
         completed_at: `${eventDate}T23:59:00Z`,
       } as object)
       .select('id')
@@ -566,7 +566,7 @@ export async function commitResultsImport(
       driver_id: driverId,
       tenant_id: tenantId,
       finishing_position: pos,
-      laps_completed: laps,
+      laps_complete: laps,
       points_earned: pts,
       status: 'confirmed',
       is_official: true,

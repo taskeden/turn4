@@ -86,7 +86,7 @@ export default async function PublicResultsPage({
         .from('races')
         .select('*, results(*, drivers(first_name, last_name)), event_classes(classes(name))')
         .eq('event_id', eventId)
-        .eq('race_status', 'completed')
+        .eq('status', 'complete')
     : { data: null }
 
   const sessions = kartSessions ?? []
@@ -241,7 +241,7 @@ export default async function PublicResultsPage({
                       {result.best_lap ? formatLapTime(Number(result.best_lap)) : '—'}
                     </td>
                     {/* @ts-ignore */}
-                    <td className="px-6 py-3 text-right text-zinc-400">{result.laps_completed}</td>
+                    <td className="px-6 py-3 text-right text-zinc-400">{result.laps_complete}</td>
                   </tr>
                   )
                 })}

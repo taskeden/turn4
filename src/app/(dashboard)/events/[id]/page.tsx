@@ -66,11 +66,11 @@ export default async function EventDetailPage({
   if (isCompleted) {
     const features = (races as unknown as {
       race_type: string
-      race_status: string
-      scheduled_laps: number | null
+      status: string
+      laps_scheduled: number | null
       results: { finishing_position: number | null; starting_position: number | null; driver_id: string; drivers: { first_name: string; last_name: string } | null; payout: number | null }[]
       event_classes: { classes: { name: string } | { name: string }[] | null } | null
-    }[]).filter(r => r.race_type === 'feature' && r.race_status === 'completed')
+    }[]).filter(r => r.race_type === 'feature' && r.status === 'complete')
 
     if (features.length > 0) {
       const eventDate = (event as { event_date?: string }).event_date
@@ -92,7 +92,7 @@ export default async function EventDetailPage({
 
         if (winner?.drivers) {
           const winnerName = `${winner.drivers.first_name} ${winner.drivers.last_name}`
-          const laps = race.scheduled_laps ?? ''
+          const laps = race.laps_scheduled ?? ''
           lines.push(`${label}: ${winnerName} takes the win${laps ? ` in ${laps} laps` : ''}.`)
         }
 
@@ -276,8 +276,8 @@ export default async function EventDetailPage({
                       {raceLabel}
                       {race.race_number && race.race_number > 1 ? ` ${race.race_number}` : ''}
                     </h2>
-                    {race.scheduled_laps && (
-                      <span className="text-xs text-zinc-600">{race.scheduled_laps} laps</span>
+                    {race.laps_scheduled && (
+                      <span className="text-xs text-zinc-600">{race.laps_scheduled} laps</span>
                     )}
                     {hardChargerDriverId && (() => {
                       const hc = (results as { driver_id?: string; drivers?: { first_name: string; last_name: string } | null }[]).find(r => r.driver_id === hardChargerDriverId)
@@ -289,11 +289,11 @@ export default async function EventDetailPage({
                     })()}
                   </div>
                   <span className={`text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide ${
-                    race.race_status === 'completed' ? 'text-zinc-500 bg-zinc-800' :
-                    race.race_status === 'in_progress' ? 'text-yellow-400 bg-yellow-950/60 border border-yellow-900/50' :
+                    race.status === 'complete' ? 'text-zinc-500 bg-zinc-800' :
+                    race.status === 'in_progress' ? 'text-yellow-400 bg-yellow-950/60 border border-yellow-900/50' :
                     'text-zinc-600 bg-zinc-800/50'
                   }`}>
-                    {race.race_status === 'in_progress' ? 'Live' : race.race_status}
+                    {race.status === 'in_progress' ? 'Live' : race.status}
                   </span>
                 </div>
 
@@ -316,7 +316,7 @@ export default async function EventDetailPage({
                         id: string
                         driver_id?: string
                         finishing_position: number | null
-                        laps_completed: number
+                        laps_complete: number
                         status: string
                         payout: number | null
                         drivers: { first_name: string; last_name: string } | null
@@ -338,7 +338,7 @@ export default async function EventDetailPage({
                               </span>
                               {isHC && <span className="ml-2 text-[10px] font-black text-[#F5C518] bg-[#F5C518]/15 px-1.5 py-0.5 rounded uppercase">HC</span>}
                             </td>
-                            <td className="px-6 py-3 text-right text-zinc-500">{result.laps_completed}</td>
+                            <td className="px-6 py-3 text-right text-zinc-500">{result.laps_complete}</td>
                             {isFeature && (
                               <td className="px-6 py-3 text-right text-green-400 font-semibold">
                                 {result.payout ? `$${Number(result.payout).toFixed(0)}` : '—'}

@@ -35,11 +35,11 @@ export async function GET(
   const { data: races } = await supabase
     .from('races')
     .select(`
-      id, race_type, race_status, race_number, scheduled_laps, laps_completed,
+      id, race_type, race_status:status, race_number, scheduled_laps:laps_scheduled, laps_completed:laps_complete,
       event_classes(class_id, classes(id, name, sort_order)),
       lineups(starting_position, car_number, drivers(id, first_name, last_name)),
       results(
-        finishing_position, laps_completed, status, payout,
+        finishing_position, laps_completed:laps_complete, status, payout,
         drivers(id, first_name, last_name)
       )
     `)

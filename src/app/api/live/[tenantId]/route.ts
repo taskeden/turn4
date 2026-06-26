@@ -21,9 +21,9 @@ export async function GET(
 
   const { data: races } = await admin
     .from('races')
-    .select('id, race_type, laps_completed, scheduled_laps, lineups(starting_position, car_number, drivers(first_name, last_name, cars(car_number, color, is_primary)))')
+    .select('id, race_type, laps_completed:laps_complete, scheduled_laps:laps_scheduled, lineups(starting_position, car_number, drivers(first_name, last_name, cars(car_number, color, is_primary)))')
     .eq('event_id', liveEvent.id)
-    .eq('race_status', 'in_progress')
+    .eq('status', 'in_progress')
     .order('created_at', { ascending: false })
     .limit(1)
 

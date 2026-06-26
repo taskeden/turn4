@@ -35,7 +35,7 @@ export default async function AdminResultsPage() {
     admin
       .from('results')
       .select(`
-        id, finishing_position, laps_completed, payout_amount, points_earned, is_official, created_at,
+        id, finishing_position, laps_completed:laps_complete, payout_amount, points_earned, is_official, created_at,
         races(race_type),
         drivers(first_name, last_name),
         events(id, name, event_date, tenant_id, tenants(name, slug, primary_color))

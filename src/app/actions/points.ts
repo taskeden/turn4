@@ -144,7 +144,7 @@ export async function recalculateStandings(): Promise<{ error?: string; updated?
       .select('id')
       .in('event_class_id', validIds)
       .eq('race_type', 'feature')
-      .eq('race_status', 'completed')
+      .eq('status', 'complete')
 
     if (!featureRaces?.length) continue
 
@@ -251,7 +251,7 @@ export async function recalculateStandingsForTenant(tenantId: string): Promise<{
       .select('id')
       .in('event_class_id', validIds)
       .eq('race_type', 'feature')
-      .eq('race_status', 'completed')
+      .eq('status', 'complete')
 
     if (!featureRaces?.length) continue
 

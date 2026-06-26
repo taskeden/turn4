@@ -54,7 +54,7 @@ export default async function MyProfilePage() {
       .eq('is_primary', true)
       .maybeSingle(),
     admin.from('results')
-      .select('id, finishing_position, points_earned, races(id, race_type, race_status, events(id, name, event_date, tenants(id, name, slug, primary_color)))')
+      .select('id, finishing_position, points_earned, races(id, race_type, race_status:status, events(id, name, event_date, tenants(id, name, slug, primary_color)))')
       .eq('driver_id', driverId)
       .order('created_at', { ascending: false })
       .limit(50),
@@ -86,7 +86,7 @@ export default async function MyProfilePage() {
     } | null
   }
   const allResults = (resultsRes.data ?? []) as unknown as ResultRow[]
-  const featureResults = allResults.filter(r => r.races?.race_type === 'feature' && r.races?.race_status === 'completed')
+  const featureResults = allResults.filter(r => r.races?.race_type === 'feature' && r.races?.race_status === 'complete')
 
   const starts = featureResults.length
   const wins = featureResults.filter(r => r.finishing_position === 1).length

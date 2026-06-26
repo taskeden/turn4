@@ -227,7 +227,7 @@ export default async function PublicTrackPage({
   const recentEventIds = recentEvents.map(e => e.id as string)
   const winnerByEvent: Record<string, { name: string; carNumber: string; carColor: string }> = {}
   if (recentEventIds.length > 0) {
-    const { data: featureRaces } = await admin.from('races').select('id, event_id').in('event_id', recentEventIds).eq('race_type', 'feature').eq('race_status', 'completed')
+    const { data: featureRaces } = await admin.from('races').select('id, event_id').in('event_id', recentEventIds).eq('race_type', 'feature').eq('status', 'complete')
     const raceByEvent: Record<string, string> = {}
     for (const r of featureRaces ?? []) raceByEvent[r.event_id as string] = r.id as string
     const featureRaceIds = (featureRaces ?? []).map(r => r.id as string)
@@ -252,7 +252,7 @@ export default async function PublicTrackPage({
   // Live race lineup
   let liveRace: { type: string; lap: number; total: number; entries: { pos: number; name: string; car: string | null }[] } | null = null
   if (liveEvent) {
-    const { data: races } = await admin.from('races').select('id, race_type, laps_completed, scheduled_laps, lineups(starting_position, car_number, drivers(first_name, last_name))').eq('event_id', liveEvent.id).eq('race_status', 'in_progress').order('created_at', { ascending: false }).limit(1)
+    const { data: races } = await admin.from('races').select('id, race_type, laps_completed:laps_complete, scheduled_laps:laps_scheduled, lineups(starting_position, car_number, drivers(first_name, last_name))').eq('event_id', liveEvent.id).eq('status', 'in_progress').order('created_at', { ascending: false }).limit(1)
     const race = races?.[0]
     if (race) {
       liveRace = {

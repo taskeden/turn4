@@ -29,7 +29,7 @@ export default async function DriverProfilePage({
       .select(`
         id,
         finishing_position,
-        laps_completed,
+        laps_completed:laps_complete,
         payout_amount,
         status,
         is_official,

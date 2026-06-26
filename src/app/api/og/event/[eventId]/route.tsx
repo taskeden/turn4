@@ -18,10 +18,10 @@ export async function GET(
       .single(),
     admin
       .from('races')
-      .select('id, race_type, race_status, event_classes(classes(name))')
+      .select('id, race_type, race_status:status, event_classes(classes(name))')
       .eq('event_id', eventId)
       .eq('race_type', 'feature')
-      .eq('race_status', 'completed'),
+      .eq('status', 'complete'),
   ])
 
   const event = eventRes.data as {

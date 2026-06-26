@@ -104,7 +104,7 @@ export function Stage4HeatResults({ data }: Props) {
       <div className="space-y-4">
         {heats.map(race => {
           const className = race.event_classes?.classes?.name ?? 'Unknown'
-          const isCompleted = race.race_status === 'completed'
+          const isCompleted = race.race_status === 'complete'
           const isLive = race.race_status === 'in_progress'
           const isActive = activeRaceId === race.id
           const results = [...(race.results ?? [])].sort(
@@ -293,7 +293,7 @@ export function Stage4HeatResults({ data }: Props) {
         .map(ec => {
           const classHeats = heatsByClass.get(ec.id) ?? []
           if (classHeats.length === 0) return null
-          const allComplete = classHeats.every(h => h.race_status === 'completed')
+          const allComplete = classHeats.every(h => h.race_status === 'complete')
           if (!allComplete) return null
 
           const featureExists = races.some(r => r.event_class_id === ec.id && r.race_type === 'feature')
