@@ -87,7 +87,7 @@ export default async function DashboardPage() {
       .select('id, name, event_date, status, event_type')
       .eq('tenant_id', activeTenantId)
       .gte('event_date', today)
-      .in('status', ['published', 'registration_open', 'draft', 'open', 'in_progress'])
+      .in('status', ['scheduled', 'published', 'registration_open', 'draft', 'open', 'in_progress', 'live', 'postponed'])
       .order('event_date', { ascending: true })
       .limit(3),
 
