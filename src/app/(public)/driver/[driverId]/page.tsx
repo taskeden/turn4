@@ -88,7 +88,7 @@ export default async function PublicDriverPage({
       .maybeSingle(),
     admin
       .from('points_standings')
-      .select('position, points_total, wins, starts, tenant_id, tenants(name, slug)')
+      .select('position, points_total, wins, starts:events_started, tenant_id, tenants(name, slug)')
       .eq('driver_id', driverId),
     favoriteTrackId
       ? admin.from('tenants').select('id, name, slug, city, state, primary_color, logo_url').eq('id', favoriteTrackId).single()
@@ -119,7 +119,7 @@ export default async function PublicDriverPage({
   const { data: allResults } = await admin
     .from('results')
     .select(
-      'id, finishing_position, points_earned, races(id, race_type, race_status, event_id, events(id, name, event_date, tenant_id, tenants(name, slug)))',
+      'id, finishing_position, points_earned, races(id, race_type, race_status:status, event_id, events(id, name, event_date, tenant_id, tenants(name, slug)))',
     )
     .eq('driver_id', driverId)
     .order('created_at', { ascending: false })
@@ -146,7 +146,7 @@ export default async function PublicDriverPage({
   const results = (
     (allResults ?? []) as unknown as ResultRow[]
   ).filter(
-    r => r.races?.race_type === 'feature' && r.races?.race_status === 'completed',
+    r => r.races?.race_type === 'feature' && r.races?.race_status === 'complete',
   )
 
   const starts = results.length
