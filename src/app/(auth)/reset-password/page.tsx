@@ -10,24 +10,72 @@ export default function ResetPasswordPage() {
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  // When the user arrives from the recovery email, the Supabase browser client
-  // exchanges the link for a session automatically and fires PASSWORD_RECOVERY.
-  // We wait for a valid session before allowing the new password to be set.
+  // Establish the recovery session from whatever the email link delivered. We
+  // support three link shapes so the flow works on ANY device/browser — including
+  // requesting on a laptop and opening the email on a phone:
+  //   1. ?token_hash=...&type=recovery  → verifyOtp (device-independent, preferred)
+  //   2. ?code=...                      → exchangeCodeForSession (same-browser PKCE)
+  //   3. #access_token=...              → handled automatically by detectSessionInUrl
   useEffect(() => {
     const supabase = createClient()
+    let cancelled = false
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' || session) {
-        setReady(true)
+      if (!cancelled && (event === 'PASSWORD_RECOVERY' || session)) setReady(true)
+    })
+
+    async function init() {
+      const url = new URL(window.location.href)
+
+      // Surface an error Supabase passed back (expired / already-used link).
+      const errDesc =
+        url.searchParams.get('error_description') ??
+        new URLSearchParams(url.hash.replace(/^#/, '')).get('error_description')
+      if (errDesc) {
+        if (!cancelled) setError(decodeURIComponent(errDesc.replace(/\+/g, ' ')))
+        return
       }
-    })
 
-    // Fallback: if a session already exists (e.g. fast hash parse), unlock too.
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true)
-    })
+      const tokenHash = url.searchParams.get('token_hash')
+      const type = url.searchParams.get('type')
+      const code = url.searchParams.get('code')
 
-    return () => sub.subscription.unsubscribe()
+      try {
+        if (tokenHash && type) {
+          const { error: e } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: type as 'recovery',
+          })
+          if (e) throw e
+          if (!cancelled) setReady(true)
+          return
+        }
+
+        if (code) {
+          const { error: e } = await supabase.auth.exchangeCodeForSession(code)
+          if (e) throw e
+          if (!cancelled) setReady(true)
+          return
+        }
+
+        // Hash-token (implicit) links resolve via detectSessionInUrl; poll once.
+        const { data } = await supabase.auth.getSession()
+        if (!cancelled && data.session) setReady(true)
+      } catch {
+        if (!cancelled) {
+          setError(
+            'This reset link is invalid, expired, or already used. Request a new one below.'
+          )
+        }
+      }
+    }
+
+    init()
+
+    return () => {
+      cancelled = true
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -104,8 +152,13 @@ export default function ResetPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="bg-red-900/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg text-sm">
-                  {error}
+                <div className="bg-red-900/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg text-sm space-y-2">
+                  <p>{error}</p>
+                  {!ready && (
+                    <Link href="/forgot-password" className="inline-block font-bold underline text-red-300 hover:text-red-200">
+                      Request a new reset link →
+                    </Link>
+                  )}
                 </div>
               )}
 
