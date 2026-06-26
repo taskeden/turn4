@@ -169,7 +169,7 @@ export default function ForTracksPage() {
             <a href="#pricing" className="hidden sm:block text-xs font-bold text-zinc-400 hover:text-white transition-colors px-3 py-2">
               Pricing
             </a>
-            <a href="#contact" className="font-black text-sm px-5 py-2.5 rounded-lg text-white transition-all hover:brightness-110" style={{ background: '#E8651A' }}>
+            <a href="#contact" className="font-black text-sm px-5 py-2.5 rounded-lg text-white transition-all hover:brightness-110" style={{ background: '#ff5a1f' }}>
               Get Started
             </a>
           </div>
@@ -180,11 +180,11 @@ export default function ForTracksPage() {
       <section className="pt-20 pb-16 px-6 relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-[0.025] pointer-events-none"
-          style={{ backgroundImage: 'repeating-linear-gradient(135deg, #E8651A 0px, #E8651A 2px, transparent 2px, transparent 40px)' }}
+          style={{ backgroundImage: 'repeating-linear-gradient(135deg, #ff5a1f 0px, #ff5a1f 2px, transparent 2px, transparent 40px)' }}
         />
         <div className="max-w-4xl mx-auto text-center relative">
-          <div className="inline-flex items-center gap-2 bg-[#E8651A]/10 border border-[#E8651A]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#E8651A] uppercase tracking-widest mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
+          <div className="inline-flex items-center gap-2 bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#ff5a1f] uppercase tracking-widest mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f]" />
             Web Design for Dirt Oval Kart Tracks
           </div>
           <h1
@@ -192,7 +192,7 @@ export default function ForTracksPage() {
             style={{ color: '#F5F0E8' }}
           >
             Your Track Deserves a Website That Looks as Good as{' '}
-            <span style={{ color: '#E8651A' }}>Race Night Feels.</span>
+            <span style={{ color: '#ff5a1f' }}>Race Night Feels.</span>
           </h1>
           <p className="text-lg text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
             We build fast, mobile-first websites for dirt oval kart tracks. Schedule, results,
@@ -202,7 +202,7 @@ export default function ForTracksPage() {
             <a
               href="#pricing"
               className="w-full sm:w-auto text-center font-black text-lg px-8 py-4 rounded-xl text-white transition-all hover:brightness-110"
-              style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 8px 24px rgba(232,101,26,0.4)' }}
+              style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 8px 24px rgba(232,101,26,0.4)' }}
             >
               See Packages &amp; Pricing
             </a>
@@ -224,7 +224,7 @@ export default function ForTracksPage() {
             style={{ background: 'linear-gradient(135deg, rgba(232,101,26,0.2), rgba(184,45,36,0.15))', border: '1px solid rgba(232,101,26,0.4)' }}
           >
             <div className="flex-1">
-              <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-1">
+              <p className="text-xs font-black text-[#ff5a1f] uppercase tracking-widest mb-1">
                 🏁 Founder Deal — First 3 Customers Only
               </p>
               <p className="font-black text-white text-lg leading-snug mb-1">
@@ -239,7 +239,7 @@ export default function ForTracksPage() {
             <a
               href="#contact"
               className="flex-shrink-0 font-black text-sm px-6 py-3 rounded-xl text-white whitespace-nowrap transition-all hover:brightness-110"
-              style={{ background: '#E8651A', boxShadow: '0 4px 16px rgba(232,101,26,0.4)' }}
+              style={{ background: '#ff5a1f', boxShadow: '0 4px 16px rgba(232,101,26,0.4)' }}
             >
               Claim Your Spot →
             </a>
@@ -253,7 +253,7 @@ export default function ForTracksPage() {
       {/* Setup Packages */}
       <section id="pricing" className="py-20 px-6">
         <div className="max-w-6xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Setup Packages</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Setup Packages</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-2" style={{ color: '#F5F0E8' }}>
             Build Your Track&apos;s Online Home
           </h2>
@@ -292,7 +292,7 @@ export default function ForTracksPage() {
                 ⭐ Most Popular
               </div>
               <div className="mb-6 mt-2">
-                <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-3">Pro</p>
+                <p className="text-xs font-black text-[#ff5a1f] uppercase tracking-widest mb-3">Pro</p>
                 <p className="font-display text-6xl leading-none mb-1" style={{ color: '#F5C518' }}>$999</p>
                 <p className="text-xs text-zinc-600">one-time setup</p>
               </div>
@@ -303,7 +303,7 @@ export default function ForTracksPage() {
               <a
                 href="#contact"
                 className="mt-7 block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110"
-                style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
+                style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
               >
                 Get Started →
               </a>
@@ -344,7 +344,7 @@ export default function ForTracksPage() {
       {/* Monthly Plans */}
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Monthly Plans</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Monthly Plans</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-2" style={{ color: '#F5F0E8' }}>
             Keep It Running
           </h2>
@@ -400,7 +400,7 @@ export default function ForTracksPage() {
                 Most Popular
               </div>
               <div className="mb-1 mt-2">
-                <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-3">Pro</p>
+                <p className="text-xs font-black text-[#ff5a1f] uppercase tracking-widest mb-3">Pro</p>
                 <div className="flex items-baseline gap-1.5 mb-1">
                   <p className="font-display text-5xl leading-none" style={{ color: '#F5C518' }}>$99</p>
                   <p className="text-zinc-500 text-sm">/month</p>
@@ -433,7 +433,7 @@ export default function ForTracksPage() {
               </ul>
               {/* Gap callout */}
               <div className="rounded-xl p-4 mb-6" style={{ background: 'rgba(232,101,26,0.08)', border: '1px solid rgba(232,101,26,0.2)' }}>
-                <p className="text-xs font-black text-[#E8651A] uppercase tracking-widest mb-2">The gap is clear</p>
+                <p className="text-xs font-black text-[#ff5a1f] uppercase tracking-widest mb-2">The gap is clear</p>
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   <span className="text-zinc-300 font-bold">$49</span> = website and hosting, you do everything yourself
                   <br />
@@ -443,7 +443,7 @@ export default function ForTracksPage() {
               <a
                 href="#contact"
                 className="block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110 mb-4"
-                style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
+                style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
               >
                 Get Started →
               </a>
@@ -456,7 +456,7 @@ export default function ForTracksPage() {
             <div className="bg-[#2D2D2D]/60 border border-white/[0.08] rounded-2xl p-7 flex flex-col relative">
               <div
                 className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest"
-                style={{ background: 'rgba(232,101,26,0.15)', color: '#E8651A', border: '1px solid rgba(232,101,26,0.4)' }}
+                style={{ background: 'rgba(232,101,26,0.15)', color: '#ff5a1f', border: '1px solid rgba(232,101,26,0.4)' }}
               >
                 Hands Off
               </div>
@@ -521,7 +521,7 @@ export default function ForTracksPage() {
               <a
                 href="#contact"
                 className="block text-center font-black text-sm py-3.5 rounded-xl text-white transition-all hover:brightness-110 mb-4"
-                style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
+                style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 4px 16px rgba(232,101,26,0.3)' }}
               >
                 Get a Custom Quote →
               </a>
@@ -549,7 +549,7 @@ export default function ForTracksPage() {
       {/* Add-Ons */}
       <section className="py-20 px-6">
         <div className="max-w-3xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Add-Ons</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Add-Ons</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             Customize Your Package
           </h2>
@@ -573,7 +573,7 @@ export default function ForTracksPage() {
       {/* Universal Includes */}
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Always Included</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Always Included</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             Included on Every Plan
           </h2>
@@ -594,7 +594,7 @@ export default function ForTracksPage() {
       {/* Example Sites */}
       <section id="example" className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Examples</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Examples</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             See What We Build
           </h2>
@@ -661,7 +661,7 @@ export default function ForTracksPage() {
       {/* How It Works */}
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Process</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Process</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             Live in 72 Hours
           </h2>
@@ -688,7 +688,7 @@ export default function ForTracksPage() {
       {/* FAQ */}
       <section className="py-20 px-6">
         <div className="max-w-3xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">FAQ</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">FAQ</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-12" style={{ color: '#F5F0E8' }}>
             Common Questions
           </h2>
@@ -709,7 +709,7 @@ export default function ForTracksPage() {
       {/* Contact */}
       <section id="contact" className="py-20 px-6">
         <div className="max-w-2xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2 text-center">Get Started</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2 text-center">Get Started</p>
           <h2 className="font-display text-[clamp(2rem,6vw,3.5rem)] uppercase text-center mb-2" style={{ color: '#F5F0E8' }}>
             {"Let's Get Your Track Online"}
           </h2>
@@ -727,7 +727,7 @@ export default function ForTracksPage() {
         <div className="max-w-5xl mx-auto flex flex-col items-center gap-2 text-center">
           <p className="text-[11px] text-zinc-700">
             Built by{' '}
-            <a href="/" className="font-bold text-[#E8651A] hover:brightness-110 transition-colors">Turn4</a>
+            <a href="/" className="font-bold text-[#ff5a1f] hover:brightness-110 transition-colors">Turn4</a>
             {' — '}
             <a href="/" className="hover:text-zinc-400 transition-colors">turn4.live</a>
           </p>

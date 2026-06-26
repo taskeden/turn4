@@ -67,7 +67,7 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
             alt="Turn4"
             className="h-8 w-auto"
           />
-          <span className="ml-auto text-[9px] font-black tracking-wider uppercase text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-1.5 py-0.5 rounded">Driver</span>
+          <span className="ml-auto text-[9px] font-black tracking-wider uppercase text-[#ff5a1f] bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 px-1.5 py-0.5 rounded">Driver</span>
         </a>
 
         <nav className="flex-1 py-4 px-3 space-y-0.5">
@@ -78,7 +78,7 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
                 key={item.href}
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  active ? 'text-[#E8651A] bg-[#E8651A]/10' : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
+                  active ? 'text-[#ff5a1f] bg-[#ff5a1f]/10' : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 {item.icon}
@@ -132,7 +132,7 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
               <Link
                 key={item.href}
                 href={item.href}
-                className={(item.exact ? pathname === item.href : pathname.startsWith(item.href)) ? 'text-[#E8651A]' : 'text-zinc-500'}
+                className={(item.exact ? pathname === item.href : pathname.startsWith(item.href)) ? 'text-[#ff5a1f]' : 'text-zinc-500'}
               >
                 {item.icon}
               </Link>
@@ -158,7 +158,7 @@ export function DriverLayoutClient({ children, userEmail }: { children: React.Re
               key={item.href}
               href={item.href}
               className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 transition-colors ${
-                active ? 'text-[#E8651A]' : 'text-zinc-600 hover:text-zinc-300'
+                active ? 'text-[#ff5a1f]' : 'text-zinc-600 hover:text-zinc-300'
               }`}
             >
               {item.icon}

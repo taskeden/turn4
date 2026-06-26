@@ -13,10 +13,10 @@ export function SummaryCopyCard({ text, resultsUrl }: { text: string; resultsUrl
   }
 
   return (
-    <div className="bg-zinc-900/50 border border-[#E8651A]/20 rounded-2xl overflow-hidden">
+    <div className="bg-zinc-900/50 border border-[#ff5a1f]/20 rounded-2xl overflow-hidden">
       <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#E8651A]" />
+          <span className="w-2 h-2 rounded-full bg-[#ff5a1f]" />
           <h2 className="text-xs font-black text-zinc-400 uppercase tracking-widest">Race Night Summary</h2>
         </div>
         <div className="flex items-center gap-2">

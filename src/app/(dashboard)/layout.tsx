@@ -49,7 +49,7 @@ export default async function DashboardLayout({
         id: impTenant.id as string,
         name: impTenant.name as string,
         track_type: 'kart_track',
-        primary_color: (impTenant.primary_color as string | null) ?? '#E8651A',
+        primary_color: (impTenant.primary_color as string | null) ?? '#ff5a1f',
       }]
     }
   }
@@ -68,7 +68,7 @@ export default async function DashboardLayout({
         id: cookieTenant.id as string,
         name: cookieTenant.name as string,
         track_type: 'kart_track',
-        primary_color: (cookieTenant.primary_color as string | null) ?? '#E8651A',
+        primary_color: (cookieTenant.primary_color as string | null) ?? '#ff5a1f',
       }]
     }
   }
@@ -83,7 +83,7 @@ export default async function DashboardLayout({
 
     const t = (membership?.tenants as unknown as { id: string; name: string; primary_color: string | null } | null)
     if (t) {
-      tracks = [{ id: t.id, name: t.name, track_type: 'kart_track', primary_color: t.primary_color ?? '#E8651A' }]
+      tracks = [{ id: t.id, name: t.name, track_type: 'kart_track', primary_color: t.primary_color ?? '#ff5a1f' }]
     }
   }
 

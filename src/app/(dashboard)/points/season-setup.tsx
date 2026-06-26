@@ -38,7 +38,7 @@ export function SeasonSetupButton({ classes, existing, year }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg border border-zinc-700 text-zinc-400 hover:border-[#E8651A] hover:text-[#E8651A] transition-colors"
+        className="text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg border border-zinc-700 text-zinc-400 hover:border-[#ff5a1f] hover:text-[#ff5a1f] transition-colors"
       >
         {existing ? 'Edit Season' : 'Set Up Season'}
       </button>
@@ -109,7 +109,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
               onClick={() => setStep((i + 1) as 1 | 2)}
               className={`flex-1 py-3 text-xs font-bold uppercase tracking-widest transition-colors ${
                 step === i + 1
-                  ? 'text-[#E8651A] border-b-2 border-[#E8651A]'
+                  ? 'text-[#ff5a1f] border-b-2 border-[#ff5a1f]'
                   : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
@@ -127,7 +127,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="2026 Stock Predator Championship"
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A]"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f]"
                 />
               </div>
 
@@ -148,7 +148,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
                     onChange={e => setTotalRounds(e.target.value)}
                     min={1}
                     max={52}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A]"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f]"
                   />
                 </div>
               </div>
@@ -156,12 +156,12 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
               <div>
                 <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Racing Class</label>
                 {classes.length === 0 ? (
-                  <p className="text-sm text-zinc-500">No classes configured. <a href="/classes" className="text-[#E8651A] underline">Add a class first</a>.</p>
+                  <p className="text-sm text-zinc-500">No classes configured. <a href="/classes" className="text-[#ff5a1f] underline">Add a class first</a>.</p>
                 ) : (
                   <select
                     value={classId}
                     onChange={e => setClassId(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A]"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f]"
                   >
                     {classes.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
@@ -177,7 +177,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
                   onChange={e => setDescription(e.target.value)}
                   rows={2}
                   placeholder="A brief description of this championship series..."
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A] resize-none"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f] resize-none"
                 />
               </div>
             </>
@@ -229,7 +229,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
             <button
               onClick={() => setStep(2)}
               disabled={!name || !classId}
-              className="px-5 py-2 bg-[#E8651A] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-5 py-2 bg-[#ff5a1f] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next: Points Scale →
             </button>
@@ -237,7 +237,7 @@ function SeasonSetupModal({ classes, existing, year, onClose }: Props & { onClos
             <button
               onClick={handleSubmit}
               disabled={isPending}
-              className="px-5 py-2 bg-[#E8651A] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-50 transition-colors"
+              className="px-5 py-2 bg-[#ff5a1f] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-50 transition-colors"
             >
               {isPending ? 'Saving…' : existing ? 'Save Changes' : 'Create Season'}
             </button>

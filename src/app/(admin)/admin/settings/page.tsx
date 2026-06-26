@@ -110,7 +110,7 @@ export default async function AdminSettingsPage() {
                 <p className="text-sm font-semibold text-white">{flag.label}</p>
                 <p className="text-xs text-zinc-600 mt-0.5">{flag.desc}</p>
               </div>
-              <div className={`w-10 h-5 rounded-full flex items-center px-0.5 transition-colors ${flag.on ? 'bg-[#E8651A]' : 'bg-zinc-700'}`}>
+              <div className={`w-10 h-5 rounded-full flex items-center px-0.5 transition-colors ${flag.on ? 'bg-[#ff5a1f]' : 'bg-zinc-700'}`}>
                 <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${flag.on ? 'translate-x-5' : 'translate-x-0'}`} />
               </div>
             </div>

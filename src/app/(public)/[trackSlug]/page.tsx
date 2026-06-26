@@ -106,7 +106,7 @@ export default async function PublicTrackPage({
   const tenantId = tenant.id as string
   const today = new Date().toISOString().slice(0, 10)
   const yearStart = `${new Date().getFullYear()}-01-01`
-  const color = (tenant.primary_color as string | null) ?? '#E8651A'
+  const color = (tenant.primary_color as string | null) ?? '#ff5a1f'
 
   // Extract settings from JSONB
   const settings = (tenant.settings as Record<string, unknown>) ?? {}
@@ -928,7 +928,7 @@ export default async function PublicTrackPage({
             <div className="flex flex-col items-end gap-1 text-[11px]">
               <div className="flex items-center gap-4">
                 <a href="/" className="text-zinc-700 hover:text-zinc-400 transition-colors">
-                  Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+                  Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
                 </a>
                 <span className="text-zinc-700 italic">Racing Never Stops.</span>
               </div>

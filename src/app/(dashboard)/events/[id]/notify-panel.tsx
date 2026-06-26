@@ -8,7 +8,7 @@ const NOTIFICATION_TYPES: { id: NotificationType; label: string; desc: string; c
   { id: 'reminder', label: 'Reminder', desc: "See you at the track!", color: '#2D5A1B' },
   { id: 'rainout', label: 'Rain-out', desc: 'Event cancelled due to weather', color: '#3B82F6' },
   { id: 'postponed', label: 'Postponed', desc: 'New date TBD', color: '#888' },
-  { id: 'custom', label: 'Custom', desc: 'Write your own message', color: '#E8651A' },
+  { id: 'custom', label: 'Custom', desc: 'Write your own message', color: '#ff5a1f' },
 ]
 
 interface Props {
@@ -79,7 +79,7 @@ export function NotifyPanel({ eventId, eventName, emailCount }: Props) {
                         onClick={() => setType(nt.id)}
                         className={`text-left p-3 rounded-xl border transition-colors ${
                           type === nt.id
-                            ? 'border-[#E8651A] bg-[#E8651A]/10'
+                            ? 'border-[#ff5a1f] bg-[#ff5a1f]/10'
                             : 'border-zinc-800 hover:border-zinc-600'
                         }`}
                       >
@@ -99,7 +99,7 @@ export function NotifyPanel({ eventId, eventName, emailCount }: Props) {
                         onChange={e => setCustomMsg(e.target.value)}
                         rows={3}
                         placeholder={type === 'custom' ? 'Your message to drivers…' : 'e.g., Gates open at 5pm, hot laps at 6pm'}
-                        className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A] resize-none"
+                        className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f] resize-none"
                       />
                     </div>
                   )}
@@ -124,7 +124,7 @@ export function NotifyPanel({ eventId, eventName, emailCount }: Props) {
                 <button
                   onClick={send}
                   disabled={isPending || (type === 'custom' && !customMsg.trim())}
-                  className="px-5 py-2 bg-[#E8651A] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-40 transition-colors"
+                  className="px-5 py-2 bg-[#ff5a1f] text-white text-sm font-bold rounded-lg hover:bg-[#d45a17] disabled:opacity-40 transition-colors"
                 >
                   {isPending ? 'Sending…' : `Send Email`}
                 </button>

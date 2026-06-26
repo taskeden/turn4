@@ -65,8 +65,8 @@ export function FollowButton({
         className={`
           inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-all
           ${isFollowing
-            ? 'border-[#E8651A]/40 bg-[#E8651A]/10 text-[#E8651A]'
-            : 'border-zinc-700 bg-transparent text-zinc-400 hover:border-[#E8651A]/40 hover:text-[#E8651A]'
+            ? 'border-[#ff5a1f]/40 bg-[#ff5a1f]/10 text-[#ff5a1f]'
+            : 'border-zinc-700 bg-transparent text-zinc-400 hover:border-[#ff5a1f]/40 hover:text-[#ff5a1f]'
           }
         `}
         aria-label={isFollowing ? 'Unfollow' : 'Follow'}
@@ -84,8 +84,8 @@ export function FollowButton({
       className={`
         inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border transition-all
         ${isFollowing
-          ? 'border-[#E8651A]/40 bg-[#E8651A]/10 text-[#E8651A] hover:bg-[#E8651A]/5'
-          : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-[#E8651A]/40 hover:text-[#E8651A]'
+          ? 'border-[#ff5a1f]/40 bg-[#ff5a1f]/10 text-[#ff5a1f] hover:bg-[#ff5a1f]/5'
+          : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-[#ff5a1f]/40 hover:text-[#ff5a1f]'
         }
       `}
     >
@@ -105,7 +105,7 @@ export function FollowButton({
         </>
       )}
       {count > 0 && (
-        <span className={`text-xs ${isFollowing ? 'text-[#E8651A]/70' : 'text-zinc-600'}`}>
+        <span className={`text-xs ${isFollowing ? 'text-[#ff5a1f]/70' : 'text-zinc-600'}`}>
           {count}
         </span>
       )}

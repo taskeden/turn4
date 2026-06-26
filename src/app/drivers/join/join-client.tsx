@@ -55,19 +55,19 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
     })
   }
 
-  const inputCls = 'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-3 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
+  const inputCls = 'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-3 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#ff5a1f] transition-colors'
 
   // Pre-selected claim mode: driver came from ?claim= link
   if (preselected) {
     return (
       <div className="space-y-5">
-        <div className="bg-zinc-900 border border-[#E8651A]/30 rounded-2xl p-5">
+        <div className="bg-zinc-900 border border-[#ff5a1f]/30 rounded-2xl p-5">
           <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3">Driver Record</p>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xl font-black text-white">{preselected.first_name} {preselected.last_name}</p>
               <p className="text-sm text-zinc-500 mt-1">
-                {preselected.car_number && <span className="mr-2 font-bold text-[#E8651A]">#{preselected.car_number}</span>}
+                {preselected.car_number && <span className="mr-2 font-bold text-[#ff5a1f]">#{preselected.car_number}</span>}
                 {[preselected.city, preselected.state].filter(Boolean).join(', ')}
               </p>
             </div>
@@ -77,7 +77,7 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
         <button
           onClick={() => claim(preselected.id)}
           disabled={pending}
-          className="w-full bg-[#E8651A] hover:brightness-110 text-black font-black py-3.5 rounded-xl text-base transition-all disabled:opacity-50"
+          className="w-full bg-[#ff5a1f] hover:brightness-110 text-black font-black py-3.5 rounded-xl text-base transition-all disabled:opacity-50"
         >
           {pending ? 'Claiming…' : 'Yes, this is me — Claim Profile'}
         </button>
@@ -100,13 +100,13 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
       <div className="flex rounded-xl overflow-hidden border border-zinc-800">
         <button
           onClick={() => setMode('claim')}
-          className={`flex-1 py-3 text-sm font-bold transition-colors ${mode === 'claim' ? 'bg-[#E8651A] text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'}`}
+          className={`flex-1 py-3 text-sm font-bold transition-colors ${mode === 'claim' ? 'bg-[#ff5a1f] text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'}`}
         >
           Find My Results
         </button>
         <button
           onClick={() => setMode('new')}
-          className={`flex-1 py-3 text-sm font-bold transition-colors ${mode === 'new' ? 'bg-[#E8651A] text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'}`}
+          className={`flex-1 py-3 text-sm font-bold transition-colors ${mode === 'new' ? 'bg-[#ff5a1f] text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'}`}
         >
           New Driver
         </button>
@@ -139,7 +139,7 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
                   <button
                     onClick={() => claim(c.id)}
                     disabled={pending}
-                    className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
+                    className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
                   >
                     {pending ? '…' : "That's me"}
                   </button>
@@ -172,7 +172,7 @@ export function JoinClient({ userId, userEmail, candidates, preselected }: Props
           <button
             onClick={createNew}
             disabled={pending}
-            className="w-full bg-[#E8651A] hover:brightness-110 text-black font-bold py-3 rounded-lg text-sm transition-colors disabled:opacity-50"
+            className="w-full bg-[#ff5a1f] hover:brightness-110 text-black font-bold py-3 rounded-lg text-sm transition-colors disabled:opacity-50"
           >
             {pending ? 'Creating…' : 'Create My Driver Profile'}
           </button>

@@ -45,7 +45,7 @@ export default function TrackSelector({
     return (
       <div className="flex items-center gap-2 bg-zinc-900 border border-white/[0.07] rounded-lg px-3 py-2">
         <span className="text-sm text-zinc-500">No tracks found</span>
-        <a href="/settings" className="text-xs text-[#E8651A] hover:underline ml-2">
+        <a href="/settings" className="text-xs text-[#ff5a1f] hover:underline ml-2">
           Set up a track →
         </a>
       </div>
@@ -60,7 +60,7 @@ export default function TrackSelector({
       <div className="flex items-center gap-2 bg-zinc-900 border border-white/[0.07] rounded-lg px-3 py-2">
         <div
           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-          style={{ background: active?.primary_color ?? '#E8651A' }}
+          style={{ background: active?.primary_color ?? '#ff5a1f' }}
         />
         <span className="text-sm font-semibold text-white">{active?.name}</span>
         {trackLabel && (
@@ -82,7 +82,7 @@ export default function TrackSelector({
       >
         <div
           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-          style={{ background: active?.primary_color ?? '#E8651A' }}
+          style={{ background: active?.primary_color ?? '#ff5a1f' }}
         />
         <span className="text-sm font-semibold text-white">{active?.name ?? 'Select Track'}</span>
         {trackLabel && (
@@ -125,7 +125,7 @@ export default function TrackSelector({
                 </div>
               </div>
               {track.id === active?.id && (
-                <svg className="w-3.5 h-3.5 text-[#E8651A] ml-auto flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-3.5 h-3.5 text-[#ff5a1f] ml-auto flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
               )}

@@ -130,9 +130,9 @@ function ProgressBar({ step }: { step: Step }) {
         const active = step === num
         return (
           <div key={num} className="flex items-center gap-1">
-            <div className={`flex items-center gap-2 ${active ? 'text-white' : done ? 'text-[#E8651A]' : 'text-zinc-600'}`}>
+            <div className={`flex items-center gap-2 ${active ? 'text-white' : done ? 'text-[#ff5a1f]' : 'text-zinc-600'}`}>
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${
-                done ? 'bg-[#E8651A] border-[#E8651A] text-white'
+                done ? 'bg-[#ff5a1f] border-[#ff5a1f] text-white'
                 : active ? 'bg-transparent border-white text-white'
                 : 'bg-transparent border-zinc-700 text-zinc-600'
               }`}>
@@ -145,7 +145,7 @@ function ProgressBar({ step }: { step: Step }) {
               <span className="text-xs font-bold uppercase tracking-wider hidden sm:block">{label}</span>
             </div>
             {i < STEP_LABELS.length - 1 && (
-              <div className={`w-8 h-0.5 mx-1 ${done ? 'bg-[#E8651A]' : 'bg-zinc-800'}`} />
+              <div className={`w-8 h-0.5 mx-1 ${done ? 'bg-[#ff5a1f]' : 'bg-zinc-800'}`} />
             )}
           </div>
         )
@@ -188,11 +188,11 @@ function StepUpload({
               onClick={() => onModeChange(id)}
               className={`text-left p-4 rounded-xl border-2 transition-all ${
                 mode === id
-                  ? 'border-[#E8651A] bg-[#E8651A]/10'
+                  ? 'border-[#ff5a1f] bg-[#ff5a1f]/10'
                   : 'border-zinc-700 bg-zinc-900/50 hover:border-zinc-500'
               }`}
             >
-              <p className={`font-black text-sm ${mode === id ? 'text-[#E8651A]' : 'text-white'}`}>{label}</p>
+              <p className={`font-black text-sm ${mode === id ? 'text-[#ff5a1f]' : 'text-white'}`}>{label}</p>
               <p className="text-xs text-zinc-500 mt-1">{hint}</p>
             </button>
           ))}
@@ -209,7 +209,7 @@ function StepUpload({
         }}
         onClick={() => inputRef.current?.click()}
         className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
-          dragging ? 'border-[#E8651A] bg-[#E8651A]/5' : 'border-zinc-700 bg-zinc-900/30 hover:border-zinc-500'
+          dragging ? 'border-[#ff5a1f] bg-[#ff5a1f]/5' : 'border-zinc-700 bg-zinc-900/30 hover:border-zinc-500'
         }`}
       >
         <svg className="w-10 h-10 text-zinc-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -263,7 +263,7 @@ function StepMapColumns({
   error: string | null
 }) {
   const fields = mode === 'drivers' ? DRIVER_FIELDS : RESULTS_FIELDS
-  const inputCls = 'w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#E8651A] appearance-none'
+  const inputCls = 'w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5a1f] appearance-none'
   const mappedHeaders = new Set(Object.values(columnMap).filter(Boolean))
 
   return (
@@ -290,7 +290,7 @@ function StepMapColumns({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-zinc-400 mb-1.5">
-                Event Name <span className="text-[#E8651A]">*</span>
+                Event Name <span className="text-[#ff5a1f]">*</span>
               </label>
               <input
                 value={eventName}
@@ -301,7 +301,7 @@ function StepMapColumns({
             </div>
             <div>
               <label className="block text-xs font-bold text-zinc-400 mb-1.5">
-                Event Date <span className="text-[#E8651A]">*</span>
+                Event Date <span className="text-[#ff5a1f]">*</span>
               </label>
               <input
                 type="date"
@@ -339,14 +339,14 @@ function StepMapColumns({
                 <div className="w-44 flex-shrink-0">
                   <p className="text-sm font-semibold text-white">{f.label}</p>
                   {f.required && (
-                    <p className="text-[10px] text-[#E8651A] uppercase font-bold tracking-wide">required</p>
+                    <p className="text-[10px] text-[#ff5a1f] uppercase font-bold tracking-wide">required</p>
                   )}
                 </div>
                 <div className="flex-1">
                   <select
                     value={columnMap[f.key] ?? ''}
                     onChange={e => onMapChange(f.key, e.target.value)}
-                    className={`${inputCls} ${!mapped && f.required ? 'border-[#E8651A]/60' : ''}`}
+                    className={`${inputCls} ${!mapped && f.required ? 'border-[#ff5a1f]/60' : ''}`}
                   >
                     <option value="">— not mapped —</option>
                     {headers.map(h => (
@@ -378,7 +378,7 @@ function StepMapColumns({
               key={h}
               className={`px-2 py-1 rounded text-xs font-mono ${
                 mappedHeaders.has(h)
-                  ? 'bg-[#E8651A]/20 text-[#E8651A] border border-[#E8651A]/30'
+                  ? 'bg-[#ff5a1f]/20 text-[#ff5a1f] border border-[#ff5a1f]/30'
                   : 'bg-zinc-800 text-zinc-500 border border-transparent'
               }`}
             >
@@ -397,7 +397,7 @@ function StepMapColumns({
         <button
           onClick={onPreview}
           disabled={pending}
-          className="bg-[#E8651A] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm disabled:opacity-50 transition-all"
+          className="bg-[#ff5a1f] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm disabled:opacity-50 transition-all"
         >
           {pending ? 'Running preview…' : 'Preview Import →'}
         </button>
@@ -454,8 +454,8 @@ function StepPreview({
       {/* Event info (Mode B) */}
       {preview.kind === 'events_results' && preview.eventName && (
         <div className="bg-zinc-900/50 border border-white/[0.06] rounded-xl px-5 py-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-[#E8651A]/20 flex items-center justify-center flex-shrink-0">
-            <svg className="w-5 h-5 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="w-10 h-10 rounded-lg bg-[#ff5a1f]/20 flex items-center justify-center flex-shrink-0">
+            <svg className="w-5 h-5 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
@@ -509,7 +509,7 @@ function StepPreview({
         <button
           onClick={onCommit}
           disabled={pending || (preview.willCreate === 0)}
-          className="bg-[#E8651A] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm disabled:opacity-50 transition-all"
+          className="bg-[#ff5a1f] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm disabled:opacity-50 transition-all"
         >
           {pending ? 'Importing…' : `Commit ${preview.willCreate} New Rows →`}
         </button>
@@ -577,7 +577,7 @@ function StepDone({
       <div className="flex gap-3 justify-center pt-2">
         <button
           onClick={onReset}
-          className="bg-[#E8651A] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm transition-all"
+          className="bg-[#ff5a1f] hover:brightness-110 text-white font-black px-6 py-2.5 rounded-xl text-sm transition-all"
         >
           Import Another File
         </button>

@@ -55,7 +55,7 @@ export default async function DriverProfilePage({
   const results = resultsRes.data ?? []
 
   const primaryCar = (cars.find((c) => c.is_primary) ?? cars[0] ?? null) as Record<string, unknown> | null
-  const carColor = (primaryCar?.color as string | null) ?? '#E8651A'
+  const carColor = (primaryCar?.color as string | null) ?? '#ff5a1f'
   const initials = `${(driver.first_name as string)[0] ?? ''}${(driver.last_name as string)[0] ?? ''}`
   const location = [driver.city, driver.state].filter(Boolean).join(', ')
 

@@ -1,59 +1,126 @@
 @import "tailwindcss";
 
-:root {
-  /* Turn4 Racing Color Palette */
-  --color-racing-orange: #E8651A;
-  --color-chalk: #F5F0E8;
-  --color-asphalt: #1A1A1A;
-  --color-pit-gray: #2D2D2D;
-  --color-dust: #E8E0D0;
-  --color-racing-yellow: #F5C518;
-  --color-caution-red: #CC2222;
-  --color-green-flag: #2D5A1B;
+/* ============================================================
+   Turn4 — Manus brand design system
+   Dark-only "night race under the lights".
+   Display: Anton · Body: Inter · Labels/numbers: Oswald.
+   Primary: turn4-orange #ff5a1f.
+   ============================================================ */
 
-  --background: #1A1A1A;
-  --foreground: #F5F0E8;
+:root {
+  /* Brand color constants (hex-exact per Manus spec) */
+  --turn4-orange: #ff5a1f;
+  --victory-gold: #ffc21a;
+  --race-red: #e11d2a;
+  --track-green: #23d18b;
+  --electric-blue: #2d7ff9;
+
+  --radius: 0.7rem;
+
+  /* Core surfaces/text — Manus "night race" dark (blue-tinted, not flat black) */
+  --background: oklch(0.16 0.012 260);
+  --foreground: oklch(0.96 0.004 80);
+  --card: oklch(0.205 0.013 260);
+  --card-foreground: oklch(0.96 0.004 80);
+  --popover: oklch(0.205 0.013 260);
+  --popover-foreground: oklch(0.96 0.004 80);
+  --primary: #ff5a1f;
+  --primary-foreground: oklch(0.16 0.012 260);
+  --secondary: oklch(0.26 0.013 260);
+  --secondary-foreground: oklch(0.92 0.004 80);
+  --muted: oklch(0.24 0.012 260);
+  --muted-foreground: oklch(0.68 0.012 265);
+  --accent: oklch(0.28 0.015 260);
+  --accent-foreground: oklch(0.96 0.004 80);
+  --destructive: #e11d2a;
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: #ff5a1f;
 }
 
 @theme inline {
-  /* Brand colors */
-  --color-brand: #E8651A;
-  --color-racing-orange: #E8651A;
-  --color-chalk: #F5F0E8;
-  --color-asphalt: #1A1A1A;
-  --color-pit-gray: #2D2D2D;
-  --color-dust: #E8E0D0;
-  --color-racing-yellow: #F5C518;
-  --color-caution-red: #CC2222;
-  --color-green-flag: #2D5A1B;
+  /* Radius scale */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 
+  /* shadcn-style surface tokens (Manus values) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Turn4 brand tokens */
+  --color-turn4-orange: var(--turn4-orange);
+  --color-victory-gold: var(--victory-gold);
+  --color-race-red: var(--race-red);
+  --color-track-green: var(--track-green);
+  --color-electric-blue: var(--electric-blue);
+
+  /* Backward-compat aliases: existing component class names → Manus palette */
+  --color-brand: var(--turn4-orange);
+  --color-racing-orange: var(--turn4-orange);
+  --color-chalk: var(--foreground);
+  --color-asphalt: var(--background);
+  --color-pit-gray: var(--card);
+  --color-dust: var(--muted-foreground);
+  --color-racing-yellow: var(--victory-gold);
+  --color-caution-red: var(--race-red);
+  --color-green-flag: var(--track-green);
 
   /* Fonts */
-  --font-display: var(--font-bebas-neue);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-inter);
+  --font-display: var(--font-anton), "Anton", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-oswald), "Oswald", system-ui, sans-serif;
+
+  --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter, 'Inter', Arial, sans-serif);
+  font-family: var(--font-inter, "Inter", Arial, sans-serif);
 }
 
-/* Bebas Neue utility */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Display headline utility (Anton — bold condensed race-program headlines) */
 .font-display {
-  font-family: var(--font-bebas-neue, 'Bebas Neue', 'Arial Narrow', sans-serif);
-  letter-spacing: 0.04em;
+  font-family: var(--font-anton, "Anton", "Arial Narrow", sans-serif);
+  letter-spacing: 0.01em;
 }
 
 /* Checkered flag divider — CSS only */
 .checkered-divider {
   height: 8px;
   background-image:
-    repeating-conic-gradient(#E8E0D0 0% 25%, transparent 0% 50%) 0 0 / 8px 8px;
-  opacity: 0.15;
+    repeating-conic-gradient(oklch(0.96 0.004 80) 0% 25%, transparent 0% 50%) 0 0 / 8px 8px;
+  opacity: 0.12;
 }
 
 /* Diagonal racing stripe accent */
@@ -62,27 +129,24 @@ body {
     -45deg,
     transparent,
     transparent 8px,
-    rgba(232, 101, 26, 0.08) 8px,
-    rgba(232, 101, 26, 0.08) 16px
+    rgba(255, 90, 31, 0.08) 8px,
+    rgba(255, 90, 31, 0.08) 16px
   );
 }
 
-/* Dirt texture overlay for hero sections */
+/* Dirt/grit texture overlay for hero sections (Manus night-race glow) */
 .dirt-texture {
   background:
-    radial-gradient(ellipse at 20% 80%, rgba(232, 101, 26, 0.08) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 20%, rgba(245, 197, 24, 0.04) 0%, transparent 50%),
-    linear-gradient(180deg, #1A1A1A 0%, #111111 100%);
+    radial-gradient(ellipse at 20% 80%, rgba(255, 90, 31, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(255, 194, 26, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, oklch(0.16 0.012 260) 0%, oklch(0.12 0.012 260) 100%);
 }
 
-/* Scoreboard number style */
+/* Scoreboard number style (Oswald, tabular) */
 .scoreboard {
-  font-family: var(--font-bebas-neue, 'Bebas Neue', monospace);
+  font-family: var(--font-oswald, "Oswald", monospace);
   font-variant-numeric: tabular-nums;
-}
-
-html {
-  scroll-behavior: smooth;
+  letter-spacing: 0.02em;
 }
 
 @keyframes turn4-pulse-orange {

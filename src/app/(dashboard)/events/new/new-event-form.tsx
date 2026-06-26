@@ -53,13 +53,13 @@ export function NewEventForm({ classes }: Props) {
 
           <div>
             <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-              Event Name <span className="text-[#E8651A]">*</span>
+              Event Name <span className="text-[#ff5a1f]">*</span>
             </label>
             <input
               name="name"
               type="text"
               placeholder="Saturday Night Points Race"
-              className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] focus:border-transparent transition-shadow ${
+              className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] focus:border-transparent transition-shadow ${
                 fe.name ? 'border-red-500' : 'border-zinc-700'
               }`}
             />
@@ -72,7 +72,7 @@ export function NewEventForm({ classes }: Props) {
               <select
                 name="event_type"
                 defaultValue="points_race"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
               >
                 <option value="points_race">Points Race Night</option>
                 <option value="test_and_tune">Test &amp; Tune</option>
@@ -84,12 +84,12 @@ export function NewEventForm({ classes }: Props) {
 
             <div>
               <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                Date &amp; Time <span className="text-[#E8651A]">*</span>
+                Date &amp; Time <span className="text-[#ff5a1f]">*</span>
               </label>
               <input
                 name="event_date"
                 type="datetime-local"
-                className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] ${
+                className={`w-full rounded-xl bg-zinc-800 border px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] ${
                   fe.event_date ? 'border-red-500' : 'border-zinc-700'
                 }`}
               />
@@ -108,7 +108,7 @@ export function NewEventForm({ classes }: Props) {
                   step="0.01"
                   min="0"
                   placeholder="25.00"
-                  className="w-full rounded-xl bg-zinc-800 border border-zinc-700 pl-8 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                  className="w-full rounded-xl bg-zinc-800 border border-zinc-700 pl-8 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
                 />
               </div>
             </div>
@@ -119,7 +119,7 @@ export function NewEventForm({ classes }: Props) {
                 type="number"
                 min="1"
                 placeholder="60"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
               />
             </div>
           </div>
@@ -130,7 +130,7 @@ export function NewEventForm({ classes }: Props) {
               name="description"
               rows={2}
               placeholder="Optional — shown on the public event page..."
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] resize-none"
             />
           </div>
         </div>
@@ -145,7 +145,7 @@ export function NewEventForm({ classes }: Props) {
           {classes.length === 0 ? (
             <div className="py-6 text-center">
               <p className="text-zinc-600 text-sm">No classes configured yet.</p>
-              <a href="/classes" className="text-xs text-[#E8651A] hover:underline mt-1 inline-block">
+              <a href="/classes" className="text-xs text-[#ff5a1f] hover:underline mt-1 inline-block">
                 Set up classes →
               </a>
             </div>
@@ -160,19 +160,19 @@ export function NewEventForm({ classes }: Props) {
                     onClick={() => toggleClass(cls.id)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all ${
                       active
-                        ? 'border-[#E8651A]/50 bg-[#E8651A]/10'
+                        ? 'border-[#ff5a1f]/50 bg-[#ff5a1f]/10'
                         : 'border-zinc-700 bg-zinc-800 opacity-50'
                     }`}
                   >
                     <span
                       className="w-3 h-3 rounded-full flex-shrink-0"
-                      style={{ background: active ? (cls.color ?? '#E8651A') : '#444' }}
+                      style={{ background: active ? (cls.color ?? '#ff5a1f') : '#444' }}
                     />
                     <span className={`text-sm font-semibold ${active ? 'text-white' : 'text-zinc-500'}`}>
                       {cls.name}
                     </span>
                     {active && (
-                      <span className="ml-auto text-[#E8651A] text-xs">✓</span>
+                      <span className="ml-auto text-[#ff5a1f] text-xs">✓</span>
                     )}
                   </button>
                 )
@@ -198,7 +198,7 @@ export function NewEventForm({ classes }: Props) {
             type="submit"
             disabled={isPending}
             className="rounded-xl text-white font-bold px-6 py-2.5 text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
           >
             {isPending ? 'Creating…' : 'Create Event'}
           </button>

@@ -157,7 +157,7 @@ export function DriverEditPanel({
             value={hexInput}
             onChange={e => syncHex(e.target.value)}
             maxLength={7}
-            placeholder="#E8651A"
+            placeholder="#ff5a1f"
             className="w-28 bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-white/[0.2]"
           />
           <div

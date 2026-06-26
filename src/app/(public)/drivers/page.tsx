@@ -67,7 +67,7 @@ export default async function DriversPage() {
     avatarUrl: (d.avatar_url as string | null) ?? null,
     numberGraphicUrl: (d.number_graphic_url as string | null) ?? null,
     carNumber: cars.find(c => c.driver_id === d.id)?.car_number ?? '?',
-    carColor: cars.find(c => c.driver_id === d.id)?.color ?? '#E8651A',
+    carColor: cars.find(c => c.driver_id === d.id)?.color ?? '#ff5a1f',
     profileColor: (d.profile_color as string | null) ?? undefined,
     starts: (d.career_starts as number | null) ?? 0,
     wins: (d.career_wins as number | null) ?? 0,
@@ -81,7 +81,7 @@ export default async function DriversPage() {
 
       <main className="max-w-7xl mx-auto px-5 py-12">
         <div className="mb-10">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Network</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2">Network</p>
           <h1 className="text-4xl font-black text-white mb-3">Drivers of Turn4</h1>
           <p className="text-zinc-500 text-sm">
             {driversWithCars.length} {driversWithCars.length === 1 ? 'driver' : 'drivers'} — career stats, results, and standings
@@ -94,7 +94,7 @@ export default async function DriversPage() {
             <a
               href="/drivers/join"
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-bold text-white transition-colors"
-              style={{ background: '#E8651A' }}
+              style={{ background: '#ff5a1f' }}
             >
               Create your driver profile →
             </a>
@@ -106,7 +106,7 @@ export default async function DriversPage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+          Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
         </a>
       </footer>
     </div>

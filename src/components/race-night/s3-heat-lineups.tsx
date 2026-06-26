@@ -94,7 +94,7 @@ export function Stage3HeatLineups({ data }: Props) {
                       <button
                         onClick={() => buildHeats(ec)}
                         disabled={pending || classEntries.length === 0}
-                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40 transition-all"
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#ff5a1f]/15 text-[#ff5a1f] hover:bg-[#ff5a1f]/25 disabled:opacity-40 transition-all"
                       >
                         Generate
                       </button>
@@ -166,7 +166,7 @@ export function Stage3HeatLineups({ data }: Props) {
           <button
             onClick={() => startAdvanceTransition(() => setStage(event.id, 'heat_results'))}
             disabled={advancePending}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#ff5a1f] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
           >
             {advancePending ? 'Loading…' : 'Start Heat Racing →'}
           </button>

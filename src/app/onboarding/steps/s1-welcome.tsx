@@ -26,14 +26,14 @@ export function S1Welcome({ onNext }: Props) {
       <div className="grid grid-cols-2 gap-3 mb-10 w-full max-w-sm text-left">
         {['Live results page', 'Race night management', 'Driver registration', 'Points standings'].map(f => (
           <div key={f} className="flex items-center gap-2 text-sm text-zinc-400">
-            <span className="text-[#E8651A]">✓</span> {f}
+            <span className="text-[#ff5a1f]">✓</span> {f}
           </div>
         ))}
       </div>
 
       <button
         onClick={onNext}
-        className="w-full max-w-sm py-4 bg-[#E8651A] text-white font-black text-lg rounded-xl hover:bg-[#c0312a] transition-colors"
+        className="w-full max-w-sm py-4 bg-[#ff5a1f] text-white font-black text-lg rounded-xl hover:bg-[#c0312a] transition-colors"
       >
         Get Started →
       </button>

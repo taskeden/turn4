@@ -33,7 +33,7 @@ export async function GET(
 
   const trackName = (event?.tenants?.name as string | null) ?? 'Turn4'
   const eventName = (event?.name as string) ?? 'Race Night'
-  const color = (event?.tenants?.primary_color as string | null) ?? '#E8651A'
+  const color = (event?.tenants?.primary_color as string | null) ?? '#ff5a1f'
   const dateStr = event?.event_date
     ? new Date(`${event.event_date}T12:00:00`).toLocaleDateString('en-US', {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
@@ -101,7 +101,7 @@ export async function GET(
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div style={{
               width: '40px', height: '40px', borderRadius: '10px',
-              background: '#E8651A', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: '#ff5a1f', display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '14px', fontWeight: '900', color: '#000',
             }}>T4</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>

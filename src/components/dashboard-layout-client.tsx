@@ -50,7 +50,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
               className="h-9 w-auto"
             />
             <div className="hidden lg:block">
-              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none" style={{ color: '#E8651A' }}>
+              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none" style={{ color: '#ff5a1f' }}>
                 Racing Never Stops
               </div>
             </div>
@@ -65,7 +65,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
           <a
             href="/race-night"
             className="flex items-center justify-center gap-2 w-full py-3 rounded font-display text-white text-xl tracking-wide transition-all hover:brightness-110 active:scale-95"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
@@ -78,7 +78,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
         <div className="border-t border-white/[0.06] p-2 lg:p-3 space-y-1 flex-shrink-0">
           <div className="flex items-center justify-center lg:justify-start gap-3 lg:px-1 py-1">
             <div className="w-7 h-7 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#2D2D2D', border: '1px solid rgba(232,101,26,0.3)' }}>
-              <span className="text-[11px] font-black uppercase" style={{ color: '#E8651A' }}>{userEmail?.[0] ?? '?'}</span>
+              <span className="text-[11px] font-black uppercase" style={{ color: '#ff5a1f' }}>{userEmail?.[0] ?? '?'}</span>
             </div>
             <p className="text-xs truncate flex-1 hidden lg:block" style={{ color: '#E8E0D0', opacity: 0.5 }}>{userEmail}</p>
           </div>
@@ -115,12 +115,12 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
         {/* Drawer header */}
         <div className="h-16 flex items-center justify-between px-5 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#E8651A' }}>
+            <div className="w-9 h-9 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#ff5a1f' }}>
               <span className="font-display text-white text-lg leading-none">T4</span>
             </div>
             <div>
               <div className="font-display text-chalk text-2xl leading-none">TURN4</div>
-              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none mt-0.5" style={{ color: '#E8651A' }}>
+              <div className="text-[9px] font-bold tracking-[0.28em] uppercase leading-none mt-0.5" style={{ color: '#ff5a1f' }}>
                 Racing Never Stops
               </div>
             </div>
@@ -144,7 +144,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
           <a
             href="/race-night"
             className="flex items-center justify-center gap-2 w-full py-3 rounded font-display text-white text-xl tracking-wide"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
             onClick={() => setOpen(false)}
           >
             RACE NIGHT
@@ -155,7 +155,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
         <div className="border-t border-white/[0.06] p-3 space-y-1 flex-shrink-0">
           <div className="flex items-center gap-3 px-3 py-2">
             <div className="w-7 h-7 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#2D2D2D' }}>
-              <span className="text-[11px] font-black uppercase" style={{ color: '#E8651A' }}>{userEmail?.[0] ?? '?'}</span>
+              <span className="text-[11px] font-black uppercase" style={{ color: '#ff5a1f' }}>{userEmail?.[0] ?? '?'}</span>
             </div>
             <p className="text-xs truncate flex-1" style={{ color: '#E8E0D0', opacity: 0.5 }}>{userEmail}</p>
           </div>
@@ -181,7 +181,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
           {/* Logo — mobile center */}
           <div className="absolute inset-0 flex items-center justify-center md:hidden pointer-events-none">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded flex items-center justify-center" style={{ background: '#E8651A' }}>
+              <div className="w-7 h-7 rounded flex items-center justify-center" style={{ background: '#ff5a1f' }}>
                 <span className="font-display text-white text-sm leading-none">T4</span>
               </div>
               <span className="font-display text-chalk text-xl tracking-wide">TURN4</span>
@@ -198,7 +198,7 @@ export function DashboardLayoutClient({ userEmail, tracks, activeTenantId, child
             <a
               href="/race-night"
               className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-black text-white"
-              style={{ background: '#E8651A' }}
+              style={{ background: '#ff5a1f' }}
             >
               RACE
             </a>

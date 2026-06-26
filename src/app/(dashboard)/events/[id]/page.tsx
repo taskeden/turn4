@@ -198,7 +198,7 @@ export default async function EventDetailPage({
                 className={`flex items-center gap-1.5 text-xs font-bold px-4 py-1.5 rounded-lg transition-colors ${
                   event.status === 'in_progress'
                     ? 'bg-yellow-500 text-black hover:bg-yellow-400'
-                    : 'bg-[#E8651A] text-white hover:bg-[#c0312a]'
+                    : 'bg-[#ff5a1f] text-white hover:bg-[#c0312a]'
                 }`}
               >
                 {event.status === 'in_progress' ? '▶ Continue Race Night' : '▶ Start Race Night'}
@@ -267,11 +267,11 @@ export default async function EventDetailPage({
             return (
               <div
                 key={race.id}
-                className={`bg-zinc-900/50 border rounded-2xl overflow-hidden ${isFeature ? 'border-[#E8651A]/30' : 'border-white/[0.06]'}`}
+                className={`bg-zinc-900/50 border rounded-2xl overflow-hidden ${isFeature ? 'border-[#ff5a1f]/30' : 'border-white/[0.06]'}`}
               >
-                <div className={`px-6 py-4 border-b flex items-center justify-between ${isFeature ? 'border-[#E8651A]/20' : 'border-white/[0.06]'}`}>
+                <div className={`px-6 py-4 border-b flex items-center justify-between ${isFeature ? 'border-[#ff5a1f]/20' : 'border-white/[0.06]'}`}>
                   <div className="flex items-center gap-3">
-                    {isFeature && <span className="w-2 h-2 rounded-full bg-[#E8651A]" />}
+                    {isFeature && <span className="w-2 h-2 rounded-full bg-[#ff5a1f]" />}
                     <h2 className={`text-sm font-bold ${isFeature ? 'text-white' : 'text-zinc-300'}`}>
                       {raceLabel}
                       {race.race_number && race.race_number > 1 ? ` ${race.race_number}` : ''}

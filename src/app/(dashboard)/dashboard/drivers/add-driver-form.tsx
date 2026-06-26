@@ -15,7 +15,7 @@ export function AddDriverForm() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-xl bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 text-sm transition-colors"
+        className="flex items-center gap-2 rounded-xl bg-[#ff5a1f] hover:bg-[#c0312a] text-white font-bold px-4 py-2.5 text-sm transition-colors"
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -36,7 +36,7 @@ export function AddDriverForm() {
                     name="first_name"
                     type="text"
                     required
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     placeholder="First"
                   />
                 </div>
@@ -46,7 +46,7 @@ export function AddDriverForm() {
                     name="last_name"
                     type="text"
                     required
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     placeholder="Last"
                   />
                 </div>
@@ -56,7 +56,7 @@ export function AddDriverForm() {
                 <input
                   name="car_number"
                   type="text"
-                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                  className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                   placeholder="e.g. 7"
                 />
               </div>
@@ -66,7 +66,7 @@ export function AddDriverForm() {
                   <input
                     name="city"
                     type="text"
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     placeholder="City"
                   />
                 </div>
@@ -76,7 +76,7 @@ export function AddDriverForm() {
                     name="state"
                     type="text"
                     maxLength={2}
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     placeholder="OH"
                   />
                 </div>
@@ -90,7 +90,7 @@ export function AddDriverForm() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="flex-1 bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold py-2.5 rounded-lg text-sm disabled:opacity-50"
+                  className="flex-1 bg-[#ff5a1f] hover:bg-[#c0312a] text-white font-bold py-2.5 rounded-lg text-sm disabled:opacity-50"
                 >
                   {isPending ? 'Adding…' : 'Add Driver'}
                 </button>

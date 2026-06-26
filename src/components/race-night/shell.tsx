@@ -50,7 +50,7 @@ export function RaceNightShell({ event, currentStage, checkedInCount = 0, childr
             ← Back
           </a>
           <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-7 h-7 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#E8651A' }}>
+            <div className="w-7 h-7 rounded flex items-center justify-center flex-shrink-0" style={{ background: '#ff5a1f' }}>
               <span className="font-display text-white text-sm leading-none">T4</span>
             </div>
             <span className="font-display text-chalk text-lg tracking-wide leading-none">RACE NIGHT</span>
@@ -89,7 +89,7 @@ export function RaceNightShell({ event, currentStage, checkedInCount = 0, childr
                   className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-black"
                   style={
                     active
-                      ? { background: '#E8651A', color: 'white' }
+                      ? { background: '#ff5a1f', color: 'white' }
                       : done
                       ? { background: 'rgba(45,90,27,0.6)', color: '#2D5A1B' }
                       : { background: '#2D2D2D', color: 'rgba(232,224,208,0.3)' }
@@ -114,7 +114,7 @@ export function RaceNightShell({ event, currentStage, checkedInCount = 0, childr
         {/* Live indicator */}
         <div className="px-4 py-3 border-t border-white/[0.06]">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full animate-race-pulse" style={{ background: '#E8651A' }} />
+            <span className="w-2 h-2 rounded-full animate-race-pulse" style={{ background: '#ff5a1f' }} />
             <span className="font-display text-chalk text-sm tracking-wider">LIVE</span>
           </div>
           {checkedInCount > 0 && (

@@ -46,7 +46,7 @@ function EventCompletedCard({ activity }: { activity: ActivityEvent }) {
     <div className="bg-[#2D2D2D] border border-zinc-800 rounded-2xl overflow-hidden">
       <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-[#E8651A] font-bold uppercase tracking-wide">
+          <p className="text-xs text-[#ff5a1f] font-bold uppercase tracking-wide">
             {p.track_name ?? 'Track'}
           </p>
           <p className="font-black text-white mt-0.5 leading-snug">{p.event_name ?? 'Race Night'}</p>
@@ -91,7 +91,7 @@ function EventCompletedCard({ activity }: { activity: ActivityEvent }) {
         <div className="px-5 py-3 border-t border-zinc-800">
           <a
             href={`/${p.track_slug}`}
-            className="text-xs text-zinc-500 hover:text-[#E8651A] transition-colors font-semibold"
+            className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors font-semibold"
           >
             View Results →
           </a>
@@ -112,7 +112,7 @@ function DriverWonCard({ activity }: { activity: ActivityEvent }) {
     track_slug?: string
   }
 
-  const color = p.car_color ?? '#E8651A'
+  const color = p.car_color ?? '#ff5a1f'
 
   return (
     <div className="bg-[#2D2D2D] border border-zinc-800 rounded-2xl overflow-hidden">
@@ -138,7 +138,7 @@ function DriverWonCard({ activity }: { activity: ActivityEvent }) {
         <div className="px-5 pb-3 border-t border-zinc-800 pt-2">
           <a
             href={`/drivers/${p.driver_id}`}
-            className="text-xs text-zinc-500 hover:text-[#E8651A] transition-colors font-semibold"
+            className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors font-semibold"
           >
             View Driver →
           </a>
@@ -156,7 +156,7 @@ function DriverJoinedCard({ activity }: { activity: ActivityEvent }) {
     car_color?: string
   }
 
-  const color = p.car_color ?? '#E8651A'
+  const color = p.car_color ?? '#ff5a1f'
 
   return (
     <div className="bg-[#2D2D2D] border border-zinc-800 rounded-2xl p-5 flex items-center gap-4">
@@ -173,7 +173,7 @@ function DriverJoinedCard({ activity }: { activity: ActivityEvent }) {
       {p.driver_id && (
         <a
           href={`/drivers/${p.driver_id}`}
-          className="text-xs text-zinc-500 hover:text-[#E8651A] transition-colors font-semibold flex-shrink-0"
+          className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors font-semibold flex-shrink-0"
         >
           View →
         </a>
@@ -191,7 +191,7 @@ function TrackJoinedCard({ activity }: { activity: ActivityEvent }) {
     primary_color?: string
   }
 
-  const color = p.primary_color ?? '#E8651A'
+  const color = p.primary_color ?? '#ff5a1f'
 
   return (
     <div className="bg-[#2D2D2D] border border-zinc-800 rounded-2xl p-5 flex items-center gap-4">
@@ -213,7 +213,7 @@ function TrackJoinedCard({ activity }: { activity: ActivityEvent }) {
       {p.track_slug && (
         <a
           href={`/${p.track_slug}`}
-          className="text-xs text-zinc-500 hover:text-[#E8651A] transition-colors font-semibold flex-shrink-0"
+          className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors font-semibold flex-shrink-0"
         >
           View →
         </a>
@@ -224,9 +224,9 @@ function TrackJoinedCard({ activity }: { activity: ActivityEvent }) {
 
 function ActivityCard({ activity, isNew }: { activity: ActivityEvent; isNew?: boolean }) {
   return (
-    <div className={`relative transition-all ${isNew ? 'ring-1 ring-[#E8651A]/30 rounded-2xl' : ''}`}>
+    <div className={`relative transition-all ${isNew ? 'ring-1 ring-[#ff5a1f]/30 rounded-2xl' : ''}`}>
       {isNew && (
-        <div className="absolute -top-2 left-4 text-[9px] font-black text-[#E8651A] bg-[#1A1A1A] px-2 py-0.5 rounded-full border border-[#E8651A]/30 tracking-widest z-10">
+        <div className="absolute -top-2 left-4 text-[9px] font-black text-[#ff5a1f] bg-[#1A1A1A] px-2 py-0.5 rounded-full border border-[#ff5a1f]/30 tracking-widest z-10">
           NEW
         </div>
       )}
@@ -358,7 +358,7 @@ export function NetworkFeed({
               className={`
                 px-5 py-2 rounded-lg text-sm font-bold transition-all
                 ${activeTab === tab
-                  ? 'bg-[#E8651A] text-black'
+                  ? 'bg-[#ff5a1f] text-black'
                   : 'text-zinc-500 hover:text-white'
                 }
               `}
@@ -384,7 +384,7 @@ export function NetworkFeed({
             </a>
             <a
               href="/drivers"
-              className="text-xs font-bold px-4 py-2 rounded-lg bg-[#E8651A] text-black hover:bg-[#E8651A]/80 transition-colors"
+              className="text-xs font-bold px-4 py-2 rounded-lg bg-[#ff5a1f] text-black hover:bg-[#ff5a1f]/80 transition-colors"
             >
               Browse Drivers →
             </a>

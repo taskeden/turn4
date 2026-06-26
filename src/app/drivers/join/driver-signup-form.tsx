@@ -10,7 +10,7 @@ const US_STATES = [
   'VA','WA','WV','WI','WY',
 ]
 
-const inputCls = 'w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
+const inputCls = 'w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-[#ff5a1f] transition-colors'
 const labelCls = 'block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5'
 
 export function DriverSignupForm() {
@@ -22,7 +22,7 @@ export function DriverSignupForm() {
   const [email, setEmail]         = useState('')
   const [password, setPassword]   = useState('')
   const [carNumber, setCarNumber] = useState('')
-  const [carColor, setCarColor]   = useState('#E8651A')
+  const [carColor, setCarColor]   = useState('#ff5a1f')
   const [city, setCity]           = useState('')
   const [state, setState]         = useState('IN')
   const [showPass, setShowPass]   = useState(false)
@@ -192,7 +192,7 @@ export function DriverSignupForm() {
         type="submit"
         disabled={pending}
         className="w-full font-black py-4 rounded-xl text-black text-base transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
-        style={{ background: '#E8651A' }}
+        style={{ background: '#ff5a1f' }}
       >
         {pending ? (
           <span className="flex items-center justify-center gap-2">

@@ -67,7 +67,7 @@ export default async function SettingsPage() {
       <SettingsForm tenant={tenantData} config={configData} />
       <RaceFormatSection
         initialFormat={raceFormat}
-        accentColor={tenantData.primary_color ?? '#E8651A'}
+        accentColor={tenantData.primary_color ?? '#ff5a1f'}
       />
       {tenant?.slug && (
         <EmbedSection slug={tenant.slug as string} />

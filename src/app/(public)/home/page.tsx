@@ -86,13 +86,13 @@ export default function HomePage() {
       {/* Hero */}
       <section className="pt-20 pb-16 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#E8651A]/10 border border-[#E8651A]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#E8651A] uppercase tracking-widest mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
+          <div className="inline-flex items-center gap-2 bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 rounded-full px-4 py-1.5 text-xs font-bold text-[#ff5a1f] uppercase tracking-widest mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f]" />
             Dirt Oval Kart Racing Software
           </div>
           <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
             Built for{' '}
-            <span style={{ color: '#E8651A' }}>Dirt Oval</span>
+            <span style={{ color: '#ff5a1f' }}>Dirt Oval</span>
             <br />Kart Racing.
           </h1>
           <p className="text-lg text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -103,7 +103,7 @@ export default function HomePage() {
             <Link
               href="/login"
               className="w-full sm:w-auto text-center font-black text-lg px-8 py-4 rounded-xl text-white transition-all hover:brightness-110"
-              style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.4)' }}
+              style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.4)' }}
             >
               Get Your Track on Turn4 →
             </Link>
@@ -153,7 +153,7 @@ export default function HomePage() {
           <p className="text-2xl font-black text-center text-white mb-12">One screen runs your whole night.</p>
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
             {FEATURES.map(f => (
-              <div key={f.label} className="bg-pit-gray/50 border border-white/[0.06] rounded-xl p-5 hover:border-[#E8651A]/20 transition-colors">
+              <div key={f.label} className="bg-pit-gray/50 border border-white/[0.06] rounded-xl p-5 hover:border-[#ff5a1f]/20 transition-colors">
                 <div className="text-2xl mb-3">{f.icon}</div>
                 <h3 className="font-bold text-white text-sm mb-1.5">{f.label}</h3>
                 <p className="text-xs text-zinc-500 leading-relaxed">{f.desc}</p>
@@ -238,7 +238,7 @@ export default function HomePage() {
               className="border rounded-2xl p-7 relative"
               style={{ background: 'linear-gradient(135deg, rgba(224,58,47,0.08), rgba(224,58,47,0.03))', borderColor: 'rgba(224,58,47,0.3)' }}
             >
-              <div className="absolute top-4 right-4 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full" style={{ background: '#E8651A', color: 'white' }}>
+              <div className="absolute top-4 right-4 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full" style={{ background: '#ff5a1f', color: 'white' }}>
                 Most tracks
               </div>
               <h3 className="font-black text-white text-lg mb-1">Pro</h3>
@@ -247,14 +247,14 @@ export default function HomePage() {
               <ul className="space-y-2 text-sm text-zinc-400 mb-6">
                 {['Everything in Starter', 'Unlimited classes', 'Weigh-in tracking', 'Tech inspection log', 'Financials & payouts', 'Priority support'].map(f => (
                   <li key={f} className="flex items-center gap-2">
-                    <span className="text-[#E8651A]">✓</span>{f}
+                    <span className="text-[#ff5a1f]">✓</span>{f}
                   </li>
                 ))}
               </ul>
               <Link
                 href="/login"
                 className="w-full block text-center font-bold py-3 rounded-xl text-white transition-all hover:brightness-110 text-sm"
-                style={{ background: '#E8651A' }}
+                style={{ background: '#ff5a1f' }}
               >
                 Start Free Trial
               </Link>
@@ -272,7 +272,7 @@ export default function HomePage() {
           <Link
             href="/login"
             className="inline-flex items-center gap-3 font-black text-lg px-8 py-4 rounded-xl text-white transition-all hover:brightness-110"
-            style={{ background: 'linear-gradient(135deg, #E8651A, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.35)' }}
+            style={{ background: 'linear-gradient(135deg, #ff5a1f, #b82d24)', boxShadow: '0 8px 24px rgba(224,58,47,0.35)' }}
           >
             Get Your Track on Turn4
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

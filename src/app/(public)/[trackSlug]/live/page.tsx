@@ -67,7 +67,7 @@ export default async function LivePage({
             pos: l.starting_position,
             driverName: l.drivers ? `${l.drivers.first_name} ${l.drivers.last_name}` : 'Unknown',
             carNumber: car?.car_number ?? l.car_number ?? '?',
-            carColor: car?.color ?? '#E8651A',
+            carColor: car?.color ?? '#ff5a1f',
           }
         })
       initialRace = {

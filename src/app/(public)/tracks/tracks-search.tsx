@@ -66,14 +66,14 @@ export default function TracksSearch({
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by name, city, or state…"
-            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#ff5a1f]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>
         {states.length > 1 && (
           <select
             value={stateFilter}
             onChange={e => setStateFilter(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors appearance-none pr-8"
+            className="bg-zinc-900 border border-zinc-800 focus:border-[#ff5a1f]/50 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors appearance-none pr-8"
           >
             <option value="">All States</option>
             {states.map(s => (
@@ -106,7 +106,7 @@ export default function TracksSearch({
               {/* Track name + location */}
               <div className="flex items-start justify-between gap-3 mb-4">
                 <a href={`/${track.slug}`} className="flex-1 min-w-0">
-                  <h3 className="font-black text-white text-lg leading-tight truncate group-hover:text-[#E8651A] transition-colors">
+                  <h3 className="font-black text-white text-lg leading-tight truncate group-hover:text-[#ff5a1f] transition-colors">
                     {track.name}
                   </h3>
                   {(track.city || track.state) && (

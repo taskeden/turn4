@@ -31,7 +31,7 @@ export default async function DriversJoinPage({
         <div className="max-w-md mx-auto px-5 pt-12 pb-24">
           {/* Hero */}
           <div className="mb-10">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Join the Network</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2">Join the Network</p>
             <h1 className="text-4xl font-black text-white leading-tight mb-3">
               Create Your<br />Driver Profile
             </h1>
@@ -44,7 +44,7 @@ export default async function DriversJoinPage({
 
           <p className="text-center text-sm text-zinc-600 mt-8">
             Already have an account?{' '}
-            <a href="/login" className="text-[#E8651A] hover:text-white transition-colors">Sign in →</a>
+            <a href="/login" className="text-[#ff5a1f] hover:text-white transition-colors">Sign in →</a>
           </p>
         </div>
       </div>
@@ -116,7 +116,7 @@ export default async function DriversJoinPage({
     <div className="min-h-screen bg-[#1A1A1A] text-white">
       <div className="border-b border-white/[0.05] px-5 h-14 flex items-center">
         <a href="/" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#E8651A] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-[#ff5a1f] flex items-center justify-center">
             <span className="text-black font-black text-[11px]">T4</span>
           </div>
           <span className="font-black text-white tracking-tight text-sm">TURN4</span>
@@ -125,7 +125,7 @@ export default async function DriversJoinPage({
 
       <div className="max-w-lg mx-auto px-5 pt-12 pb-24">
         <div className="mb-8">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Set Up</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2">Set Up</p>
           {preselected ? (
             <>
               <h1 className="text-3xl font-black text-white mb-2">Claim Your Profile</h1>

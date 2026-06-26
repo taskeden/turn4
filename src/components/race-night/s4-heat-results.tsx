@@ -155,7 +155,7 @@ export function Stage4HeatResults({ data }: Props) {
                   {(isLive || isCompleted) && !isActive && (
                     <button
                       onClick={() => initDraft(race)}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25"
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#ff5a1f]/15 text-[#ff5a1f] hover:bg-[#ff5a1f]/25"
                     >
                       {isCompleted ? 'Edit Results' : 'Enter Results'}
                     </button>
@@ -215,7 +215,7 @@ export function Stage4HeatResults({ data }: Props) {
                     <button
                       onClick={() => submitResults(race.id)}
                       disabled={pending}
-                      className="bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
+                      className="bg-[#ff5a1f] hover:bg-[#c0312a] text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50"
                     >
                       {pending ? 'Saving…' : 'Save Results'}
                     </button>
@@ -316,7 +316,7 @@ export function Stage4HeatResults({ data }: Props) {
                 <button
                   onClick={() => startAdvanceTransition(() => setStage(event.id, bMainExists ? 'bmain' : 'feature'))}
                   disabled={advancePending}
-                  className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-[#E8651A] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
+                  className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-[#ff5a1f] hover:bg-[#c0312a] text-white transition-colors disabled:opacity-50"
                 >
                   {advancePending ? 'Loading…' : bMainExists ? 'Continue to B-Main →' : 'Continue to Feature →'}
                 </button>
@@ -325,8 +325,8 @@ export function Stage4HeatResults({ data }: Props) {
           }
 
           return (
-            <div key={ec.id} className="mt-6 bg-zinc-900/50 border border-[#E8651A]/20 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E8651A]/10">
+            <div key={ec.id} className="mt-6 bg-zinc-900/50 border border-[#ff5a1f]/20 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#ff5a1f]/10">
                 <h2 className="text-sm font-bold text-white">
                   {className} — Build B-Main &amp; Feature
                 </h2>
@@ -375,7 +375,7 @@ export function Stage4HeatResults({ data }: Props) {
                 <button
                   onClick={() => buildPostHeat(ec.id)}
                   disabled={pending}
-                  className="bg-[#E8651A] hover:bg-[#c0312a] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
+                  className="bg-[#ff5a1f] hover:bg-[#c0312a] text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
                 >
                   {pending ? 'Building…' : 'Build B-Main & Feature Lineups'}
                 </button>

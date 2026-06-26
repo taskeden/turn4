@@ -192,7 +192,7 @@ export async function createAndLinkDriver(
   await admin.from('cars').insert({
     driver_id: driver.id,
     car_number: '0',
-    color: '#E8651A',
+    color: '#ff5a1f',
     is_primary: true,
     is_active: true,
   } as object)
@@ -212,7 +212,7 @@ export async function createAndLinkDriver(
       driver_name: `${firstName} ${lastName}`,
       driver_id: driver.id as string,
       car_number: '0',
-      car_color: '#E8651A',
+      car_color: '#ff5a1f',
     },
   })
 
@@ -283,7 +283,7 @@ export async function registerDriver(
   await admin.from('cars').insert({
     driver_id: driver.id,
     car_number: data.carNumber || '0',
-    color: data.carColor || '#E8651A',
+    color: data.carColor || '#ff5a1f',
     is_primary: true,
     is_active: true,
   } as object)
@@ -320,7 +320,7 @@ export async function registerDriver(
       driver_name: `${data.firstName} ${data.lastName}`,
       driver_id: driver.id as string,
       car_number: data.carNumber || '0',
-      car_color: data.carColor || '#E8651A',
+      car_color: data.carColor || '#ff5a1f',
     },
   })
 

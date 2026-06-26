@@ -103,12 +103,12 @@ export function MembersSection({ initialMembers, currentUserId }: Props) {
             onChange={e => setEmail(e.target.value)}
             placeholder="teammate@example.com"
             required
-            className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+            className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
           />
           <select
             value={role}
             onChange={e => setRole(e.target.value)}
-            className="rounded-xl bg-zinc-800 border border-zinc-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+            className="rounded-xl bg-zinc-800 border border-zinc-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
           >
             <option value="track_admin">Admin</option>
             <option value="scorer">Scorer</option>
@@ -118,7 +118,7 @@ export function MembersSection({ initialMembers, currentUserId }: Props) {
             type="submit"
             disabled={pending || !email.trim()}
             className="rounded-xl font-bold text-white px-4 py-2.5 text-sm transition-all hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
           >
             {pending ? '…' : 'Add'}
           </button>

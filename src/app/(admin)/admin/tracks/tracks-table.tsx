@@ -113,7 +113,7 @@ export function TracksTable({ tracks: initialTracks }: { tracks: TrackRow[] }) {
           </div>
           <Link
             href="/onboarding"
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#E8651A] hover:brightness-110 text-black text-sm font-bold rounded-lg transition-all flex-shrink-0 mt-1"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#ff5a1f] hover:brightness-110 text-black text-sm font-bold rounded-lg transition-all flex-shrink-0 mt-1"
           >
             + Add Track
           </Link>
@@ -167,8 +167,8 @@ export function TracksTable({ tracks: initialTracks }: { tracks: TrackRow[] }) {
                     </td>
                     <td className="px-4 py-4">
                       {track.is_active ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-2 py-0.5 rounded">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff5a1f] bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 px-2 py-0.5 rounded">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f]" />
                           Active
                         </span>
                       ) : (

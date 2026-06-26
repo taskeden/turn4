@@ -89,12 +89,12 @@ export default async function RaceNightPage({
   const carColorMap: Record<string, string> = {}
   for (const car of carsData ?? []) {
     const c = car as Record<string, unknown>
-    if (c.driver_id) carColorMap[c.driver_id as string] = (c.color as string) ?? '#E8651A'
+    if (c.driver_id) carColorMap[c.driver_id as string] = (c.color as string) ?? '#ff5a1f'
   }
 
   const allEntries = rawEntries.map(e => ({
     ...e,
-    car_color: carColorMap[(e as unknown as Record<string, unknown>).driver_id as string] ?? '#E8651A',
+    car_color: carColorMap[(e as unknown as Record<string, unknown>).driver_id as string] ?? '#ff5a1f',
   }))
 
   // Derive stage from DB (event_classes.status) — source of truth

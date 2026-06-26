@@ -21,7 +21,7 @@ export function ClassForm({ cls, onClose }: Props) {
   const formRef = useRef<HTMLFormElement>(null)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
-  const [color, setColor] = useState(cls?.color ?? '#E8651A')
+  const [color, setColor] = useState(cls?.color ?? '#ff5a1f')
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -63,7 +63,7 @@ export function ClassForm({ cls, onClose }: Props) {
                 defaultValue={cls?.name ?? ''}
                 required
                 placeholder="e.g. Handle Stock Predator"
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
               />
             </div>
 
@@ -75,7 +75,7 @@ export function ClassForm({ cls, onClose }: Props) {
                 defaultValue={cls?.short_name ?? ''}
                 placeholder="HSP"
                 maxLength={8}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
               />
             </div>
 
@@ -86,7 +86,7 @@ export function ClassForm({ cls, onClose }: Props) {
                 type="number"
                 defaultValue={cls?.sort_order ?? 0}
                 min={0}
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
               />
             </div>
           </div>
@@ -116,7 +116,7 @@ export function ClassForm({ cls, onClose }: Props) {
               type="text"
               defaultValue={cls?.description ?? ''}
               placeholder="e.g. Stock Predator engine, 365lb minimum"
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
 
@@ -134,7 +134,7 @@ export function ClassForm({ cls, onClose }: Props) {
               type="submit"
               disabled={pending}
               className="flex-1 rounded-xl text-white font-bold py-3 text-sm hover:brightness-110 disabled:opacity-50 transition-all"
-              style={{ background: '#E8651A' }}
+              style={{ background: '#ff5a1f' }}
             >
               {pending ? 'Saving…' : cls ? 'Save Changes' : 'Add Class'}
             </button>

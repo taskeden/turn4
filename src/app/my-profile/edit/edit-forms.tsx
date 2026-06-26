@@ -84,7 +84,7 @@ function Toast({ msg, error }: ToastState) {
       className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-2xl transition-all ${
         error
           ? 'bg-red-900 text-red-100 border border-red-700'
-          : 'bg-[#E8651A] text-black'
+          : 'bg-[#ff5a1f] text-black'
       }`}
     >
       {msg}
@@ -94,7 +94,7 @@ function Toast({ msg, error }: ToastState) {
 
 
 const inputCls =
-  'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors'
+  'w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#ff5a1f] transition-colors'
 const labelCls =
   'block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider'
 
@@ -107,10 +107,10 @@ export function EditForms({
 }) {
   // ── SECTION 1: IDENTITY ─────────────────────────────────────────────────
   const [profileColor, setProfileColor] = useState(
-    driver.profile_color ?? car?.color ?? '#E8651A',
+    driver.profile_color ?? car?.color ?? '#ff5a1f',
   )
   const [hexInput, setHexInput] = useState(
-    driver.profile_color ?? car?.color ?? '#E8651A',
+    driver.profile_color ?? car?.color ?? '#ff5a1f',
   )
   const [avatarUrl, setAvatarUrl] = useState(driver.avatar_url ?? '')
   const [coverUrl, setCoverUrl] = useState(driver.cover_photo_url ?? '')
@@ -328,7 +328,7 @@ export function EditForms({
                 className={`${inputCls} w-36 font-mono`}
                 value={hexInput}
                 onChange={e => syncHex(e.target.value)}
-                placeholder="#E8651A"
+                placeholder="#ff5a1f"
                 maxLength={7}
               />
             </div>
@@ -388,7 +388,7 @@ export function EditForms({
           <button
             onClick={saveIdentity}
             disabled={identityPending}
-            className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
+            className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
           >
             {identityPending ? 'Saving...' : 'Save Identity'}
           </button>
@@ -502,7 +502,7 @@ export function EditForms({
           <button
             onClick={saveStory}
             disabled={storyPending}
-            className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
+            className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
           >
             {storyPending ? 'Saving...' : 'Save Story'}
           </button>
@@ -571,7 +571,7 @@ export function EditForms({
           <button
             onClick={saveKart}
             disabled={kartPending}
-            className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
+            className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
           >
             {kartPending ? 'Saving...' : 'Save Kart Info'}
           </button>
@@ -635,7 +635,7 @@ export function EditForms({
           <button
             onClick={saveStyle}
             disabled={stylePending}
-            className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
+            className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
           >
             {stylePending ? 'Saving...' : 'Save Racing Style'}
           </button>
@@ -681,7 +681,7 @@ export function EditForms({
           <button
             onClick={saveSocial}
             disabled={socialPending}
-            className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
+            className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-6 py-2.5 rounded-lg text-sm transition-all disabled:opacity-50"
           >
             {socialPending ? 'Saving...' : 'Save Social Links'}
           </button>

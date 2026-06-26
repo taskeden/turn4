@@ -56,7 +56,7 @@ export function RecentTracksSection({ tracks: initial }: { tracks: RecentTrackIt
         {list.map((t) => (
           <div key={t.id} className="bg-zinc-900 border border-zinc-800 rounded-lg p-3.5 flex items-center justify-between group">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: t.primaryColor ?? '#E8651A' }} />
+              <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: t.primaryColor ?? '#ff5a1f' }} />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white truncate">{t.name}</p>
                 {(t.city || t.state) && (
@@ -65,7 +65,7 @@ export function RecentTracksSection({ tracks: initial }: { tracks: RecentTrackIt
               </div>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <a href={`/${t.slug}`} className="text-xs text-[#E8651A] hover:text-green-400 transition-colors">View →</a>
+              <a href={`/${t.slug}`} className="text-xs text-[#ff5a1f] hover:text-green-400 transition-colors">View →</a>
               <button
                 onClick={() => { setModal(t); setConfirmText(''); setDeleteError(null) }}
                 className="text-zinc-700 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"

@@ -28,7 +28,7 @@ function DriverCard({ driver, label, color }: { driver: DriverRecord; label: str
       <p className="text-[10px] font-black uppercase tracking-widest mb-3" style={{ color }}>{label}</p>
       <p className="text-xl font-black text-white">{name}</p>
       {driver.carNumber && (
-        <p className="text-4xl font-black text-[#E8651A] mt-1">#{driver.carNumber}</p>
+        <p className="text-4xl font-black text-[#ff5a1f] mt-1">#{driver.carNumber}</p>
       )}
       <div className="mt-4 space-y-1.5 text-sm text-zinc-400">
         {[driver.city, driver.state].filter(Boolean).join(', ') && (
@@ -87,7 +87,7 @@ export function MergeClient({
             {mergeSuccess ? (
               <div className="flex items-center gap-3">
                 <span className="text-sm font-bold text-green-400">Merge complete!</span>
-                <a href="/admin/drivers" className="text-sm text-[#E8651A] hover:underline">← Back to Drivers</a>
+                <a href="/admin/drivers" className="text-sm text-[#ff5a1f] hover:underline">← Back to Drivers</a>
               </div>
             ) : (
               <button
@@ -132,7 +132,7 @@ export function MergeClient({
                     <div key={driver.id} className="flex items-center justify-between px-4 py-3">
                       <div className="flex items-center gap-3">
                         {driver.carNumber && (
-                          <span className="text-sm font-black text-[#E8651A] tabular-nums">#{driver.carNumber}</span>
+                          <span className="text-sm font-black text-[#ff5a1f] tabular-nums">#{driver.carNumber}</span>
                         )}
                         <div>
                           <p className="text-sm text-zinc-300">
@@ -165,7 +165,7 @@ export function MergeClient({
                   <div className="px-4 py-3 border-t border-zinc-800 bg-zinc-950">
                     <a
                       href={`/admin/drivers/merge?primary=${group.drivers[0].id}&duplicate=${group.drivers[1].id}`}
-                      className="text-xs font-bold text-[#E8651A] hover:underline"
+                      className="text-xs font-bold text-[#ff5a1f] hover:underline"
                     >
                       Review Merge →
                     </a>

@@ -48,13 +48,13 @@ function EditableField({
               type={type}
               value={localValue}
               onChange={e => setLocalValue(e.target.value)}
-              className="flex-1 bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="flex-1 bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
               autoFocus
             />
             <button
               onClick={handleSave}
               disabled={isPending}
-              className="px-3 py-1 bg-[#E8651A] text-black text-xs font-bold rounded hover:brightness-110 transition-all disabled:opacity-50"
+              className="px-3 py-1 bg-[#ff5a1f] text-black text-xs font-bold rounded hover:brightness-110 transition-all disabled:opacity-50"
             >
               Save
             </button>
@@ -105,7 +105,7 @@ function ClaimedToggle({ driverId, isClaimed }: { driverId: string; isClaimed: b
         <button
           onClick={toggle}
           disabled={isPending}
-          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 ${value ? 'bg-[#E8651A]' : 'bg-zinc-700'}`}
+          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 ${value ? 'bg-[#ff5a1f]' : 'bg-zinc-700'}`}
         >
           <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${value ? 'translate-x-4.5' : 'translate-x-0.5'}`} style={{ transform: value ? 'translateX(1.1rem)' : 'translateX(0.1rem)' }} />
         </button>
@@ -172,7 +172,7 @@ export function DriverDetailClient({
                   </div>
                   <div className="flex items-center gap-2">
                     {kart.is_primary && (
-                      <span className="text-[10px] font-bold text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-1.5 py-0.5 rounded uppercase tracking-wider">Primary</span>
+                      <span className="text-[10px] font-bold text-[#ff5a1f] bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 px-1.5 py-0.5 rounded uppercase tracking-wider">Primary</span>
                     )}
                     {!kart.is_active && (
                       <span className="text-[10px] font-bold text-zinc-600 bg-zinc-800 border border-zinc-700 px-1.5 py-0.5 rounded uppercase tracking-wider">Inactive</span>
@@ -209,7 +209,7 @@ export function DriverDetailClient({
                       </p>
                     </div>
                     {claim.status === 'pending' && (
-                      <a href="/admin/claims" className="text-xs text-[#E8651A] hover:underline">
+                      <a href="/admin/claims" className="text-xs text-[#ff5a1f] hover:underline">
                         Review →
                       </a>
                     )}
@@ -251,7 +251,7 @@ export function DriverDetailClient({
                       <span className="text-sm font-bold text-white tabular-nums">{row.starts ?? 0}</span>
                     </td>
                     <td className="px-6 py-3 text-right">
-                      <span className={`text-sm font-bold tabular-nums ${(row.wins ?? 0) > 0 ? 'text-[#E8651A]' : 'text-zinc-600'}`}>
+                      <span className={`text-sm font-bold tabular-nums ${(row.wins ?? 0) > 0 ? 'text-[#ff5a1f]' : 'text-zinc-600'}`}>
                         {row.wins ?? 0}
                       </span>
                     </td>

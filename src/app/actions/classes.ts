@@ -11,7 +11,7 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
   const id = formData.get('id') as string | null
   const name = (formData.get('name') as string).trim()
   const shortName = (formData.get('short_name') as string).trim()
-  const color = (formData.get('color') as string).trim() || '#E8651A'
+  const color = (formData.get('color') as string).trim() || '#ff5a1f'
   const sortOrder = parseInt(formData.get('sort_order') as string) || 0
   const description = (formData.get('description') as string).trim() || null
 

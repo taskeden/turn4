@@ -53,7 +53,7 @@ export default function DriversSearch({
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by name or kart number…"
-            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#E8651A]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-800 focus:border-[#ff5a1f]/50 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
         </div>
       </div>
@@ -119,7 +119,7 @@ export default function DriversSearch({
 
                   {/* Info */}
                   <div className="px-3 pt-3 pb-2 border-t border-zinc-800">
-                    <p className="font-bold text-white text-sm leading-tight truncate group-hover:text-[#E8651A] transition-colors">
+                    <p className="font-bold text-white text-sm leading-tight truncate group-hover:text-[#ff5a1f] transition-colors">
                       {d.firstName} {d.lastName}
                     </p>
                     {location && (

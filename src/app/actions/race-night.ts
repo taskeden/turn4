@@ -997,7 +997,7 @@ async function writeCompletionActivity(eventId: string, featureRaces: unknown[])
       driverMap.set(dRow.id as string, {
         name: `${dRow.first_name} ${dRow.last_name}`,
         carNumber: car?.car_number ?? '?',
-        carColor: car?.color ?? '#E8651A',
+        carColor: car?.color ?? '#ff5a1f',
       })
     }
 

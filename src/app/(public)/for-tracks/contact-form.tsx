@@ -11,7 +11,7 @@ const US_STATES = [
   'SD','TN','TX','UT','VT','VA','WA','WV','WI','WY',
 ]
 
-const inputClass = 'w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/60 transition-colors text-sm'
+const inputClass = 'w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#ff5a1f]/60 transition-colors text-sm'
 const labelClass = 'block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5'
 
 export function ContactForm() {
@@ -34,18 +34,18 @@ export function ContactForm() {
     <form action={action} className="space-y-5">
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label className={labelClass}>Track Name <span className="text-[#E8651A]">*</span></label>
+          <label className={labelClass}>Track Name <span className="text-[#ff5a1f]">*</span></label>
           <input name="track_name" type="text" required placeholder="The Handle Speedway" className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Your Name <span className="text-[#E8651A]">*</span></label>
+          <label className={labelClass}>Your Name <span className="text-[#ff5a1f]">*</span></label>
           <input name="contact_name" type="text" required placeholder="Mike Miller" className={inputClass} />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label className={labelClass}>Email <span className="text-[#E8651A]">*</span></label>
+          <label className={labelClass}>Email <span className="text-[#ff5a1f]">*</span></label>
           <input name="email" type="email" required placeholder="mike@yourtrack.com" className={inputClass} />
         </div>
         <div>

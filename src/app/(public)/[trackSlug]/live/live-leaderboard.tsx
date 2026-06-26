@@ -88,7 +88,7 @@ export default function LiveLeaderboard({ tenantId, tenantName, tenantSlug, init
         </div>
         <h2 className="text-xl font-black text-white mb-2">No Race in Progress</h2>
         <p className="text-sm text-zinc-500 mb-6">No race currently running at {tenantName}.</p>
-        <a href={`/${tenantSlug}`} className="text-sm font-bold text-[#E8651A] hover:text-green-400 transition-colors">
+        <a href={`/${tenantSlug}`} className="text-sm font-bold text-[#ff5a1f] hover:text-green-400 transition-colors">
           ← Back to {tenantName}
         </a>
       </div>
@@ -122,7 +122,7 @@ export default function LiveLeaderboard({ tenantId, tenantName, tenantSlug, init
         {race.total > 0 && (
           <div className="mt-3 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#E8651A] transition-all duration-500"
+              className="h-full rounded-full bg-[#ff5a1f] transition-all duration-500"
               style={{ width: `${Math.min(100, (race.lap / race.total) * 100)}%` }}
             />
           </div>

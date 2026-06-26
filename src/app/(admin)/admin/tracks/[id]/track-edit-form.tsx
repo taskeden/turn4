@@ -31,7 +31,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
     city: track.city ?? '',
     state: track.state ?? '',
     description: track.description ?? '',
-    primary_color: track.primary_color ?? '#E8651A',
+    primary_color: track.primary_color ?? '#ff5a1f',
     website: track.website ?? '',
     email: track.email ?? '',
     plan: track.plan ?? 'free',
@@ -78,7 +78,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="text"
               value={values.name}
               onChange={e => setValues(prev => ({ ...prev, name: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             />
           </div>
           <div>
@@ -87,7 +87,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="text"
               value={values.slug}
               onChange={e => setValues(prev => ({ ...prev, slug: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors font-mono"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors font-mono"
             />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="text"
               value={values.city}
               onChange={e => setValues(prev => ({ ...prev, city: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             />
           </div>
           <div>
@@ -105,7 +105,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="text"
               value={values.state}
               onChange={e => setValues(prev => ({ ...prev, state: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
               maxLength={2}
             />
           </div>
@@ -115,7 +115,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="url"
               value={values.website}
               onChange={e => setValues(prev => ({ ...prev, website: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             />
           </div>
           <div>
@@ -124,7 +124,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
               type="email"
               value={values.email}
               onChange={e => setValues(prev => ({ ...prev, email: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             />
           </div>
           <div>
@@ -140,7 +140,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
                 type="text"
                 value={values.primary_color}
                 onChange={e => setValues(prev => ({ ...prev, primary_color: e.target.value }))}
-                className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors font-mono"
+                className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors font-mono"
                 maxLength={7}
               />
             </div>
@@ -150,7 +150,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
             <select
               value={values.plan}
               onChange={e => setValues(prev => ({ ...prev, plan: e.target.value }))}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             >
               {PLAN_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -165,7 +165,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
             value={values.description}
             onChange={e => setValues(prev => ({ ...prev, description: e.target.value }))}
             rows={3}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors resize-none"
+            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors resize-none"
           />
         </div>
 
@@ -173,7 +173,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
           <button
             type="button"
             onClick={() => setValues(prev => ({ ...prev, is_active: !prev.is_active }))}
-            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${values.is_active ? 'bg-[#E8651A]' : 'bg-zinc-700'}`}
+            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${values.is_active ? 'bg-[#ff5a1f]' : 'bg-zinc-700'}`}
           >
             <span
               className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform"
@@ -189,7 +189,7 @@ export function TrackEditForm({ track, tenantId }: { track: TrackEditData; tenan
         <button
           type="submit"
           disabled={isPending}
-          className="px-6 py-2.5 bg-[#E8651A] hover:brightness-110 text-black text-sm font-black rounded-lg transition-all disabled:opacity-50"
+          className="px-6 py-2.5 bg-[#ff5a1f] hover:brightness-110 text-black text-sm font-black rounded-lg transition-all disabled:opacity-50"
         >
           {isPending ? 'Saving…' : 'Save Changes'}
         </button>

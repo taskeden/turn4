@@ -24,7 +24,7 @@ export default async function ResultsWidget({
 
   if (!tenant) notFound()
 
-  const accentColor = (tenant.primary_color as string | null) ?? '#E8651A'
+  const accentColor = (tenant.primary_color as string | null) ?? '#ff5a1f'
 
   // Last 5 completed events
   const { data: events } = await supabase

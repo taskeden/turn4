@@ -113,7 +113,7 @@ export default async function PublicDriverPage({
   const driverColor =
     (driver.profile_color as string | null) ??
     (primaryCar?.color as string | null) ??
-    '#E8651A'
+    '#ff5a1f'
   const carNumber = (primaryCar?.car_number as string) ?? '?'
 
   const { data: allResults } = await admin
@@ -158,7 +158,7 @@ export default async function PublicDriverPage({
     const pos = r.finishing_position
     if (pos === 1) return { label: 'W', color: '#F5C518', title: '1st Place Win' }
     if (pos != null && pos <= 3)
-      return { label: 'P' + pos, color: '#E8651A', title: `${pos}nd/3rd Place` }
+      return { label: 'P' + pos, color: '#ff5a1f', title: `${pos}nd/3rd Place` }
     if (pos != null && pos <= 5)
       return { label: 'T5', color: '#aaa', title: `${pos}th Place` }
     if (pos != null && pos <= 10)
@@ -300,7 +300,7 @@ export default async function PublicDriverPage({
                     href={driver.instagram_url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-zinc-500 hover:text-[#E8651A] transition-colors"
+                    className="text-zinc-500 hover:text-[#ff5a1f] transition-colors"
                     aria-label="Instagram"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -313,7 +313,7 @@ export default async function PublicDriverPage({
                     href={driver.facebook_url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-zinc-500 hover:text-[#E8651A] transition-colors"
+                    className="text-zinc-500 hover:text-[#ff5a1f] transition-colors"
                     aria-label="Facebook"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -326,7 +326,7 @@ export default async function PublicDriverPage({
                     href={driver.youtube_url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-zinc-500 hover:text-[#E8651A] transition-colors"
+                    className="text-zinc-500 hover:text-[#ff5a1f] transition-colors"
                     aria-label="YouTube"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -383,7 +383,7 @@ export default async function PublicDriverPage({
               ) : (
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg flex-shrink-0"
-                  style={{ background: `${homeTrack.primary_color ?? '#E8651A'}20`, color: homeTrack.primary_color ?? '#E8651A' }}
+                  style={{ background: `${homeTrack.primary_color ?? '#ff5a1f'}20`, color: homeTrack.primary_color ?? '#ff5a1f' }}
                 >
                   {homeTrack.name[0]}
                 </div>
@@ -391,7 +391,7 @@ export default async function PublicDriverPage({
               <div className="flex-1 min-w-0">
                 <p
                   className="font-black text-base leading-tight group-hover:brightness-125 transition-all"
-                  style={{ color: homeTrack.primary_color ?? '#E8651A' }}
+                  style={{ color: homeTrack.primary_color ?? '#ff5a1f' }}
                 >
                   {homeTrack.name}
                 </p>
@@ -448,9 +448,9 @@ export default async function PublicDriverPage({
                 <div
                   className="ml-2 px-2.5 py-1 rounded-full border text-xs font-bold"
                   style={{
-                    color: '#E8651A',
-                    borderColor: '#E8651A40',
-                    background: '#E8651A10',
+                    color: '#ff5a1f',
+                    borderColor: '#ff5a1f40',
+                    background: '#ff5a1f10',
                   }}
                 >
                   {top5Streak} straight Top 5s
@@ -650,7 +650,7 @@ export default async function PublicDriverPage({
                     {s.tenants && (
                       <a
                         href={`/${s.tenants.slug}`}
-                        className="text-sm font-semibold text-white hover:text-[#E8651A] transition-colors"
+                        className="text-sm font-semibold text-white hover:text-[#ff5a1f] transition-colors"
                       >
                         {s.tenants.name}
                       </a>
@@ -709,7 +709,7 @@ export default async function PublicDriverPage({
                           {event?.tenants && (
                             <a
                               href={`/${event.tenants.slug}`}
-                              className="text-xs text-zinc-400 hover:text-[#E8651A] transition-colors"
+                              className="text-xs text-zinc-400 hover:text-[#ff5a1f] transition-colors"
                             >
                               {event.tenants.name}
                             </a>
@@ -770,7 +770,7 @@ export default async function PublicDriverPage({
             <a
               href={`/drivers/join?claim=${driverId}`}
               className="flex-shrink-0 text-sm font-black px-4 py-2 rounded-xl text-black transition-all hover:brightness-110"
-              style={{ background: '#E8651A' }}
+              style={{ background: '#ff5a1f' }}
             >
               Claim Profile →
             </a>
@@ -781,11 +781,11 @@ export default async function PublicDriverPage({
       <footer className="border-t border-white/[0.05] py-6 px-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-            Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+            Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
           </a>
           <a
             href={`/drivers/compare?a=${driverId}`}
-            className="text-[11px] text-zinc-600 hover:text-[#E8651A] transition-colors font-semibold"
+            className="text-[11px] text-zinc-600 hover:text-[#ff5a1f] transition-colors font-semibold"
           >
             Head-to-Head →
           </a>

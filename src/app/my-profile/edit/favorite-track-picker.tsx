@@ -68,7 +68,7 @@ export function FavoriteTrackPicker({
           <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-3 h-3 rounded-full flex-shrink-0"
-              style={{ backgroundColor: selectedTrack.primary_color ?? '#E8651A' }}
+              style={{ backgroundColor: selectedTrack.primary_color ?? '#ff5a1f' }}
             />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white truncate">{selectedTrack.name}</p>
@@ -80,7 +80,7 @@ export function FavoriteTrackPicker({
           <div className="flex items-center gap-3 flex-shrink-0 ml-3">
             <button
               onClick={() => { setOpen(true) }}
-              className="text-xs text-[#E8651A] hover:text-white transition-colors font-semibold"
+              className="text-xs text-[#ff5a1f] hover:text-white transition-colors font-semibold"
             >
               Change
             </button>
@@ -115,7 +115,7 @@ export function FavoriteTrackPicker({
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search tracks..."
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors"
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-[#ff5a1f] transition-colors"
               />
             </div>
             <div className="max-h-56 overflow-y-auto">
@@ -130,7 +130,7 @@ export function FavoriteTrackPicker({
                   >
                     <div
                       className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: track.primary_color ?? '#E8651A' }}
+                      style={{ backgroundColor: track.primary_color ?? '#ff5a1f' }}
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-white">{track.name}</p>
@@ -156,7 +156,7 @@ export function FavoriteTrackPicker({
 
       <p className="text-xs text-zinc-600 mt-2">
         Don&apos;t see your track?{' '}
-        <button onClick={copyLink} className="text-[#E8651A] hover:text-white transition-colors font-semibold">
+        <button onClick={copyLink} className="text-[#ff5a1f] hover:text-white transition-colors font-semibold">
           {copied ? 'Copied!' : 'Copy turn4.live/onboarding'}
         </button>
         {' '}and share with your track promoter — once they join, you can add them here.
@@ -164,12 +164,12 @@ export function FavoriteTrackPicker({
 
       {isPending && (
         <div className="absolute top-2 right-2">
-          <div className="w-4 h-4 border-2 border-[#E8651A] border-t-transparent rounded-full animate-spin" />
+          <div className="w-4 h-4 border-2 border-[#ff5a1f] border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-2xl bg-[#E8651A] text-black">
+        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-2xl bg-[#ff5a1f] text-black">
           {toast}
         </div>
       )}

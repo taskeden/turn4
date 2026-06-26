@@ -59,7 +59,7 @@ export default function LoginPage() {
               className="h-14 w-auto"
             />
           </div>
-          <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: '#E8651A' }}>Racing Never Stops</p>
+          <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: '#ff5a1f' }}>Racing Never Stops</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
@@ -75,7 +75,7 @@ export default function LoginPage() {
             autoComplete="email"
             required
             placeholder="Email address"
-            className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
+            className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#ff5a1f]"
           />
 
           <input
@@ -84,23 +84,23 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             placeholder="Password"
-            className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
+            className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#ff5a1f]"
           />
 
           <button
             type="submit"
             disabled={loading}
             className="w-full font-black py-3 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
           >
             {loading ? 'Signing in…' : 'SIGN IN'}
           </button>
         </form>
 
         <div className="mt-6 text-center space-y-2 text-sm text-zinc-500">
-          <p>Track owner? <Link href="/onboarding" className="text-[#E8651A]">Set up your track →</Link></p>
-          <p>Driver? <Link href="/drivers/join" className="text-[#E8651A]">Create your profile →</Link></p>
-          <p>Admin? <Link href="/admin/login" className="text-[#E8651A]">Admin login →</Link></p>
+          <p>Track owner? <Link href="/onboarding" className="text-[#ff5a1f]">Set up your track →</Link></p>
+          <p>Driver? <Link href="/drivers/join" className="text-[#ff5a1f]">Create your profile →</Link></p>
+          <p>Admin? <Link href="/admin/login" className="text-[#ff5a1f]">Admin login →</Link></p>
         </div>
       </div>
     </div>

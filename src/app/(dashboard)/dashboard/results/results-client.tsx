@@ -84,7 +84,7 @@ function EditRow({
         {result.carNumber ? (
           <span
             className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border flex-shrink-0"
-            style={{ color: result.carColor ?? '#E8651A', borderColor: `${result.carColor ?? '#E8651A'}40`, background: `${result.carColor ?? '#E8651A'}12` }}
+            style={{ color: result.carColor ?? '#ff5a1f', borderColor: `${result.carColor ?? '#ff5a1f'}40`, background: `${result.carColor ?? '#ff5a1f'}12` }}
           >
             {result.carNumber}
           </span>
@@ -98,7 +98,7 @@ function EditRow({
         </span>
         <button
           onClick={() => setEditing(true)}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold text-[#E8651A] hover:text-white ml-2 flex-shrink-0"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold text-[#ff5a1f] hover:text-white ml-2 flex-shrink-0"
         >
           Edit
         </button>
@@ -107,7 +107,7 @@ function EditRow({
   }
 
   return (
-    <div className="flex items-center gap-2 px-4 py-2.5 bg-zinc-800/60 border-l-2 border-[#E8651A]">
+    <div className="flex items-center gap-2 px-4 py-2.5 bg-zinc-800/60 border-l-2 border-[#ff5a1f]">
       <div className="flex items-center gap-1 flex-shrink-0">
         <label className="text-[10px] text-zinc-500">Pos</label>
         <input
@@ -115,7 +115,7 @@ function EditRow({
           min={1}
           value={pos}
           onChange={e => setPos(e.target.value)}
-          className="w-14 rounded bg-zinc-700 border border-zinc-600 px-2 py-1 text-sm text-white font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#E8651A]"
+          className="w-14 rounded bg-zinc-700 border border-zinc-600 px-2 py-1 text-sm text-white font-bold text-center focus:outline-none focus:ring-1 focus:ring-[#ff5a1f]"
         />
       </div>
       <div className="flex items-center gap-1 flex-shrink-0">
@@ -126,7 +126,7 @@ function EditRow({
           step={1}
           value={pts}
           onChange={e => setPts(e.target.value)}
-          className="w-16 rounded bg-zinc-700 border border-zinc-600 px-2 py-1 text-sm text-white text-center focus:outline-none focus:ring-1 focus:ring-[#E8651A]"
+          className="w-16 rounded bg-zinc-700 border border-zinc-600 px-2 py-1 text-sm text-white text-center focus:outline-none focus:ring-1 focus:ring-[#ff5a1f]"
         />
       </div>
       <span className="flex-1 text-sm text-zinc-400 truncate ml-1">{result.driverName}</span>
@@ -134,7 +134,7 @@ function EditRow({
       <button
         onClick={handleSave}
         disabled={pending}
-        className="text-xs font-bold bg-[#E8651A] text-white px-2.5 py-1 rounded hover:brightness-110 disabled:opacity-50 flex-shrink-0"
+        className="text-xs font-bold bg-[#ff5a1f] text-white px-2.5 py-1 rounded hover:brightness-110 disabled:opacity-50 flex-shrink-0"
       >
         {pending ? '…' : 'Save'}
       </button>
@@ -212,13 +212,13 @@ export function ResultsClient({ events, resultsByEvent }: Props) {
               <button
                 key={event.id}
                 onClick={() => setSelectedEventId(event.id)}
-                className={`w-full text-left px-4 py-3.5 hover:bg-white/[0.03] transition-colors flex items-start gap-3 ${isSelected ? 'bg-[#E8651A]/10' : ''}`}
+                className={`w-full text-left px-4 py-3.5 hover:bg-white/[0.03] transition-colors flex items-start gap-3 ${isSelected ? 'bg-[#ff5a1f]/10' : ''}`}
               >
                 <div className="text-center w-8 flex-shrink-0">
                   <div className="text-[9px] font-bold text-zinc-600 tracking-wider uppercase leading-none">
                     {d.toLocaleDateString('en-US', { month: 'short' })}
                   </div>
-                  <div className="text-xl font-black leading-tight" style={{ color: isSelected ? '#E8651A' : '#fff' }}>
+                  <div className="text-xl font-black leading-tight" style={{ color: isSelected ? '#ff5a1f' : '#fff' }}>
                     {d.getDate()}
                   </div>
                 </div>

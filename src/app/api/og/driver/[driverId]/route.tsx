@@ -20,7 +20,7 @@ export async function GET(
 
   const name = driver ? `${driver.first_name} ${driver.last_name}` : 'Turn4 Driver'
   const number = car?.car_number ?? '?'
-  const color = car?.color ?? '#E8651A'
+  const color = car?.color ?? '#ff5a1f'
   const location = driver ? [driver.city, driver.state].filter(Boolean).join(', ') : ''
 
   return new ImageResponse(
@@ -42,10 +42,10 @@ export async function GET(
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '8px',
-              background: '#E8651A', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: '#ff5a1f', display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '14px', fontWeight: '900', color: '#000',
             }}>T4</div>
-            <span style={{ color: '#E8651A', fontSize: '16px', fontWeight: '900', letterSpacing: '0.15em' }}>TURN4</span>
+            <span style={{ color: '#ff5a1f', fontSize: '16px', fontWeight: '900', letterSpacing: '0.15em' }}>TURN4</span>
           </div>
           <div style={{ fontSize: '56px', fontWeight: '900', color: '#fff', lineHeight: 1, letterSpacing: '-1px' }}>
             {name}

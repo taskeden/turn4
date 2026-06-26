@@ -89,7 +89,7 @@ const INITIAL_STATE: WizardState = {
     state: 'IN',
     surface: 'dirt',
     length: '',
-    primaryColor: '#E8651A',
+    primaryColor: '#ff5a1f',
     logoUrl: '',
     websiteUrl: '',
     slug: '',
@@ -225,7 +225,7 @@ export function Wizard() {
     setTimeout(() => { window.location.href = '/dashboard' }, 2500)
   }
 
-  const accentColor = state.track.primaryColor || '#E8651A'
+  const accentColor = state.track.primaryColor || '#ff5a1f'
 
   return (
     <div style={{ '--accent': accentColor } as React.CSSProperties} className="min-h-screen bg-[#1A1A1A] text-white">

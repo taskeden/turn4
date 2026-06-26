@@ -48,7 +48,7 @@ export function AnnouncementsClient({ initialAnnouncements, followerCount }: Pro
           </div>
           <form onSubmit={handleSend} className="p-6 space-y-4">
             <div className="flex items-center gap-2 text-sm">
-              <div className="w-2 h-2 rounded-full bg-[#E8651A]" />
+              <div className="w-2 h-2 rounded-full bg-[#ff5a1f]" />
               <span className="text-zinc-400">
                 Reaches <span className="font-bold text-white">{followerCount}</span> follower{followerCount === 1 ? '' : 's'}
               </span>
@@ -63,7 +63,7 @@ export function AnnouncementsClient({ initialAnnouncements, followerCount }: Pro
                 placeholder="Race night tonight — gates open at 5pm"
                 maxLength={120}
                 required
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
               />
             </div>
 
@@ -75,7 +75,7 @@ export function AnnouncementsClient({ initialAnnouncements, followerCount }: Pro
                 placeholder="Details, schedule changes, special announcements..."
                 rows={5}
                 required
-                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
+                className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] resize-none"
               />
             </div>
 
@@ -95,7 +95,7 @@ export function AnnouncementsClient({ initialAnnouncements, followerCount }: Pro
               type="submit"
               disabled={pending || !title.trim() || !message.trim()}
               className="w-full flex items-center justify-center gap-2 rounded-xl font-black text-white py-3 text-sm transition-all hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: '#E8651A' }}
+              style={{ background: '#ff5a1f' }}
             >
               {pending ? (
                 <>

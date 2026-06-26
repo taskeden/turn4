@@ -118,12 +118,12 @@ export function DriverPhotoUpload({
         onKeyDown={e => e.key === 'Enter' && !uploading && inputRef.current?.click()}
         className={`border-2 border-dashed rounded-xl p-5 text-center transition-colors select-none ${
           uploading
-            ? 'border-[#E8651A]/60 cursor-not-allowed'
-            : 'border-zinc-700 hover:border-[#E8651A]/60 cursor-pointer'
+            ? 'border-[#ff5a1f]/60 cursor-not-allowed'
+            : 'border-zinc-700 hover:border-[#ff5a1f]/60 cursor-pointer'
         }`}
       >
         {uploading ? (
-          <div className="flex items-center justify-center gap-2 text-[#E8651A] text-sm font-semibold">
+          <div className="flex items-center justify-center gap-2 text-[#ff5a1f] text-sm font-semibold">
             <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />

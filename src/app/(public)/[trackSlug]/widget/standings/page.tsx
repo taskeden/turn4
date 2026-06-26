@@ -30,7 +30,7 @@ export default async function StandingsWidget({
     .limit(1)
     .maybeSingle()
 
-  const accentColor = (tenant.primary_color as string | null) ?? '#E8651A'
+  const accentColor = (tenant.primary_color as string | null) ?? '#ff5a1f'
   const programs = (series?.points_programs as unknown[]) ?? []
   const firstProgram = programs[0] as Record<string, unknown> | undefined
   const programId = firstProgram?.id as string | undefined

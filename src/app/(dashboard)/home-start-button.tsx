@@ -8,7 +8,7 @@ export function StartRaceNightButton() {
       href="/race-night"
       className="flex items-center justify-between w-full rounded-2xl px-8 py-7 transition-all hover:brightness-110 group"
       style={{
-        background: 'linear-gradient(135deg, #E8651A 0%, #b82d24 100%)',
+        background: 'linear-gradient(135deg, #ff5a1f 0%, #b82d24 100%)',
         boxShadow: '0 8px 32px rgba(224, 58, 47, 0.35)',
       }}
     >

@@ -20,13 +20,13 @@ function NeedsAttentionCard({
   return (
     <Link
       href={href}
-      className="flex items-start gap-4 bg-zinc-900 border-l-4 border-[#E8651A] border-t border-r border-b border-zinc-800 rounded-r-xl p-4 hover:bg-zinc-800/60 transition-colors group"
+      className="flex items-start gap-4 bg-zinc-900 border-l-4 border-[#ff5a1f] border-t border-r border-b border-zinc-800 rounded-r-xl p-4 hover:bg-zinc-800/60 transition-colors group"
     >
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-white group-hover:text-[#E8651A] transition-colors">{title}</p>
+        <p className="text-sm font-bold text-white group-hover:text-[#ff5a1f] transition-colors">{title}</p>
         <p className="text-xs text-zinc-500 mt-0.5">{description}</p>
       </div>
-      <span className="flex-shrink-0 text-xl font-black tabular-nums text-[#E8651A]">{count}</span>
+      <span className="flex-shrink-0 text-xl font-black tabular-nums text-[#ff5a1f]">{count}</span>
     </Link>
   )
 }
@@ -132,7 +132,7 @@ export default async function AdminOverviewPage() {
       {/* ── Needs Attention ── */}
       {needsAttentionCount > 0 && (
         <div>
-          <h2 className="text-xs font-bold text-[#E8651A] uppercase tracking-widest mb-3">
+          <h2 className="text-xs font-bold text-[#ff5a1f] uppercase tracking-widest mb-3">
             Needs Attention ({needsAttentionCount})
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -177,7 +177,7 @@ export default async function AdminOverviewPage() {
             href={s.href}
             className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 hover:border-zinc-600 transition-colors group"
           >
-            <p className="text-4xl font-black text-[#E8651A] tabular-nums mb-2 group-hover:scale-105 transition-transform origin-left">
+            <p className="text-4xl font-black text-[#ff5a1f] tabular-nums mb-2 group-hover:scale-105 transition-transform origin-left">
               {s.value.toLocaleString()}
             </p>
             <p className="text-zinc-400 text-sm">{s.label}</p>
@@ -206,7 +206,7 @@ export default async function AdminOverviewPage() {
       <div>
         <h2 className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-3">Quick Actions</h2>
         <div className="flex flex-wrap gap-3">
-          <a href="/onboarding" className="bg-[#E8651A] hover:brightness-110 text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-all">
+          <a href="/onboarding" className="bg-[#ff5a1f] hover:brightness-110 text-black font-bold px-5 py-2.5 rounded-lg text-sm transition-all">
             + Onboard New Track
           </a>
           <a href="/admin/announcements" className="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition-colors">
@@ -240,7 +240,7 @@ export default async function AdminOverviewPage() {
             {events.map((ev) => (
               <div key={ev.id} className="bg-zinc-900 border border-zinc-800 rounded-lg p-3.5">
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: ev.tenants?.primary_color ?? '#E8651A' }} />
+                  <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: ev.tenants?.primary_color ?? '#ff5a1f' }} />
                   <p className="text-xs text-zinc-500 truncate">{ev.tenants?.name ?? 'Unknown track'}</p>
                 </div>
                 <p className="text-sm font-semibold text-white">{ev.name}</p>
@@ -277,7 +277,7 @@ export default async function AdminOverviewPage() {
             </p>
             <p className="text-xs text-zinc-500 mt-0.5">Review for moderation if any are flagged</p>
           </div>
-          <a href="/admin/moderation" className="text-xs font-bold text-[#E8651A] hover:underline flex-shrink-0">
+          <a href="/admin/moderation" className="text-xs font-bold text-[#ff5a1f] hover:underline flex-shrink-0">
             Review →
           </a>
         </div>

@@ -68,7 +68,7 @@ export function ClassesClient({ classes: initialClasses }: Props) {
           <button
             onClick={openAdd}
             className="rounded-xl text-white font-bold px-4 py-2.5 text-sm transition-colors hover:brightness-110 flex items-center gap-2"
-            style={{ background: '#E8651A' }}
+            style={{ background: '#ff5a1f' }}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -93,7 +93,7 @@ export function ClassesClient({ classes: initialClasses }: Props) {
               <button
                 onClick={openAdd}
                 className="mt-5 inline-flex items-center gap-2 rounded-xl text-white font-bold px-5 py-2.5 text-sm"
-                style={{ background: '#E8651A' }}
+                style={{ background: '#ff5a1f' }}
               >
                 Add Your First Class
               </button>
@@ -111,7 +111,7 @@ export function ClassesClient({ classes: initialClasses }: Props) {
               </thead>
               <tbody className="divide-y divide-white/[0.04]">
                 {classes.map(cls => {
-                  const color = cls.color ?? '#E8651A'
+                  const color = cls.color ?? '#ff5a1f'
                   return (
                     <tr key={cls.id} className="hover:bg-white/[0.02] transition-colors">
                       <td className="px-6 py-4">

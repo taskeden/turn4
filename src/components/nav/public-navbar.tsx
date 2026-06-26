@@ -80,7 +80,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
             setTrack({
               name: t.name,
               slug: t.slug,
-              color: t.primary_color ?? '#E8651A',
+              color: t.primary_color ?? '#ff5a1f',
             })
           }
         }
@@ -97,7 +97,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
         if (!cancelled && carData) {
           setCar({
             carNumber: carData.car_number as string,
-            color: (carData.color as string | null) ?? '#E8651A',
+            color: (carData.color as string | null) ?? '#ff5a1f',
           })
         }
       }
@@ -180,7 +180,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
 
     const initials = `${profile.firstName?.[0] ?? ''}${profile.lastName?.[0] ?? ''}`.toUpperCase() || '?'
     return (
-      <div className="w-9 h-9 rounded-full bg-[#E8651A] flex items-center justify-center font-black text-sm text-black flex-shrink-0">
+      <div className="w-9 h-9 rounded-full bg-[#ff5a1f] flex items-center justify-center font-black text-sm text-black flex-shrink-0">
         {initials}
       </div>
     )
@@ -299,7 +299,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
               {isTrackAdmin && (
                 <a
                   href="/dashboard"
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A] text-white hover:bg-[#c0312a] transition-colors"
+                  className="hidden sm:flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#ff5a1f] text-white hover:bg-[#c0312a] transition-colors"
                 >
                   Dashboard →
                 </a>
@@ -359,7 +359,7 @@ export function PublicNavbar({ currentPage }: PublicNavbarProps) {
           <a href="/drivers" className="block text-sm text-zinc-300 hover:text-white transition-colors py-1">Drivers</a>
           <a href="/results" className="block text-sm text-zinc-300 hover:text-white transition-colors py-1">Results</a>
           {isTrackAdmin && (
-            <a href="/dashboard" className="block text-sm font-bold text-[#E8651A] py-1">Dashboard →</a>
+            <a href="/dashboard" className="block text-sm font-bold text-[#ff5a1f] py-1">Dashboard →</a>
           )}
           {!profile && (
             <a href="/login" className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">Sign In</a>

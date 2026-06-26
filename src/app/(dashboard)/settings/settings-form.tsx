@@ -43,7 +43,7 @@ export function SettingsForm({ tenant, config }: Props) {
   const [pending, startTransition] = useTransition()
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [color, setColor] = useState(tenant.primary_color ?? '#E8651A')
+  const [color, setColor] = useState(tenant.primary_color ?? '#ff5a1f')
   const formRef = useRef<HTMLFormElement>(null)
 
   function handleSubmit(e: React.FormEvent) {
@@ -77,7 +77,7 @@ export function SettingsForm({ tenant, config }: Props) {
             type="text"
             defaultValue={tenant.name}
             required
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function SettingsForm({ tenant, config }: Props) {
               name="city"
               type="text"
               defaultValue={tenant.city ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
             />
           </div>
           <div>
@@ -97,7 +97,7 @@ export function SettingsForm({ tenant, config }: Props) {
               name="state"
               type="text"
               defaultValue={tenant.state ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
             />
           </div>
         </div>
@@ -109,7 +109,7 @@ export function SettingsForm({ tenant, config }: Props) {
             rows={3}
             defaultValue={tenant.description ?? ''}
             placeholder="About your track — shown on your public fan page..."
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] resize-none"
           />
         </div>
 
@@ -121,7 +121,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="text"
               defaultValue={config.track_length_desc ?? ''}
               placeholder="e.g. 1/8 mile"
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="text"
               defaultValue={config.race_director ?? ''}
               placeholder="Name"
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
         </div>
@@ -143,7 +143,7 @@ export function SettingsForm({ tenant, config }: Props) {
               name="phone"
               type="tel"
               defaultValue={tenant.phone ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
             />
           </div>
           <div>
@@ -152,7 +152,7 @@ export function SettingsForm({ tenant, config }: Props) {
               name="email"
               type="email"
               defaultValue={tenant.email ?? ''}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
             />
           </div>
         </div>
@@ -164,7 +164,7 @@ export function SettingsForm({ tenant, config }: Props) {
             type="url"
             defaultValue={tenant.website ?? ''}
             placeholder="https://yourtrack.com"
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
           />
         </div>
       </div>
@@ -191,8 +191,8 @@ export function SettingsForm({ tenant, config }: Props) {
                   const v = e.target.value
                   if (/^#[0-9a-fA-F]{0,6}$/.test(v)) setColor(v)
                 }}
-                className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
-                placeholder="#E8651A"
+                className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
+                placeholder="#ff5a1f"
               />
             </div>
             <p className="text-[10px] text-zinc-600 mt-1.5">Used on your public fan page and registration page.</p>
@@ -212,7 +212,7 @@ export function SettingsForm({ tenant, config }: Props) {
             type="url"
             defaultValue={tenant.logo_url ?? ''}
             placeholder="https://..."
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
           />
         </div>
       </div>
@@ -236,7 +236,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="url"
               defaultValue={(config.social?.facebook) ?? ''}
               placeholder="https://facebook.com/yourtrack"
-              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
 
@@ -251,7 +251,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="url"
               defaultValue={(config.social?.instagram) ?? ''}
               placeholder="https://instagram.com/yourtrack"
-              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
 
@@ -266,7 +266,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="url"
               defaultValue={(config.social?.youtube) ?? ''}
               placeholder="https://youtube.com/@yourtrack"
-              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="flex-1 rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
         </div>
@@ -286,7 +286,7 @@ export function SettingsForm({ tenant, config }: Props) {
             type="url"
             defaultValue={config.cover_photo_url ?? ''}
             placeholder="https://yourtrack.com/cover.jpg (2400×800 recommended)"
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
           />
         </div>
 
@@ -300,7 +300,7 @@ export function SettingsForm({ tenant, config }: Props) {
               placeholder="e.g. 1998"
               min="1900"
               max={new Date().getFullYear()}
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
           <div>
@@ -310,7 +310,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="url"
               defaultValue={config.directions_url ?? ''}
               placeholder="https://maps.google.com/..."
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
         </div>
@@ -324,7 +324,7 @@ export function SettingsForm({ tenant, config }: Props) {
               defaultValue={config.admission_general ?? ''}
               placeholder="15"
               min="0"
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
           <div>
@@ -335,7 +335,7 @@ export function SettingsForm({ tenant, config }: Props) {
               defaultValue={config.admission_pit ?? ''}
               placeholder="30"
               min="0"
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
             />
           </div>
         </div>
@@ -347,7 +347,7 @@ export function SettingsForm({ tenant, config }: Props) {
             type="url"
             defaultValue={config.youtube_embed_url ?? ''}
             placeholder="https://www.youtube.com/watch?v=..."
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
           />
           <p className="text-[10px] text-zinc-600 mt-1.5">Paste a YouTube watch URL or embed URL. Shown as a video player on your fan page.</p>
         </div>
@@ -360,7 +360,7 @@ export function SettingsForm({ tenant, config }: Props) {
               rows={2}
               defaultValue={config.announcement_text ?? ''}
               placeholder="Rainout notice, special event, rule change, registration open..."
-              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#E8651A] resize-none"
+              className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] resize-none"
             />
           </div>
           <label className="flex items-center gap-3 cursor-pointer">
@@ -368,7 +368,7 @@ export function SettingsForm({ tenant, config }: Props) {
               type="checkbox"
               name="announcement_active"
               defaultChecked={config.announcement_active}
-              className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-[#E8651A] focus:ring-[#E8651A]"
+              className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-[#ff5a1f] focus:ring-[#ff5a1f]"
             />
             <span className="text-sm text-zinc-300">Show announcement banner on fan page</span>
           </label>
@@ -384,14 +384,14 @@ export function SettingsForm({ tenant, config }: Props) {
         <div>
           <label className="block text-sm font-medium text-zinc-300 mb-1.5">
             LapMonitor Track ID
-            <a href="https://lapmonitor.live" target="_blank" rel="noopener noreferrer" className="ml-2 text-xs text-[#E8651A] hover:text-green-400 transition-colors">lapmonitor.live ↗</a>
+            <a href="https://lapmonitor.live" target="_blank" rel="noopener noreferrer" className="ml-2 text-xs text-[#ff5a1f] hover:text-green-400 transition-colors">lapmonitor.live ↗</a>
           </label>
           <input
             name="lapmonitor_track_id"
             type="text"
             defaultValue={config.lapmonitor_track_id ?? ''}
             placeholder="e.g. 199025113"
-            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600 font-mono"
+            className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600 font-mono"
           />
           <p className="text-[10px] text-zinc-600 mt-1.5">Your track ID from the LapMonitor portal. Enables live lap time ingestion during race night.</p>
         </div>
@@ -415,7 +415,7 @@ export function SettingsForm({ tenant, config }: Props) {
           type="submit"
           disabled={pending}
           className="rounded-xl text-white font-bold px-6 py-3 text-sm transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-          style={{ background: '#E8651A' }}
+          style={{ background: '#ff5a1f' }}
         >
           {pending ? (
             <>

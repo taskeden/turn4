@@ -52,7 +52,7 @@ export type MemberRow = {
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    completed: 'text-[#E8651A] bg-[#E8651A]/10 border-[#E8651A]/20',
+    completed: 'text-[#ff5a1f] bg-[#ff5a1f]/10 border-[#ff5a1f]/20',
     scheduled: 'text-blue-400 bg-blue-400/10 border-blue-400/20',
     cancelled: 'text-red-400 bg-red-400/10 border-red-400/20',
     in_progress: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
@@ -139,7 +139,7 @@ export default async function TrackDetailPage({
     name: profileMap.get(m.profile_id as string)?.name ?? '',
   }))
 
-  const accentColor = typedTrack.primary_color ?? '#E8651A'
+  const accentColor = typedTrack.primary_color ?? '#ff5a1f'
   const location = [typedTrack.city, typedTrack.state].filter(Boolean).join(', ')
 
   return (
@@ -166,8 +166,8 @@ export default async function TrackDetailPage({
             {location && <p className="text-zinc-500 text-sm mt-1">{location}</p>}
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               {typedTrack.is_active ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E8651A] bg-[#E8651A]/10 border border-[#E8651A]/20 px-2 py-0.5 rounded">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff5a1f] bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 px-2 py-0.5 rounded">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f]" />
                   Active
                 </span>
               ) : (
@@ -259,7 +259,7 @@ export default async function TrackDetailPage({
               <span className="text-xs font-bold text-zinc-600 uppercase tracking-wider flex-shrink-0 w-20">Status</span>
               <span className="text-sm">
                 {typedTrack.is_active ? (
-                  <span className="text-[#E8651A] font-semibold">Active</span>
+                  <span className="text-[#ff5a1f] font-semibold">Active</span>
                 ) : (
                   <span className="text-zinc-500 font-semibold">Inactive</span>
                 )}
@@ -347,7 +347,7 @@ export default async function TrackDetailPage({
                       </span>
                     </td>
                     <td className="px-6 py-3 text-right">
-                      <span className={`text-sm font-bold tabular-nums ${(row.wins ?? 0) > 0 ? 'text-[#E8651A]' : 'text-zinc-600'}`}>
+                      <span className={`text-sm font-bold tabular-nums ${(row.wins ?? 0) > 0 ? 'text-[#ff5a1f]' : 'text-zinc-600'}`}>
                         {row.wins ?? 0}
                       </span>
                     </td>

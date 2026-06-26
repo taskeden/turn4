@@ -88,10 +88,10 @@ export default function NavSearch() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search tracks, drivers..."
-              className="w-52 sm:w-64 bg-zinc-900 border border-zinc-700 focus:border-[#E8651A] rounded-lg pl-3 pr-8 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
+              className="w-52 sm:w-64 bg-zinc-900 border border-zinc-700 focus:border-[#ff5a1f] rounded-lg pl-3 pr-8 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
             />
             {loading && (
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 border border-zinc-600 border-t-[#E8651A] rounded-full animate-spin" />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 border border-zinc-600 border-t-[#ff5a1f] rounded-full animate-spin" />
             )}
           </div>
           <button onClick={() => { setOpen(false); setQuery('') }} className="text-zinc-500 hover:text-white transition-colors flex-shrink-0">
@@ -126,8 +126,8 @@ export default function NavSearch() {
                   onClick={() => navigate(`/${track.slug}`)}
                   className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-800 transition-colors text-left"
                 >
-                  <div className="w-6 h-6 rounded-md bg-[#E8651A]/10 border border-[#E8651A]/20 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-3 h-3 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <div className="w-6 h-6 rounded-md bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-3 h-3 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <circle cx="12" cy="12" r="3" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
                     </svg>

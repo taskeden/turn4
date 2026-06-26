@@ -40,7 +40,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={copy}
-      className="text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-400 hover:border-[#E8651A] hover:text-[#E8651A] transition-colors flex items-center gap-1.5 flex-shrink-0"
+      className="text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-400 hover:border-[#ff5a1f] hover:text-[#ff5a1f] transition-colors flex items-center gap-1.5 flex-shrink-0"
     >
       {copied ? (
         <>
@@ -85,7 +85,7 @@ export function EmbedSection({ slug }: { slug: string }) {
                 href={src}
                 target="_blank"
                 rel="noopener"
-                className="text-xs text-zinc-500 hover:text-[#E8651A] transition-colors flex-shrink-0"
+                className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors flex-shrink-0"
               >
                 Preview ↗
               </a>

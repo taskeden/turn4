@@ -60,7 +60,7 @@ export default async function AdminFinancialsPage() {
         ].map((s) => (
           <div key={s.label} className="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
             <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-3">{s.label}</p>
-            <p className="text-3xl font-black text-[#E8651A] tabular-nums mb-1">{s.value}</p>
+            <p className="text-3xl font-black text-[#ff5a1f] tabular-nums mb-1">{s.value}</p>
             <p className="text-xs text-zinc-600">{s.sub}</p>
           </div>
         ))}
@@ -79,7 +79,7 @@ export default async function AdminFinancialsPage() {
               </div>
               <p className="text-2xl font-black text-white tabular-nums">{planCounts[plan] ?? 0}</p>
               <p className="text-xs text-zinc-600 mt-1">tracks</p>
-              <p className="text-sm font-semibold text-[#E8651A] mt-2">
+              <p className="text-sm font-semibold text-[#ff5a1f] mt-2">
                 ${((planCounts[plan] ?? 0) * PLAN_PRICING[plan]).toLocaleString()}/mo
               </p>
             </div>
@@ -108,8 +108,8 @@ export default async function AdminFinancialsPage() {
                   <tr key={t.id} className="hover:bg-zinc-800/30 transition-colors">
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: t.primary_color ?? '#E8651A' }} />
-                        <a href={`/admin/tracks/${t.id}`} className="text-sm font-semibold text-white hover:text-[#E8651A] transition-colors">
+                        <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: t.primary_color ?? '#ff5a1f' }} />
+                        <a href={`/admin/tracks/${t.id}`} className="text-sm font-semibold text-white hover:text-[#ff5a1f] transition-colors">
                           {t.name}
                         </a>
                       </div>
@@ -125,7 +125,7 @@ export default async function AdminFinancialsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <span className={`text-sm font-bold tabular-nums ${monthly > 0 ? 'text-[#E8651A]' : 'text-zinc-700'}`}>
+                      <span className={`text-sm font-bold tabular-nums ${monthly > 0 ? 'text-[#ff5a1f]' : 'text-zinc-700'}`}>
                         {monthly > 0 ? `$${monthly}/mo` : '—'}
                       </span>
                     </td>

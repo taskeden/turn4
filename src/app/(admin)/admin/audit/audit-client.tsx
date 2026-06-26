@@ -41,7 +41,7 @@ function AuditEntry({ log }: { log: AuditRow }) {
         </span>
 
         {/* Action */}
-        <span className="text-xs font-bold text-[#E8651A] font-mono flex-shrink-0">{log.action}</span>
+        <span className="text-xs font-bold text-[#ff5a1f] font-mono flex-shrink-0">{log.action}</span>
 
         {/* Target */}
         <span className="text-xs text-zinc-500 flex-1 truncate">

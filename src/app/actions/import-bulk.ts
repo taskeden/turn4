@@ -616,7 +616,7 @@ export async function commitResultsImport(
           position: pos,
           driver_name: `${dRow.first_name} ${dRow.last_name}`,
           car_number: car?.car_number ?? '?',
-          car_color: car?.color ?? '#E8651A',
+          car_color: car?.color ?? '#ff5a1f',
         })
       }
     }

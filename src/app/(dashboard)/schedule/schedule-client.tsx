@@ -369,7 +369,7 @@ export function ScheduleClient({ events, classes }: Props) {
             <button
               onClick={() => setCreateTab('one_night')}
               className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-widest transition-colors ${
-                createTab === 'one_night' ? 'text-[#E8651A] border-b-2 border-[#E8651A]' : 'text-zinc-500 hover:text-zinc-300'
+                createTab === 'one_night' ? 'text-[#ff5a1f] border-b-2 border-[#ff5a1f]' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               One Night
@@ -377,7 +377,7 @@ export function ScheduleClient({ events, classes }: Props) {
             <button
               onClick={() => setCreateTab('season')}
               className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-widest transition-colors ${
-                createTab === 'season' ? 'text-[#E8651A] border-b-2 border-[#E8651A]' : 'text-zinc-500 hover:text-zinc-300'
+                createTab === 'season' ? 'text-[#ff5a1f] border-b-2 border-[#ff5a1f]' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               Season Generator
@@ -396,7 +396,7 @@ export function ScheduleClient({ events, classes }: Props) {
                     value={oneForm.name}
                     onChange={e => setOneForm(f => ({ ...f, name: e.target.value }))}
                     placeholder="e.g. Friday Night Showdown"
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#ff5a1f]/50"
                   />
                 </div>
                 <div>
@@ -405,7 +405,7 @@ export function ScheduleClient({ events, classes }: Props) {
                     type="date"
                     value={oneForm.eventDate}
                     onChange={e => setOneForm(f => ({ ...f, eventDate: e.target.value }))}
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -415,7 +415,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="time"
                       value={oneForm.gatesOpenAt}
                       onChange={e => setOneForm(f => ({ ...f, gatesOpenAt: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                   <div>
@@ -424,7 +424,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="time"
                       value={oneForm.raceStartAt}
                       onChange={e => setOneForm(f => ({ ...f, raceStartAt: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                 </div>
@@ -443,7 +443,7 @@ export function ScheduleClient({ events, classes }: Props) {
                             onClick={() => toggleClass(cls.id, oneForm.classIds, ids => setOneForm(f => ({ ...f, classIds: ids })))}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                               selected
-                                ? 'border-[#E8651A] text-[#E8651A] bg-[#E8651A]/10'
+                                ? 'border-[#ff5a1f] text-[#ff5a1f] bg-[#ff5a1f]/10'
                                 : 'border-white/[0.08] text-zinc-500 hover:text-zinc-300 hover:border-white/20'
                             }`}
                           >
@@ -461,14 +461,14 @@ export function ScheduleClient({ events, classes }: Props) {
                     onChange={e => setOneForm(f => ({ ...f, notes: e.target.value }))}
                     rows={2}
                     placeholder="Rain date, special info..."
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/50 resize-none"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#ff5a1f]/50 resize-none"
                   />
                 </div>
                 {oneError && <p className="text-xs text-red-400">{oneError}</p>}
                 <button
                   onClick={submitOneNight}
                   disabled={onePending}
-                  className="w-full py-3 rounded-xl text-sm font-black bg-[#E8651A] hover:bg-[#c0521a] text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                  className="w-full py-3 rounded-xl text-sm font-black bg-[#ff5a1f] hover:bg-[#c0521a] text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                 >
                   {onePending ? 'Scheduling…' : 'Schedule Race Night →'}
                 </button>
@@ -483,7 +483,7 @@ export function ScheduleClient({ events, classes }: Props) {
                   <select
                     value={seasonForm.dayOfWeek}
                     onChange={e => setSeasonForm(f => ({ ...f, dayOfWeek: e.target.value }))}
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                   >
                     {DAY_NAMES.map((day, i) => (
                       <option key={i} value={i}>{day}</option>
@@ -497,7 +497,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="date"
                       value={seasonForm.startDate}
                       onChange={e => setSeasonForm(f => ({ ...f, startDate: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                   <div>
@@ -506,7 +506,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="date"
                       value={seasonForm.endDate}
                       onChange={e => setSeasonForm(f => ({ ...f, endDate: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                 </div>
@@ -517,7 +517,7 @@ export function ScheduleClient({ events, classes }: Props) {
                     value={seasonForm.eventNameTemplate}
                     onChange={e => setSeasonForm(f => ({ ...f, eventNameTemplate: e.target.value }))}
                     placeholder="Race Night"
-                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#E8651A]/50"
+                    className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#ff5a1f]/50"
                   />
                   <p className="text-[10px] text-zinc-600 mt-1">Will become "Race Night — Jun 14", etc.</p>
                 </div>
@@ -528,7 +528,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="time"
                       value={seasonForm.gatesOpenTime}
                       onChange={e => setSeasonForm(f => ({ ...f, gatesOpenTime: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                   <div>
@@ -537,7 +537,7 @@ export function ScheduleClient({ events, classes }: Props) {
                       type="time"
                       value={seasonForm.raceStartTime}
                       onChange={e => setSeasonForm(f => ({ ...f, raceStartTime: e.target.value }))}
-                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E8651A]/50"
+                      className="w-full bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f]/50"
                     />
                   </div>
                 </div>
@@ -556,7 +556,7 @@ export function ScheduleClient({ events, classes }: Props) {
                             onClick={() => toggleClass(cls.id, seasonForm.classIds, ids => setSeasonForm(f => ({ ...f, classIds: ids })))}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                               selected
-                                ? 'border-[#E8651A] text-[#E8651A] bg-[#E8651A]/10'
+                                ? 'border-[#ff5a1f] text-[#ff5a1f] bg-[#ff5a1f]/10'
                                 : 'border-white/[0.08] text-zinc-500 hover:text-zinc-300 hover:border-white/20'
                             }`}
                           >
@@ -574,7 +574,7 @@ export function ScheduleClient({ events, classes }: Props) {
                 <button
                   onClick={submitSeason}
                   disabled={seasonPending}
-                  className="w-full py-3 rounded-xl text-sm font-black bg-[#E8651A] hover:bg-[#c0521a] text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                  className="w-full py-3 rounded-xl text-sm font-black bg-[#ff5a1f] hover:bg-[#c0521a] text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                 >
                   {seasonPending ? 'Generating…' : 'Generate Season →'}
                 </button>
@@ -608,7 +608,7 @@ function EventCard({ event, todayStr, onPostpone, onCancel, actionPending }: Eve
     event.event_date.slice(0, 10) >= todayStr
 
   return (
-    <div className={`flex items-start px-5 py-4 gap-4 group ${isToday ? 'bg-[#E8651A]/[0.04]' : ''}`}>
+    <div className={`flex items-start px-5 py-4 gap-4 group ${isToday ? 'bg-[#ff5a1f]/[0.04]' : ''}`}>
       {/* Date */}
       <div className="text-center w-10 flex-shrink-0">
         <div className="text-[9px] font-black text-zinc-600 uppercase">{weekday}</div>
@@ -621,7 +621,7 @@ function EventCard({ event, todayStr, onPostpone, onCancel, actionPending }: Eve
         <div className="flex items-center gap-2 flex-wrap mb-1">
           <span className="text-sm font-bold text-white truncate">{event.name}</span>
           {isToday && (
-            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#E8651A]/20 text-[#E8651A] uppercase tracking-wide">
+            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#ff5a1f]/20 text-[#ff5a1f] uppercase tracking-wide">
               Tonight
             </span>
           )}
@@ -664,7 +664,7 @@ function EventCard({ event, todayStr, onPostpone, onCancel, actionPending }: Eve
         {isRaceNightReady && (
           <a
             href={`/race-night/${event.id}`}
-            className="text-[10px] font-black px-2.5 py-1.5 rounded-lg bg-[#E8651A] text-white hover:bg-[#c0521a] transition-colors uppercase tracking-wide whitespace-nowrap"
+            className="text-[10px] font-black px-2.5 py-1.5 rounded-lg bg-[#ff5a1f] text-white hover:bg-[#c0521a] transition-colors uppercase tracking-wide whitespace-nowrap"
           >
             Race Night →
           </a>

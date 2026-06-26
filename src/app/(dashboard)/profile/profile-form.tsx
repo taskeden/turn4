@@ -50,8 +50,8 @@ export function ProfileForm({ userId, userEmail, driver, car, claimCandidates }:
   const [state, setState] = useState(driver?.state ?? '')
   const [bio, setBio] = useState(driver?.bio ?? '')
   const [avatarUrl, setAvatarUrl] = useState(driver?.avatar_url ?? '')
-  const [color, setColor] = useState(car?.color ?? '#E8651A')
-  const [hexInput, setHexInput] = useState(car?.color ?? '#E8651A')
+  const [color, setColor] = useState(car?.color ?? '#ff5a1f')
+  const [hexInput, setHexInput] = useState(car?.color ?? '#ff5a1f')
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [savePending, startSave] = useTransition()
@@ -270,7 +270,7 @@ export function ProfileForm({ userId, userEmail, driver, car, claimCandidates }:
               value={hexInput}
               onChange={e => syncHex(e.target.value)}
               maxLength={7}
-              placeholder="#E8651A"
+              placeholder="#ff5a1f"
               className="w-28 bg-zinc-800 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-white/[0.2]"
             />
             <div

@@ -36,7 +36,7 @@ export async function sendRegistrationConfirmation({
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#1A1A1A;font-family:system-ui,-apple-system,sans-serif;">
   <div style="max-width:520px;margin:0 auto;padding:32px 16px;">
-    <div style="background:#E8651A;border-radius:12px 12px 0 0;padding:24px;text-align:center;">
+    <div style="background:#ff5a1f;border-radius:12px 12px 0 0;padding:24px;text-align:center;">
       <div style="font-size:11px;font-weight:900;letter-spacing:0.18em;color:rgba(255,255,255,0.7);text-transform:uppercase;margin-bottom:4px;">TURN4</div>
       <div style="font-size:22px;font-weight:900;color:#fff;line-height:1.1;">You&apos;re Registered!</div>
     </div>
@@ -61,20 +61,20 @@ export async function sendRegistrationConfirmation({
           </tr>
           <tr>
             <td style="padding:6px 0;color:#888;font-size:13px;">Entry fee</td>
-            <td style="padding:6px 0;color:#E8651A;font-size:13px;font-weight:700;">${feeText} — paid at the gate</td>
+            <td style="padding:6px 0;color:#ff5a1f;font-size:13px;font-weight:700;">${feeText} — paid at the gate</td>
           </tr>
         </table>
       </div>
 
-      <div style="background:#E8651A18;border:1px solid #E8651A33;border-radius:8px;padding:14px;margin-bottom:24px;">
+      <div style="background:#ff5a1f18;border:1px solid #ff5a1f33;border-radius:8px;padding:14px;margin-bottom:24px;">
         <p style="margin:0;font-size:13px;color:#D4D4D4;line-height:1.5;">
-          <strong style="color:#E8651A;">Status: Pending</strong><br>
+          <strong style="color:#ff5a1f;">Status: Pending</strong><br>
           Check in at the pit gate when you arrive. Your entry fee will be collected at that time.
         </p>
       </div>
 
       <div style="text-align:center;">
-        <a href="${profileUrl}" style="display:inline-block;background:#E8651A;color:#fff;font-weight:900;font-size:13px;text-decoration:none;padding:12px 28px;border-radius:8px;letter-spacing:0.05em;">
+        <a href="${profileUrl}" style="display:inline-block;background:#ff5a1f;color:#fff;font-weight:900;font-size:13px;text-decoration:none;padding:12px 28px;border-radius:8px;letter-spacing:0.05em;">
           View Track Page →
         </a>
       </div>
@@ -126,7 +126,7 @@ export async function sendNewRegistrationAlert({
 <body style="margin:0;padding:0;background:#1A1A1A;font-family:system-ui,-apple-system,sans-serif;">
   <div style="max-width:480px;margin:0 auto;padding:32px 16px;">
     <div style="background:#242424;border-radius:12px;padding:24px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;color:#E8651A;text-transform:uppercase;margin-bottom:8px;">New Registration</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;color:#ff5a1f;text-transform:uppercase;margin-bottom:8px;">New Registration</div>
       <h2 style="margin:0 0 16px;color:#fff;font-size:18px;">${eventName}</h2>
       <table style="width:100%;border-collapse:collapse;">
         <tr>
@@ -210,8 +210,8 @@ export async function sendResultsPosted({
   }
 
   const myResultHtml = driverPosition != null ? `
-    <div style="background:#E8651A18;border:1px solid #E8651A33;border-radius:10px;padding:16px;margin-bottom:20px;">
-      <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#E8651A;">Your Result</p>
+    <div style="background:#ff5a1f18;border:1px solid #ff5a1f33;border-radius:10px;padding:16px;margin-bottom:20px;">
+      <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#ff5a1f;">Your Result</p>
       <p style="margin:0;font-size:22px;font-weight:900;color:#fff;">${posLabel(driverPosition)}</p>
       ${driverClass ? `<p style="margin:4px 0 0;font-size:13px;color:#888;">${driverClass}</p>` : ''}
     </div>` : ''
@@ -232,8 +232,8 @@ export async function sendResultsPosted({
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#1A1A1A;font-family:system-ui,-apple-system,sans-serif;">
   <div style="max-width:520px;margin:0 auto;padding:32px 16px;">
-    <div style="background:#111;border-bottom:3px solid #E8651A;border-radius:12px 12px 0 0;padding:24px;text-align:center;">
-      <div style="font-size:11px;font-weight:900;letter-spacing:0.18em;color:#E8651A;text-transform:uppercase;margin-bottom:6px;">TURN4 · ${trackName}</div>
+    <div style="background:#111;border-bottom:3px solid #ff5a1f;border-radius:12px 12px 0 0;padding:24px;text-align:center;">
+      <div style="font-size:11px;font-weight:900;letter-spacing:0.18em;color:#ff5a1f;text-transform:uppercase;margin-bottom:6px;">TURN4 · ${trackName}</div>
       <div style="font-size:24px;font-weight:900;color:#fff;line-height:1.1;">Official Results</div>
       <div style="font-size:14px;color:#888;margin-top:6px;">${eventName}${dateText ? ` &middot; ${dateText}` : ''}</div>
     </div>
@@ -254,7 +254,7 @@ export async function sendResultsPosted({
       </div>` : ''}
 
       <div style="text-align:center;">
-        <a href="${resultsUrl}" style="display:inline-block;background:#E8651A;color:#fff;font-weight:900;font-size:14px;text-decoration:none;padding:14px 32px;border-radius:8px;letter-spacing:0.04em;">
+        <a href="${resultsUrl}" style="display:inline-block;background:#ff5a1f;color:#fff;font-weight:900;font-size:14px;text-decoration:none;padding:14px 32px;border-radius:8px;letter-spacing:0.04em;">
           View Full Results →
         </a>
       </div>
@@ -301,13 +301,13 @@ export async function sendCustomNotification({
 <body style="margin:0;padding:0;background:#1A1A1A;font-family:system-ui,-apple-system,sans-serif;">
   <div style="max-width:520px;margin:0 auto;padding:32px 16px;">
     <div style="background:#242424;border-radius:12px;padding:28px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;color:#E8651A;text-transform:uppercase;margin-bottom:6px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;color:#ff5a1f;text-transform:uppercase;margin-bottom:6px;">
         ${trackName}
       </div>
       <h2 style="margin:0 0 16px;color:#fff;font-size:20px;font-weight:900;">${eventName}</h2>
       <p style="margin:0 0 24px;color:#D4D4D4;font-size:15px;line-height:1.6;">${message}</p>
       <div style="text-align:center;">
-        <a href="${trackUrl}" style="display:inline-block;background:#E8651A;color:#fff;font-weight:900;font-size:13px;text-decoration:none;padding:12px 28px;border-radius:8px;">
+        <a href="${trackUrl}" style="display:inline-block;background:#ff5a1f;color:#fff;font-weight:900;font-size:13px;text-decoration:none;padding:12px 28px;border-radius:8px;">
           Visit Track Page →
         </a>
       </div>

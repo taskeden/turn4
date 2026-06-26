@@ -99,7 +99,7 @@ function UserActions({
                     disabled={cantModify && r !== user.role}
                     className={`w-full text-left text-xs px-2 py-1.5 rounded transition-colors ${
                       user.role === r
-                        ? 'text-[#E8651A] bg-[#E8651A]/10 cursor-default'
+                        ? 'text-[#ff5a1f] bg-[#ff5a1f]/10 cursor-default'
                         : cantModify
                         ? 'text-zinc-700 cursor-not-allowed'
                         : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
@@ -252,7 +252,7 @@ export function UsersTable({
               key={role}
               onClick={() => setRoleFilter(roleFilter === role ? 'all' : role)}
               className={`bg-zinc-900 border rounded-xl p-4 text-left transition-all ${
-                roleFilter === role ? 'border-[#E8651A]/40 bg-[#E8651A]/5' : 'border-zinc-800 hover:border-zinc-700'
+                roleFilter === role ? 'border-[#ff5a1f]/40 bg-[#ff5a1f]/5' : 'border-zinc-800 hover:border-zinc-700'
               }`}
             >
               <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1.5">{ROLE_LABELS[role]}</p>
@@ -429,7 +429,7 @@ export function UsersTable({
               <button
                 onClick={handleRoleConfirm}
                 disabled={actionPending}
-                className="flex-1 py-2.5 text-sm font-black text-white bg-[#E8651A] hover:brightness-110 rounded-lg transition-all disabled:opacity-50"
+                className="flex-1 py-2.5 text-sm font-black text-white bg-[#ff5a1f] hover:brightness-110 rounded-lg transition-all disabled:opacity-50"
               >
                 {actionPending ? 'Changing…' : 'Confirm'}
               </button>

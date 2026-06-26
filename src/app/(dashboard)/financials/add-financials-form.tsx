@@ -59,7 +59,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-xl bg-[#E8651A] hover:brightness-110 text-white font-bold px-4 py-2.5 text-sm transition-all"
+        className="flex items-center gap-2 rounded-xl bg-[#ff5a1f] hover:brightness-110 text-white font-bold px-4 py-2.5 text-sm transition-all"
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -91,7 +91,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     setSelectedEvent(ev ?? null)
                   }}
                   value={selectedEvent?.id ?? ''}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A]"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f]"
                 >
                   {events.map(ev => (
                     <option key={ev.id} value={ev.id}>
@@ -111,7 +111,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     min="0"
                     defaultValue={existing?.entry_revenue ?? ''}
                     placeholder="0.00"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
                 <div>
@@ -123,7 +123,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     min="0"
                     defaultValue={existing?.gate_revenue ?? ''}
                     placeholder="0.00"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
                 <div>
@@ -135,7 +135,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     min="0"
                     defaultValue={existing?.total_purse ?? ''}
                     placeholder="0.00"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
                 <div>
@@ -147,7 +147,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     min="0"
                     defaultValue={existing?.total_expenses ?? ''}
                     placeholder="0.00"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
                 <div>
@@ -159,7 +159,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     min="0"
                     defaultValue={existing?.other_revenue ?? ''}
                     placeholder="0.00"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
                 <div>
@@ -169,7 +169,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                     type="number"
                     min="0"
                     placeholder="# of spectators"
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                   />
                 </div>
               </div>
@@ -181,7 +181,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                   type="text"
                   defaultValue={existing?.notes ?? ''}
                   placeholder="Optional notes..."
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#E8651A] placeholder:text-zinc-600"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ff5a1f] placeholder:text-zinc-600"
                 />
               </div>
 
@@ -192,7 +192,7 @@ export function AddFinancialsButton({ events, existingByEvent }: Props) {
                 <button
                   type="submit"
                   disabled={pending || !selectedEvent}
-                  className="flex-1 bg-[#E8651A] hover:brightness-110 text-white font-bold py-3 rounded-xl text-sm transition-all disabled:opacity-50"
+                  className="flex-1 bg-[#ff5a1f] hover:brightness-110 text-white font-bold py-3 rounded-xl text-sm transition-all disabled:opacity-50"
                 >
                   {pending ? 'Saving…' : existing ? 'Update' : 'Save Financials'}
                 </button>

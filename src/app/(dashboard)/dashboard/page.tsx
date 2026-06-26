@@ -179,7 +179,7 @@ export default async function DashboardPage() {
     for (const car of carsData ?? []) {
       if (car.driver_id) carByDriverId[car.driver_id as string] = {
         number: car.car_number as string,
-        color: (car.color as string | null) ?? '#E8651A',
+        color: (car.color as string | null) ?? '#ff5a1f',
       }
     }
   }
@@ -238,7 +238,7 @@ export default async function DashboardPage() {
           <a
             href="/race-night"
             className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black text-white transition-all hover:brightness-110"
-            style={{ background: 'linear-gradient(135deg, #E8651A 0%, #b82d24 100%)' }}
+            style={{ background: 'linear-gradient(135deg, #ff5a1f 0%, #b82d24 100%)' }}
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
@@ -286,7 +286,7 @@ export default async function DashboardPage() {
           </div>
           <a
             href={`/race-night/${nextEvent.id}`}
-            className="text-xs font-bold text-[#E8651A] hover:text-white transition-colors"
+            className="text-xs font-bold text-[#ff5a1f] hover:text-white transition-colors"
           >
             Set up →
           </a>
@@ -298,7 +298,7 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-black text-white mb-2">Welcome to Turn4, {tenantName}!</h2>
           <p className="text-zinc-400 text-sm mb-8">Let&apos;s get your first race night set up. Here&apos;s where to start:</p>
           <div className="grid gap-3 max-w-md">
-            <a href="/events/new" className="flex items-center gap-4 rounded-xl px-5 py-4 transition-opacity hover:opacity-90" style={{ background: '#E8651A' }}>
+            <a href="/events/new" className="flex items-center gap-4 rounded-xl px-5 py-4 transition-opacity hover:opacity-90" style={{ background: '#ff5a1f' }}>
               <span className="text-2xl">🏁</span>
               <div>
                 <p className="font-black text-black text-base">Create Your First Event</p>
@@ -358,14 +358,14 @@ export default async function DashboardPage() {
             <div className="lg:col-span-3 bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
               <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
                 <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Upcoming Events</h2>
-                <a href="/events" className="text-xs font-semibold text-[#E8651A] hover:text-red-400 transition-colors">
+                <a href="/events" className="text-xs font-semibold text-[#ff5a1f] hover:text-red-400 transition-colors">
                   All events →
                 </a>
               </div>
               {upcomingEvents.length === 0 ? (
                 <div className="px-6 py-12 text-center">
                   <p className="text-zinc-600 text-sm">No upcoming events scheduled.</p>
-                  <a href="/events/new" className="text-xs text-[#E8651A] hover:text-red-400 mt-2 inline-block transition-colors">
+                  <a href="/events/new" className="text-xs text-[#ff5a1f] hover:text-red-400 mt-2 inline-block transition-colors">
                     Schedule a race night →
                   </a>
                 </div>
@@ -416,7 +416,7 @@ export default async function DashboardPage() {
             <div className="lg:col-span-2 bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
               <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
                 <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Points Leaders</h2>
-                <a href="/points" className="text-xs font-semibold text-[#E8651A] hover:text-red-400 transition-colors">
+                <a href="/points" className="text-xs font-semibold text-[#ff5a1f] hover:text-red-400 transition-colors">
                   Full →
                 </a>
               </div>
@@ -434,7 +434,7 @@ export default async function DashboardPage() {
                       {s.carNumber && (
                         <span
                           className="inline-flex items-center justify-center min-w-[2rem] px-1.5 py-0.5 rounded text-xs font-black border flex-shrink-0"
-                          style={{ color: s.carColor ?? '#E8651A', borderColor: `${s.carColor ?? '#E8651A'}40`, background: `${s.carColor ?? '#E8651A'}12` }}
+                          style={{ color: s.carColor ?? '#ff5a1f', borderColor: `${s.carColor ?? '#ff5a1f'}40`, background: `${s.carColor ?? '#ff5a1f'}12` }}
                         >
                           {s.carNumber}
                         </span>
@@ -453,7 +453,7 @@ export default async function DashboardPage() {
             <div className="bg-zinc-900/50 border border-white/[0.06] rounded-2xl overflow-hidden">
               <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
                 <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Recent Results</h2>
-                <a href="/events" className="text-xs font-semibold text-[#E8651A] hover:text-red-400 transition-colors">
+                <a href="/events" className="text-xs font-semibold text-[#ff5a1f] hover:text-red-400 transition-colors">
                   All events →
                 </a>
               </div>

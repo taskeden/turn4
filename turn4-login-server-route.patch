@@ -1,0 +1,329 @@
+From 4748eafe5ab7b77ec6f17e76b5d0db64c30b4878 Mon Sep 17 00:00:00 2001
+From: nmckim3413 <2.80392314e+08+nmckim3413@users.noreply.github.com>
+Date: Fri, 19 Jun 2026 19:10:15 +0000
+Subject: [PATCH] fix(auth): route /login through server handler, unify with
+ admin login
+
+- /login/page.tsx now POSTs to /api/auth/login instead of authenticating
+  client-side. Removes the two fragile client-side profiles/tenant_memberships
+  reads that ran on the browser and frequently failed on mobile networks.
+- /api/auth/login resolves role + tenant server-side via the service-role
+  client (bypasses RLS), sets session cookies as httpOnly+secure, stamps
+  active_tenant_id, and returns the destination path for a single navigation.
+- Session cookies are now consistently httpOnly/secure (matches admin login).
+- Remove leftover temporary debug logging from saveClass/toggleClassStatus.
+- Convert login footer <a> tags to next/link.
+---
+ src/app/(auth)/login/page.tsx   | 98 +++++++--------------------------
+ src/app/actions/classes.ts      |  3 -
+ src/app/api/auth/login/route.ts | 91 ++++++++++++++++++++++++++----
+ 3 files changed, 101 insertions(+), 91 deletions(-)
+
+diff --git a/src/app/(auth)/login/page.tsx b/src/app/(auth)/login/page.tsx
+index 1519993..c916c5d 100644
+--- a/src/app/(auth)/login/page.tsx
++++ b/src/app/(auth)/login/page.tsx
+@@ -1,99 +1,45 @@
+ 'use client'
+ 
+ import { useState } from 'react'
+-import { createBrowserClient } from '@supabase/ssr'
++import Link from 'next/link'
+ 
+ export default function LoginPage() {
+-  const [email, setEmail] = useState('')
+-  const [password, setPassword] = useState('')
+   const [error, setError] = useState('')
+   const [loading, setLoading] = useState(false)
+ 
+-  async function handleLogin(e: React.FormEvent) {
++  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+     e.preventDefault()
+     setLoading(true)
+     setError('')
+ 
+-    const emailTrimmed = email.trim()
+-    const passwordTrimmed = password.trim()
++    const form = e.currentTarget
++    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim()
++    const password = (form.elements.namedItem('password') as HTMLInputElement).value.trim()
+ 
+-    if (!emailTrimmed || !passwordTrimmed) {
++    if (!email || !password) {
+       setError('Please enter your email and password.')
+       setLoading(false)
+       return
+     }
+ 
+-    const supabase = createBrowserClient(
+-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+-    )
+-
+     try {
+-      const { data, error: authError } = await supabase.auth.signInWithPassword({
+-        email: emailTrimmed,
+-        password: passwordTrimmed,
++      // Authenticate server-side. The route sets the session cookies (httpOnly +
++      // secure), resolves role/tenant via the service-role client, and returns
++      // the destination path. The browser then performs a single navigation.
++      const res = await fetch('/api/auth/login', {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({ email, password }),
+       })
+ 
+-      if (authError) {
+-        if (authError.message.toLowerCase().includes('email not confirmed')) {
+-          setError('Please confirm your email before signing in. Check your inbox for a confirmation link.')
+-        } else if (authError.message.toLowerCase().includes('invalid login credentials') || authError.message.toLowerCase().includes('invalid credentials')) {
+-          setError('Incorrect email or password. Please try again.')
+-        } else {
+-          setError(authError.message || 'Sign in failed. Please try again.')
+-        }
+-        return
+-      }
+-
+-      if (!data.user) {
+-        setError('Sign in failed. Please try again.')
+-        return
+-      }
+-
+-      const { data: profile } = await supabase
+-        .from('profiles')
+-        .select('role')
+-        .eq('id', data.user.id)
+-        .single()
+-
+-      if (profile?.role === 'track_admin' || profile?.role === 'staff') {
+-        const { data: membership } = await supabase
+-          .from('tenant_memberships')
+-          .select('tenant_id')
+-          .eq('profile_id', data.user.id)
+-          .maybeSingle()
+-
+-        if (membership?.tenant_id) {
+-          document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
+-        }
+-        window.location.assign('/dashboard')
+-        return
+-      }
+-
+-      if (profile?.role === 'super_admin' || profile?.role === 'admin') {
+-        window.location.assign('/admin')
+-        return
+-      }
+-
+-      if (profile?.role === 'driver') {
+-        window.location.assign('/my-profile')
+-        return
+-      }
+-
+-      // No role — check for any membership as fallback
+-      const { data: membership } = await supabase
+-        .from('tenant_memberships')
+-        .select('tenant_id')
+-        .eq('profile_id', data.user.id)
+-        .maybeSingle()
++      const data = (await res.json().catch(() => ({}))) as { error?: string; redirectTo?: string }
+ 
+-      if (membership?.tenant_id) {
+-        document.cookie = `active_tenant_id=${membership.tenant_id}; path=/; max-age=31536000; SameSite=Lax`
+-        window.location.assign('/dashboard')
++      if (!res.ok) {
++        setError(data.error ?? 'Sign in failed. Please try again.')
+         return
+       }
+ 
+-      window.location.assign('/')
++      window.location.assign(data.redirectTo ?? '/')
+     } catch {
+       setError('Network error — check your connection and try again.')
+     } finally {
+@@ -127,8 +73,6 @@ export default function LoginPage() {
+             name="email"
+             type="email"
+             autoComplete="email"
+-            value={email}
+-            onChange={e => setEmail(e.target.value)}
+             required
+             placeholder="Email address"
+             className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
+@@ -138,8 +82,6 @@ export default function LoginPage() {
+             name="password"
+             type="password"
+             autoComplete="current-password"
+-            value={password}
+-            onChange={e => setPassword(e.target.value)}
+             required
+             placeholder="Password"
+             className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#E8651A]"
+@@ -156,9 +98,9 @@ export default function LoginPage() {
+         </form>
+ 
+         <div className="mt-6 text-center space-y-2 text-sm text-zinc-500">
+-          <p>Track owner? <a href="/onboarding" className="text-[#E8651A]">Set up your track →</a></p>
+-          <p>Driver? <a href="/drivers/join" className="text-[#E8651A]">Create your profile →</a></p>
+-          <p>Admin? <a href="/admin/login" className="text-[#E8651A]">Admin login →</a></p>
++          <p>Track owner? <Link href="/onboarding" className="text-[#E8651A]">Set up your track →</Link></p>
++          <p>Driver? <Link href="/drivers/join" className="text-[#E8651A]">Create your profile →</Link></p>
++          <p>Admin? <Link href="/admin/login" className="text-[#E8651A]">Admin login →</Link></p>
+         </div>
+       </div>
+     </div>
+diff --git a/src/app/actions/classes.ts b/src/app/actions/classes.ts
+index 961d502..75f45e1 100644
+--- a/src/app/actions/classes.ts
++++ b/src/app/actions/classes.ts
+@@ -28,7 +28,6 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
+   }
+ 
+   if (id) {
+-    console.log('[saveClass] UPDATE payload:', JSON.stringify(payload))
+     const { error } = await supabase
+       .from('classes')
+       .update(payload as object)
+@@ -39,7 +38,6 @@ export async function saveClass(formData: FormData): Promise<{ error?: string; i
+       return { error: error.message }
+     }
+   } else {
+-    console.log('[saveClass] INSERT payload:', JSON.stringify(payload))
+     const { data, error } = await supabase
+       .from('classes')
+       .insert(payload as object)
+@@ -61,7 +59,6 @@ export async function toggleClassStatus(classId: string, isActive: boolean): Pro
+   const supabase = createAdminClient()
+   const tenantId = await getActiveTenantId()
+ 
+-  console.log('[toggleClassStatus] UPDATE payload:', JSON.stringify({ is_active: isActive }), 'classId:', classId)
+   const { error } = await supabase
+     .from('classes')
+     .update({ is_active: isActive } as object)
+diff --git a/src/app/api/auth/login/route.ts b/src/app/api/auth/login/route.ts
+index 4b4c1b1..23f21ab 100644
+--- a/src/app/api/auth/login/route.ts
++++ b/src/app/api/auth/login/route.ts
+@@ -1,18 +1,46 @@
+ import { createServerClient } from '@supabase/ssr'
++import { createAdminClient } from '@/lib/supabase/server'
+ import { NextRequest, NextResponse } from 'next/server'
+ 
+ // Route Handler for password login — gives us direct control over Set-Cookie
+ // headers on the response, bypassing the Next.js server-action redirect pattern
+ // which was not flushing cookies to the browser in production.
++//
++// This handler is the single source of truth for the main (driver / track_admin)
++// sign-in flow. It authenticates, persists the session cookies, resolves the
++// user's role + tenant entirely server-side (via the service-role admin client,
++// which bypasses RLS), and returns the destination path so the client only has
++// to perform a single navigation. This removes the fragile client-side
++// `profiles` / `tenant_memberships` reads that previously ran on the browser.
++
++function friendlyAuthError(message: string): string {
++  const m = message.toLowerCase()
++  if (m.includes('email not confirmed')) {
++    return 'Please confirm your email before signing in. Check your inbox for a confirmation link.'
++  }
++  if (m.includes('invalid login credentials') || m.includes('invalid credentials')) {
++    return 'Incorrect email or password. Please try again.'
++  }
++  return message || 'Sign in failed. Please try again.'
++}
++
+ export async function POST(request: NextRequest) {
+-  const { email, password } = await request.json() as { email: string; password: string }
++  let body: { email?: string; password?: string }
++  try {
++    body = (await request.json()) as { email?: string; password?: string }
++  } catch {
++    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
++  }
++
++  const email = body.email?.trim() ?? ''
++  const password = body.password?.trim() ?? ''
+ 
+   if (!email || !password) {
+-    return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 })
++    return NextResponse.json({ error: 'Please enter your email and password.' }, { status: 400 })
+   }
+ 
+   // Build the success response first so we can stamp cookies onto it inside setAll.
+-  const response = NextResponse.json({ ok: true })
++  const response = NextResponse.json({ ok: true, redirectTo: '/' })
+ 
+   const supabase = createServerClient(
+     process.env.NEXT_PUBLIC_SUPABASE_URL!,
+@@ -33,20 +61,63 @@ export async function POST(request: NextRequest) {
+               sameSite: 'lax',
+               path: '/',
+             })
+-            console.log('[api/auth/login] set cookie:', name)
+           })
+         },
+       },
+     }
+   )
+ 
+-  const { error } = await supabase.auth.signInWithPassword({ email, password })
++  const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password })
++
++  if (error || !authData.user) {
++    return NextResponse.json(
++      { error: error ? friendlyAuthError(error.message) : 'Sign in failed. Please try again.' },
++      { status: 401 }
++    )
++  }
++
++  // Resolve role + tenant server-side with the service-role client (bypasses RLS),
++  // so routing never depends on client-side reads succeeding over a flaky network.
++  const admin = createAdminClient()
++  const { data: profile } = await admin
++    .from('profiles')
++    .select('role')
++    .eq('id', authData.user.id)
++    .single()
++
++  const role = (profile?.role as string | undefined) ?? undefined
++
++  let redirectTo = '/'
+ 
+-  if (error) {
+-    console.log('[api/auth/login] signInWithPassword error:', error.message)
+-    return NextResponse.json({ error: error.message }, { status: 401 })
++  if (role === 'super_admin' || role === 'admin') {
++    redirectTo = '/admin'
++  } else if (role === 'driver') {
++    redirectTo = '/my-profile'
++  } else if (role === 'track_admin' || role === 'staff') {
++    redirectTo = '/dashboard'
++  }
++
++  // For track-side roles (or no role at all), resolve the active tenant and stamp
++  // the active_tenant_id cookie so the dashboard loads the right track immediately.
++  if (role !== 'super_admin' && role !== 'admin' && role !== 'driver') {
++    const { data: membership } = await admin
++      .from('tenant_memberships')
++      .select('tenant_id')
++      .eq('profile_id', authData.user.id)
++      .maybeSingle()
++
++    if (membership?.tenant_id) {
++      response.cookies.set('active_tenant_id', membership.tenant_id as string, {
++        path: '/',
++        maxAge: 31536000,
++        sameSite: 'lax',
++        secure: true,
++      })
++      // No explicit role but a membership exists → treat as track-side user.
++      if (!role) redirectTo = '/dashboard'
++    }
+   }
+ 
+-  console.log('[api/auth/login] sign-in success for:', email)
+-  return response
++  // Re-stamp the resolved redirect onto the response body.
++  return NextResponse.json({ ok: true, redirectTo }, { headers: response.headers })
+ }
+-- 
+2.43.0
+

@@ -121,7 +121,7 @@ function InlineEditForm({
             type="number"
             value={pos}
             onChange={e => setPos(e.target.value)}
-            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
             min={1}
           />
         </div>
@@ -131,7 +131,7 @@ function InlineEditForm({
             type="number"
             value={pts}
             onChange={e => setPts(e.target.value)}
-            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+            className="w-24 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
           />
         </div>
         <div className="flex items-center gap-2 pb-1">
@@ -140,7 +140,7 @@ function InlineEditForm({
             id={`official-${result.id}`}
             checked={isOfficial}
             onChange={e => setIsOfficial(e.target.checked)}
-            className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 accent-[#E8651A]"
+            className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 accent-[#ff5a1f]"
           />
           <label htmlFor={`official-${result.id}`} className="text-sm text-zinc-300">Official</label>
         </div>
@@ -150,7 +150,7 @@ function InlineEditForm({
           <button
             onClick={handleSave}
             disabled={isPending}
-            className="px-4 py-1.5 bg-[#E8651A] text-black text-xs font-black rounded hover:brightness-110 transition-all disabled:opacity-50"
+            className="px-4 py-1.5 bg-[#ff5a1f] text-black text-xs font-black rounded hover:brightness-110 transition-all disabled:opacity-50"
           >
             {isPending ? 'Saving…' : 'Save'}
           </button>
@@ -237,7 +237,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
               onClick={() => setRaceTypeFilter(opt.value)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 raceTypeFilter === opt.value
-                  ? 'bg-[#E8651A] text-black'
+                  ? 'bg-[#ff5a1f] text-black'
                   : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600'
               }`}
             >
@@ -335,7 +335,7 @@ export function ResultsTable({ results, totalResults, officialResults }: Results
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => setEditingId(result.id)}
-                        className="text-xs font-bold text-zinc-500 hover:text-[#E8651A] transition-colors px-2 py-1 rounded hover:bg-[#E8651A]/10"
+                        className="text-xs font-bold text-zinc-500 hover:text-[#ff5a1f] transition-colors px-2 py-1 rounded hover:bg-[#ff5a1f]/10"
                       >
                         Edit
                       </button>

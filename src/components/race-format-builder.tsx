@@ -21,7 +21,7 @@ const QUALIFYING_METHODS = [
 // Feature is always required — name/duration still editable
 const LOCKED_TYPES = new Set(['feature'])
 
-export function RaceFormatBuilder({ value, onChange, accentColor = '#E8651A' }: Props) {
+export function RaceFormatBuilder({ value, onChange, accentColor = '#ff5a1f' }: Props) {
   const dragIdx = useRef<number | null>(null)
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [showCustomForm, setShowCustomForm] = useState(false)
@@ -104,7 +104,7 @@ export function RaceFormatBuilder({ value, onChange, accentColor = '#E8651A' }: 
                 key={s.id}
                 onDragOver={e => handleDragOver(e, idx)}
                 onDrop={e => handleDrop(e, idx)}
-                className={`bg-zinc-900 border rounded-xl transition-all duration-100 ${isOver ? 'border-[#E8651A]/60 shadow-[0_0_0_1px_rgba(232,101,26,0.3)]' : 'border-white/[0.06]'}`}
+                className={`bg-zinc-900 border rounded-xl transition-all duration-100 ${isOver ? 'border-[#ff5a1f]/60 shadow-[0_0_0_1px_rgba(232,101,26,0.3)]' : 'border-white/[0.06]'}`}
               >
                 {/* Top row */}
                 <div className="flex items-center gap-2.5 px-3 py-3">

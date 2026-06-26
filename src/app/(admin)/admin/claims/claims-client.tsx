@@ -102,7 +102,7 @@ export function ClaimsClient({ claims }: { claims: ClaimRow[] }) {
     <div className="space-y-6">
       {pending.length > 0 && (
         <div>
-          <h2 className="text-xs font-bold text-[#E8651A] uppercase tracking-widest mb-3">
+          <h2 className="text-xs font-bold text-[#ff5a1f] uppercase tracking-widest mb-3">
             Pending ({pending.length})
           </h2>
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">

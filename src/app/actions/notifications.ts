@@ -75,7 +75,7 @@ export async function notifyEventDrivers(
 
   const { subject, headline, body } = buildMessage(type, eventName, eventDate, trackName, customMessage)
 
-  const html = buildHtml({ headline, body, trackName, eventName, subject, accentColor: '#E8651A' })
+  const html = buildHtml({ headline, body, trackName, eventName, subject, accentColor: '#ff5a1f' })
 
   let sent = 0
   const BATCH = 50

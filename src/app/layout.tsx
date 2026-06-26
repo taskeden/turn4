@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Inter } from "next/font/google";
+import { Anton, Oswald, Inter } from "next/font/google";
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
+// Manus brand fonts: Anton (display headlines), Oswald (labels/mono), Inter (body).
+const anton = Anton({
   weight: "400",
-  variable: "--font-bebas-neue",
+  variable: "--font-anton",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const oswald = Oswald({
+  weight: ["500", "600", "700"],
+  variable: "--font-oswald",
   subsets: ["latin"],
   display: "swap",
 });
@@ -36,9 +44,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${inter.variable} h-full antialiased`}
+      className={`${anton.variable} ${oswald.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-asphalt text-chalk">{children}</body>
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">{children}</body>
     </html>
   );
 }

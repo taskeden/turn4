@@ -22,7 +22,7 @@ export async function GET(
   } | null
 
   const trackName = (tenant?.name as string) ?? 'Turn4 Track'
-  const color = (tenant?.primary_color as string | null) ?? '#E8651A'
+  const color = (tenant?.primary_color as string | null) ?? '#ff5a1f'
   const location = tenant ? [tenant.city, tenant.state].filter(Boolean).join(', ') : ''
   const classes = ((classesRes.data ?? []) as { name: string }[]).map(c => c.name)
   const driverCount = driverCountRes.count ?? 0
@@ -48,10 +48,10 @@ export async function GET(
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '8px',
-              background: '#E8651A', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: '#ff5a1f', display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '13px', fontWeight: '900', color: '#000',
             }}>T4</div>
-            <span style={{ color: '#E8651A', fontSize: '14px', fontWeight: '900', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+            <span style={{ color: '#ff5a1f', fontSize: '14px', fontWeight: '900', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
               TURN4
             </span>
           </div>

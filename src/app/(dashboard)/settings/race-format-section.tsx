@@ -11,7 +11,7 @@ interface Props {
   accentColor?: string
 }
 
-export function RaceFormatSection({ initialFormat, accentColor = '#E8651A' }: Props) {
+export function RaceFormatSection({ initialFormat, accentColor = '#ff5a1f' }: Props) {
   const [format, setFormat] = useState<RaceFormat>(initialFormat ?? DEFAULT_RACE_FORMAT)
   const [pending, start] = useTransition()
   const [saved, setSaved] = useState(false)

@@ -277,7 +277,7 @@ export default async function HomePage() {
     winnerByRaceId[w.race_id] = {
       name: `${drv.first_name} ${drv.last_name}`,
       carNumber: car?.car_number ?? '?',
-      carColor: car?.color ?? '#E8651A',
+      carColor: car?.color ?? '#ff5a1f',
     }
   }
   const recentResults: RecentResult[] = rawRecentEvents.map(ev => {
@@ -328,7 +328,7 @@ export default async function HomePage() {
   }
   const standingCarMap: Record<string, { number: string; color: string }> = {}
   for (const c of standingCarsRes.data ?? []) {
-    standingCarMap[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#E8651A' }
+    standingCarMap[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#ff5a1f' }
   }
 
   const seenPrograms = new Set<string>()
@@ -353,7 +353,7 @@ export default async function HomePage() {
           position: s.position ?? 0,
           driverName: standingDriverNameMap[s.driver_id] ?? 'Unknown',
           carNumber: standingCarMap[s.driver_id]?.number ?? '?',
-          carColor: standingCarMap[s.driver_id]?.color ?? '#E8651A',
+          carColor: standingCarMap[s.driver_id]?.color ?? '#ff5a1f',
           points: s.points_total ?? 0,
         })),
       })
@@ -385,7 +385,7 @@ export default async function HomePage() {
       id: drv.id,
       name: `${drv.first_name} ${drv.last_name}`,
       carNumber: car?.car_number ?? '?',
-      carColor: car?.color ?? '#E8651A',
+      carColor: car?.color ?? '#ff5a1f',
       city: drv.city ?? null,
       trackName: tenant?.name ?? null,
       trackSlug: tenant?.slug ?? null,
@@ -434,16 +434,16 @@ export default async function HomePage() {
 
         <div className="relative z-10 max-w-5xl mx-auto px-5 py-24 text-center">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 text-[11px] font-black tracking-[0.18em] uppercase text-[#E8651A] mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E8651A] animate-pulse" />
+          <div className="inline-flex items-center gap-2 text-[11px] font-black tracking-[0.18em] uppercase text-[#ff5a1f] mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f] animate-pulse" />
             Dirt Oval Kart Racing
           </div>
 
           {/* Headline */}
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-8xl tracking-wide leading-[0.9] mb-6 text-white">
+          <h1 className="font-display uppercase text-5xl sm:text-6xl lg:text-8xl tracking-wide leading-[0.9] mb-6 text-white">
             Grassroots Racing
             <br />
-            <span className="text-[#E8651A]">Lives Here.</span>
+            <span className="text-[#ff5a1f]">Lives Here.</span>
           </h1>
 
           {/* Sub */}
@@ -455,7 +455,7 @@ export default async function HomePage() {
           {/* CTA */}
           <a
             href="#find-your-track"
-            className="inline-flex items-center gap-3 bg-[#E8651A] text-black font-black px-8 py-4 rounded-xl hover:bg-green-400 transition-colors text-base"
+            className="inline-flex items-center gap-3 bg-[#ff5a1f] text-black font-black px-8 py-4 rounded-xl hover:bg-[#ff5a1f]/90 transition-colors text-base"
           >
             Find Your Track
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -487,10 +487,10 @@ export default async function HomePage() {
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-1">Network Activity</p>
+              <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-1">Network Activity</p>
               <h2 className="text-2xl font-black text-white">Racing Never Stops</h2>
             </div>
-            <a href="/feed" className="text-xs text-zinc-500 hover:text-[#E8651A] font-semibold transition-colors">
+            <a href="/feed" className="text-xs text-zinc-500 hover:text-[#ff5a1f] font-semibold transition-colors">
               Full Feed →
             </a>
           </div>
@@ -506,7 +506,7 @@ export default async function HomePage() {
               <a href="/tracks" className="text-xs font-bold px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white transition-colors">
                 Find a Track →
               </a>
-              <a href="/drivers/join" className="text-xs font-bold px-4 py-2 rounded-lg bg-[#E8651A] text-black hover:bg-[#E8651A]/80 transition-colors">
+              <a href="/drivers/join" className="text-xs font-bold px-4 py-2 rounded-lg bg-[#ff5a1f] text-black hover:bg-[#ff5a1f]/80 transition-colors">
                 Build Your Driver Profile →
               </a>
             </div>
@@ -517,7 +517,7 @@ export default async function HomePage() {
       {/* ── Search ── */}
       <section id="find-your-track" className="py-20 px-5 bg-[#111111] border-y border-white/[0.05]">
         <div className="max-w-2xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase text-center mb-3">Search</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase text-center mb-3">Search</p>
           <h2 className="text-3xl sm:text-4xl font-black text-white text-center mb-10">
             Find Your Track or Driver
           </h2>
@@ -529,19 +529,19 @@ export default async function HomePage() {
       {featuredTracks.length > 0 && (
         <section className="py-20 px-5">
           <div className="max-w-7xl mx-auto">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Network</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-3">Network</p>
             <h2 className="text-3xl font-black text-white mb-10">Tracks on Turn4</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {featuredTracks.map(track => (
                 <a
                   key={track.id}
                   href={`/${track.slug}`}
-                  className="group block bg-[#2D2D2D] border border-zinc-800 rounded-2xl p-6 hover:border-[#E8651A]/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.07)] transition-all border-l-4"
-                  style={{ borderLeftColor: '#E8651A' }}
+                  className="group block bg-[#2D2D2D] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff5a1f]/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.07)] transition-all border-l-4"
+                  style={{ borderLeftColor: '#ff5a1f' }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div>
-                      <h3 className="font-black text-white text-lg leading-tight group-hover:text-[#E8651A] transition-colors">
+                      <h3 className="font-black text-white text-lg leading-tight group-hover:text-[#ff5a1f] transition-colors">
                         {track.name}
                       </h3>
                       {(track.city || track.state) && (
@@ -550,8 +550,8 @@ export default async function HomePage() {
                         </p>
                       )}
                     </div>
-                    <div className="w-8 h-8 rounded-lg bg-[#E8651A]/10 border border-[#E8651A]/20 flex items-center justify-center flex-shrink-0 ml-3">
-                      <svg className="w-4 h-4 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <div className="w-8 h-8 rounded-lg bg-[#ff5a1f]/10 border border-[#ff5a1f]/20 flex items-center justify-center flex-shrink-0 ml-3">
+                      <svg className="w-4 h-4 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <circle cx="12" cy="12" r="3" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                       </svg>
@@ -561,7 +561,7 @@ export default async function HomePage() {
                   <div className="flex items-center justify-between text-xs text-zinc-600 pt-4 border-t border-zinc-800">
                     <span>{track.driverCount > 0 ? `${track.driverCount} drivers` : 'Racing on Turn4'}</span>
                     {track.nextEvent ? (
-                      <span className="text-[#E8651A] font-semibold">{fmtShortDate(track.nextEvent.date)}</span>
+                      <span className="text-[#ff5a1f] font-semibold">{fmtShortDate(track.nextEvent.date)}</span>
                     ) : (
                       <span className="group-hover:text-zinc-400 transition-colors">View Track →</span>
                     )}
@@ -577,7 +577,7 @@ export default async function HomePage() {
       {recentResults.length > 0 && (
         <section className="py-20 px-5 bg-[#111111] border-y border-white/[0.05]">
           <div className="max-w-7xl mx-auto">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Latest</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-3">Latest</p>
             <h2 className="text-3xl font-black text-white mb-10">Recent Results</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {recentResults.map(result => (
@@ -589,8 +589,8 @@ export default async function HomePage() {
                   {/* Track + Date */}
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#E8651A]" />
-                      <span className="text-xs font-bold text-[#E8651A] truncate max-w-[140px]">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#ff5a1f]" />
+                      <span className="text-xs font-bold text-[#ff5a1f] truncate max-w-[140px]">
                         {result.trackName}
                       </span>
                     </div>
@@ -615,7 +615,7 @@ export default async function HomePage() {
                         {result.winner.carNumber}
                       </span>
                       <span className="text-sm font-semibold text-white truncate">{result.winner.name}</span>
-                      <span className="ml-auto text-[9px] font-black text-[#E8651A] tracking-widest flex-shrink-0">WINNER</span>
+                      <span className="ml-auto text-[9px] font-black text-[#ff5a1f] tracking-widest flex-shrink-0">WINNER</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 bg-zinc-900 rounded-xl px-4 py-3">
@@ -637,7 +637,7 @@ export default async function HomePage() {
       {pointsCards.length > 0 && (
         <section className="py-20 px-5">
           <div className="max-w-7xl mx-auto">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Standings</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-3">Standings</p>
             <h2 className="text-3xl font-black text-white mb-10">Championship Leaders</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {pointsCards.map(card => (
@@ -650,7 +650,7 @@ export default async function HomePage() {
                     </div>
                     <a
                       href={`/${card.trackSlug}`}
-                      className="text-[10px] font-bold text-[#E8651A] hover:text-green-400 transition-colors flex-shrink-0"
+                      className="text-[10px] font-bold text-[#ff5a1f] hover:text-green-400 transition-colors flex-shrink-0"
                     >
                       Full Standings →
                     </a>
@@ -692,7 +692,7 @@ export default async function HomePage() {
       {driverSpotlight.length > 0 && (
         <section className="py-20 px-5 bg-[#111111] border-y border-white/[0.05]">
           <div className="max-w-7xl mx-auto">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Drivers</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-3">Drivers</p>
             <h2 className="text-3xl font-black text-white mb-10">Drivers of Turn4</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               {driverSpotlight.map(driver => {
@@ -703,7 +703,7 @@ export default async function HomePage() {
                   <a
                     key={driver.id}
                     href={href}
-                    className="group block bg-[#2D2D2D] border border-zinc-800 rounded-2xl overflow-hidden hover:border-[#E8651A]/40 hover:shadow-[0_0_20px_rgba(34,197,94,0.1)] transition-all hover:scale-[1.02]"
+                    className="group block bg-[#2D2D2D] border border-zinc-800 rounded-2xl overflow-hidden hover:border-[#ff5a1f]/40 hover:shadow-[0_0_20px_rgba(34,197,94,0.1)] transition-all hover:scale-[1.02]"
                   >
                     {/* Car number display */}
                     <div
@@ -743,7 +743,7 @@ export default async function HomePage() {
       {popularTracks.length > 0 && (
         <section className="py-20 px-5 bg-[#111111] border-y border-white/[0.05]">
           <div className="max-w-7xl mx-auto">
-            <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-3">Community</p>
+            <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-3">Community</p>
             <h2 className="text-3xl font-black text-white mb-10">Most Popular Tracks on Turn4</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {popularTracks.map((track, i) => (
@@ -760,8 +760,8 @@ export default async function HomePage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: track.primary_color ?? '#E8651A' }} />
-                      <p className="font-black text-white truncate group-hover:text-[#E8651A] transition-colors">{track.name}</p>
+                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: track.primary_color ?? '#ff5a1f' }} />
+                      <p className="font-black text-white truncate group-hover:text-[#ff5a1f] transition-colors">{track.name}</p>
                     </div>
                     {(track.city || track.state) && (
                       <p className="text-xs text-zinc-500">{[track.city, track.state].filter(Boolean).join(', ')}</p>
@@ -776,7 +776,7 @@ export default async function HomePage() {
             </div>
             <p className="text-center text-xs text-zinc-600 mt-8">
               Is your track not listed?{' '}
-              <a href="/onboarding" className="text-[#E8651A] font-semibold hover:text-white transition-colors">
+              <a href="/onboarding" className="text-[#ff5a1f] font-semibold hover:text-white transition-colors">
                 Get your track on Turn4 →
               </a>
             </p>
@@ -787,13 +787,13 @@ export default async function HomePage() {
       {/* ── For Fans ── */}
       <section className="py-20 px-5">
         <div className="max-w-4xl mx-auto">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase text-center mb-3">For Fans</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase text-center mb-3">For Fans</p>
           <h2 className="text-3xl sm:text-4xl font-black text-white text-center mb-16">Never Miss a Lap</h2>
           <div className="grid sm:grid-cols-3 gap-8">
             {[
               {
                 icon: (
-                  <svg className="w-6 h-6 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <svg className="w-6 h-6 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                   </svg>
                 ),
@@ -802,7 +802,7 @@ export default async function HomePage() {
               },
               {
                 icon: (
-                  <svg className="w-6 h-6 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <svg className="w-6 h-6 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                   </svg>
                 ),
@@ -811,7 +811,7 @@ export default async function HomePage() {
               },
               {
                 icon: (
-                  <svg className="w-6 h-6 text-[#E8651A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <svg className="w-6 h-6 text-[#ff5a1f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 ),

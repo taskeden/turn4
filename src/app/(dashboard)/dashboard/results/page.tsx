@@ -129,7 +129,7 @@ export default async function ResultsCorrectionPage() {
         </div>
         <Link
           href="/points"
-          className="text-xs font-bold text-[#E8651A] hover:text-white transition-colors flex-shrink-0"
+          className="text-xs font-bold text-[#ff5a1f] hover:text-white transition-colors flex-shrink-0"
         >
           View Standings →
         </Link>

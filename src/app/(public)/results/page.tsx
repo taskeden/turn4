@@ -82,7 +82,7 @@ export default async function ResultsPage() {
 
       <main className="max-w-4xl mx-auto px-5 py-12">
         <div className="mb-10">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Network</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2">Network</p>
           <h1 className="text-4xl font-black text-white mb-3">Recent Results</h1>
           <p className="text-zinc-500 text-sm">Feature results across the Turn4 network</p>
         </div>
@@ -95,7 +95,7 @@ export default async function ResultsPage() {
           <div className="space-y-4">
             {events.map(ev => {
               const tenant = ev.tenants as unknown as TenantShape | null
-              const trackColor = tenant?.primary_color ?? '#E8651A'
+              const trackColor = tenant?.primary_color ?? '#ff5a1f'
               const featureRace = featureRaceByEventId[ev.id as string]
               const topResults = featureRace ? (resultsByRace[featureRace.id] ?? []) : []
               const winner = topResults[0] ?? null
@@ -116,7 +116,7 @@ export default async function ResultsPage() {
                         <span className="text-zinc-700">·</span>
                         <span className="text-[10px] text-zinc-500">{fmtDate(ev.event_date as string)}</span>
                       </div>
-                      <h3 className="font-black text-white text-sm leading-tight truncate group-hover:text-[#E8651A] transition-colors">
+                      <h3 className="font-black text-white text-sm leading-tight truncate group-hover:text-[#ff5a1f] transition-colors">
                         {ev.name as string}
                       </h3>
                     </div>
@@ -163,7 +163,7 @@ export default async function ResultsPage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+          Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
         </a>
       </footer>
     </div>

@@ -10,7 +10,7 @@ const ROLE_OPTIONS: { value: 'track_admin' | 'staff'; label: string }[] = [
 ]
 
 const ROLE_STYLES: Record<string, string> = {
-  track_admin: 'text-[#E8651A] bg-[#E8651A]/10 border-[#E8651A]/20',
+  track_admin: 'text-[#ff5a1f] bg-[#ff5a1f]/10 border-[#ff5a1f]/20',
   staff: 'text-zinc-400 bg-zinc-800 border-zinc-700',
 }
 
@@ -95,12 +95,12 @@ export function TrackMembersSection({
             value={email}
             onChange={e => setEmail(e.target.value)}
             placeholder="user@example.com"
-            className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#E8651A] transition-colors"
+            className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#ff5a1f] transition-colors"
           />
           <select
             value={role}
             onChange={e => setRole(e.target.value as 'track_admin' | 'staff')}
-            className="bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#E8651A] transition-colors"
+            className="bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ff5a1f] transition-colors"
           >
             {ROLE_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -109,7 +109,7 @@ export function TrackMembersSection({
           <button
             onClick={handleAdd}
             disabled={isAdding || !email.trim()}
-            className="px-4 py-2 bg-[#E8651A] hover:brightness-110 text-black text-sm font-black rounded-lg transition-all disabled:opacity-50 flex-shrink-0"
+            className="px-4 py-2 bg-[#ff5a1f] hover:brightness-110 text-black text-sm font-black rounded-lg transition-all disabled:opacity-50 flex-shrink-0"
           >
             {isAdding ? 'Adding…' : 'Add'}
           </button>

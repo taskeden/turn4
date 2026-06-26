@@ -47,7 +47,7 @@ export default async function FeedPage() {
 
       <main className="max-w-2xl mx-auto px-5 py-12">
         <div className="mb-8">
-          <p className="text-[11px] font-black text-[#E8651A] tracking-[0.18em] uppercase mb-2">Network</p>
+          <p className="text-[11px] font-black text-[#ff5a1f] tracking-[0.18em] uppercase mb-2">Network</p>
           <h1 className="text-4xl font-black text-white">Racing Never Stops</h1>
           <p className="text-zinc-500 text-sm mt-2">Live activity from every track and driver on Turn4.</p>
         </div>
@@ -63,7 +63,7 @@ export default async function FeedPage() {
 
       <footer className="border-t border-white/[0.05] py-8 px-5 text-center mt-12">
         <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-          Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+          Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
         </a>
       </footer>
     </div>

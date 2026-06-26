@@ -78,7 +78,7 @@ function DriverPicker({
             placeholder="Search driver…"
             onChange={e => { setQuery(e.target.value); setOpen(true) }}
             onFocus={() => setOpen(true)}
-            className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#E8651A]/50 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#ff5a1f]/50 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
           />
           {open && filtered.length > 0 && (
             <div className="absolute z-50 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-xl shadow-xl max-h-52 overflow-y-auto">
@@ -132,7 +132,7 @@ export default function CompareSearch({ drivers, selectedA, selectedB }: Props) 
       <button
         onClick={handleCompare}
         disabled={!a || !b || a === b}
-        className="mt-4 w-full bg-[#E8651A] hover:brightness-110 text-white font-black py-3 rounded-xl text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+        className="mt-4 w-full bg-[#ff5a1f] hover:brightness-110 text-white font-black py-3 rounded-xl text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Compare
       </button>

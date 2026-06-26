@@ -116,7 +116,7 @@ export function TechChecklist({ entryId, driverName, carNumber, initialState = {
             <button
               onClick={save}
               disabled={pending}
-              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E8651A]/15 text-[#E8651A] hover:bg-[#E8651A]/25 disabled:opacity-40 transition-all"
+              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#ff5a1f]/15 text-[#ff5a1f] hover:bg-[#ff5a1f]/25 disabled:opacity-40 transition-all"
             >
               {pending ? 'Saving…' : 'Save'}
             </button>

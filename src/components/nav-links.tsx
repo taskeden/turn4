@@ -93,7 +93,7 @@ export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksPr
           >
             <svg
               className="w-4 h-4 flex-shrink-0 transition-colors"
-              style={{ color: isActive ? '#E8651A' : 'rgba(232,224,208,0.35)' }}
+              style={{ color: isActive ? '#ff5a1f' : 'rgba(232,224,208,0.35)' }}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -105,7 +105,7 @@ export default function NavLinks({ variant = 'sidebar', onNavigate }: NavLinksPr
             {isActive && (
               <span
                 className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isSidebar ? 'hidden lg:flex ml-auto' : 'ml-auto'}`}
-                style={{ background: '#E8651A' }}
+                style={{ background: '#ff5a1f' }}
               />
             )}
           </Link>

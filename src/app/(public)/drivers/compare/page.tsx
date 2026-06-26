@@ -38,7 +38,7 @@ export default async function ComparePage({
   const allDrivers = allDriversRes.data ?? []
   const carByDriver: Record<string, { number: string; color: string }> = {}
   for (const c of allCarsRes.data ?? []) {
-    carByDriver[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#E8651A' }
+    carByDriver[c.driver_id as string] = { number: c.car_number as string, color: (c.color as string) ?? '#ff5a1f' }
   }
 
   const driverOptions = allDrivers.map(d => ({
@@ -46,7 +46,7 @@ export default async function ComparePage({
     name: `${d.first_name} ${d.last_name}`,
     location: [d.city, d.state].filter(Boolean).join(', ') || null,
     carNumber: carByDriver[d.id as string]?.number ?? '?',
-    carColor: carByDriver[d.id as string]?.color ?? '#E8651A',
+    carColor: carByDriver[d.id as string]?.color ?? '#ff5a1f',
   }))
 
   // No comparison yet — show search UI only
@@ -78,7 +78,7 @@ export default async function ComparePage({
         <Header />
         <main className="max-w-2xl mx-auto px-4 py-10 text-center">
           <p className="text-zinc-500">One or both drivers not found.</p>
-          <a href="/drivers/compare" className="text-[#E8651A] text-sm mt-4 inline-block">Try again →</a>
+          <a href="/drivers/compare" className="text-[#ff5a1f] text-sm mt-4 inline-block">Try again →</a>
         </main>
         <Footer />
       </div>
@@ -87,8 +87,8 @@ export default async function ComparePage({
 
   const dA = driverARes.data
   const dB = driverBRes.data
-  const carA = carByDriver[idA] ?? { number: '?', color: '#E8651A' }
-  const carB = carByDriver[idB] ?? { number: '?', color: '#E8651A' }
+  const carA = carByDriver[idA] ?? { number: '?', color: '#ff5a1f' }
+  const carB = carByDriver[idB] ?? { number: '?', color: '#ff5a1f' }
   const nameA = `${dA.first_name} ${dA.last_name}`
   const nameB = `${dB.first_name} ${dB.last_name}`
 
@@ -182,7 +182,7 @@ export default async function ComparePage({
               >
                 {carA.number}
               </div>
-              <a href={`/drivers/${idA}`} className="block text-base font-black text-white hover:text-[#E8651A] transition-colors leading-tight">
+              <a href={`/drivers/${idA}`} className="block text-base font-black text-white hover:text-[#ff5a1f] transition-colors leading-tight">
                 {nameA}
               </a>
               {(dA.city || dA.state) && (
@@ -203,7 +203,7 @@ export default async function ComparePage({
               >
                 {carB.number}
               </div>
-              <a href={`/drivers/${idB}`} className="block text-base font-black text-white hover:text-[#E8651A] transition-colors leading-tight">
+              <a href={`/drivers/${idB}`} className="block text-base font-black text-white hover:text-[#ff5a1f] transition-colors leading-tight">
                 {nameB}
               </a>
               {(dB.city || dB.state) && (
@@ -223,8 +223,8 @@ export default async function ComparePage({
             {/* Record card */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden mb-6">
               <div className="grid grid-cols-3 divide-x divide-zinc-800">
-                <div className={`p-5 text-center ${aLeads ? 'bg-[#E8651A]/5' : ''}`}>
-                  <p className={`text-4xl font-black tabular-nums ${aLeads ? 'text-[#E8651A]' : 'text-white'}`}>{aWins}</p>
+                <div className={`p-5 text-center ${aLeads ? 'bg-[#ff5a1f]/5' : ''}`}>
+                  <p className={`text-4xl font-black tabular-nums ${aLeads ? 'text-[#ff5a1f]' : 'text-white'}`}>{aWins}</p>
                   <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mt-1">
                     {nameA.split(' ')[0]} Wins
                   </p>
@@ -233,8 +233,8 @@ export default async function ComparePage({
                   <p className="text-4xl font-black text-zinc-500 tabular-nums">{total}</p>
                   <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mt-1">Meetings</p>
                 </div>
-                <div className={`p-5 text-center ${bLeads ? 'bg-[#E8651A]/5' : ''}`}>
-                  <p className={`text-4xl font-black tabular-nums ${bLeads ? 'text-[#E8651A]' : 'text-white'}`}>{bWins}</p>
+                <div className={`p-5 text-center ${bLeads ? 'bg-[#ff5a1f]/5' : ''}`}>
+                  <p className={`text-4xl font-black tabular-nums ${bLeads ? 'text-[#ff5a1f]' : 'text-white'}`}>{bWins}</p>
                   <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mt-1">
                     {nameB.split(' ')[0]} Wins
                   </p>
@@ -243,7 +243,7 @@ export default async function ComparePage({
               {/* Win bar */}
               {total > 0 && (
                 <div className="flex h-1.5">
-                  <div className="bg-[#E8651A] transition-all" style={{ width: `${(aWins / total) * 100}%` }} />
+                  <div className="bg-[#ff5a1f] transition-all" style={{ width: `${(aWins / total) * 100}%` }} />
                   <div className="bg-zinc-700 flex-1" />
                 </div>
               )}
@@ -276,10 +276,10 @@ export default async function ComparePage({
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60">
                     {meetings.slice(0, 20).map(m => (
-                      <tr key={m.raceId} className={m.aWon ? 'bg-[#E8651A]/[0.03]' : 'bg-zinc-800/[0.03]'}>
+                      <tr key={m.raceId} className={m.aWon ? 'bg-[#ff5a1f]/[0.03]' : 'bg-zinc-800/[0.03]'}>
                         <td className="px-4 py-3">
                           {m.eventId && m.trackSlug ? (
-                            <a href={`/${m.trackSlug}/results/${m.eventId}`} className="hover:text-[#E8651A] transition-colors">
+                            <a href={`/${m.trackSlug}/results/${m.eventId}`} className="hover:text-[#ff5a1f] transition-colors">
                               <p className="font-medium text-white leading-tight text-xs">{m.eventName}</p>
                               <p className="text-[11px] text-zinc-500 mt-0.5">{m.eventDate ? fmtDate(m.eventDate) : ''} · {m.trackName}</p>
                             </a>
@@ -291,12 +291,12 @@ export default async function ComparePage({
                           )}
                         </td>
                         <td className="px-3 py-3 text-right">
-                          <span className={`font-black text-sm ${m.posA === 1 ? 'text-yellow-400' : m.aWon ? 'text-[#E8651A]' : 'text-zinc-500'}`}>
+                          <span className={`font-black text-sm ${m.posA === 1 ? 'text-yellow-400' : m.aWon ? 'text-[#ff5a1f]' : 'text-zinc-500'}`}>
                             {m.posA != null ? posLabel(m.posA) : '—'}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className={`font-black text-sm ${m.posB === 1 ? 'text-yellow-400' : !m.aWon ? 'text-[#E8651A]' : 'text-zinc-500'}`}>
+                          <span className={`font-black text-sm ${m.posB === 1 ? 'text-yellow-400' : !m.aWon ? 'text-[#ff5a1f]' : 'text-zinc-500'}`}>
                             {m.posB != null ? posLabel(m.posB) : '—'}
                           </span>
                         </td>
@@ -330,7 +330,7 @@ function Header() {
     <header className="border-b border-white/[0.05] bg-[#1A1A1A]/90 backdrop-blur-md sticky top-0 z-40">
       <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
         <a href="/" className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-[#E8651A] flex items-center justify-center">
+          <div className="w-6 h-6 rounded-md bg-[#ff5a1f] flex items-center justify-center">
             <span className="text-black font-black text-[10px]">T4</span>
           </div>
           <span className="text-xs font-black text-zinc-400">TURN4</span>
@@ -348,7 +348,7 @@ function Footer() {
   return (
     <footer className="border-t border-white/[0.05] py-6 px-4 text-center">
       <a href="/" className="text-[11px] text-zinc-700 hover:text-zinc-400 transition-colors">
-        Powered by <span className="font-bold text-[#E8651A]">Turn4</span>
+        Powered by <span className="font-bold text-[#ff5a1f]">Turn4</span>
       </a>
     </footer>
   )

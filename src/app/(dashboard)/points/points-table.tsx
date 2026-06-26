@@ -84,7 +84,7 @@ export function PointsTable({ standings, className, completedRounds, totalRounds
       {/* Header */}
       <div className="flex items-end justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#E8651A] mb-1">
+          <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#ff5a1f] mb-1">
             {year} Season
           </p>
           <h1 className="text-2xl font-black text-white">{title}</h1>
