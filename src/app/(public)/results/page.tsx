@@ -28,7 +28,7 @@ export default async function ResultsPage() {
   const { data: rawEvents } = await supabase
     .from('events')
     .select('id, name, event_date, tenant_id, tenants(id, name, slug, primary_color)')
-    .eq('status', 'complete')
+    .eq('status', 'completed')
     .order('event_date', { ascending: false })
     .limit(30)
 
@@ -38,10 +38,10 @@ export default async function ResultsPage() {
   const featureRacesRes = eventIds.length > 0
     ? await supabase
         .from('races')
-        .select('id, event_id, scheduled_laps')
+        .select('id, event_id, scheduled_laps:laps_scheduled')
         .in('event_id', eventIds)
         .eq('race_type', 'feature')
-        .eq('race_status', 'completed')
+        .eq('status', 'complete')
     : { data: [] as { id: string; event_id: string; scheduled_laps: number | null }[] }
 
   const featureRaces = featureRacesRes.data ?? []
