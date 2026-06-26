@@ -137,7 +137,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     admin.from('tenants').select('*', { count: 'exact', head: true }).eq('is_active', true),
     admin.from('drivers').select('*', { count: 'exact', head: true }).eq('is_active', true),
-    admin.from('races').select('*', { count: 'exact', head: true }).eq('race_status', 'completed'),
+    admin.from('races').select('*', { count: 'exact', head: true }).eq('status', 'complete'),
     admin.from('results').select('*', { count: 'exact', head: true }),
     admin.from('tenants').select('id, name, city, state, slug').eq('is_active', true).limit(8),
     admin.from('events')
@@ -195,7 +195,7 @@ export default async function HomePage() {
           .select('id, event_id')
           .in('event_id', recentEventIds)
           .eq('race_type', 'feature')
-          .eq('race_status', 'completed')
+          .eq('status', 'complete')
       : Promise.resolve({ data: [] as { id: string; event_id: string }[] }),
     spotlightDriverIds.length > 0
       ? admin.from('driver_track_history').select('driver_id, tenant_id').in('driver_id', spotlightDriverIds)
