@@ -87,6 +87,12 @@ export default function LoginPage() {
             className="w-full bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-[#ff5a1f]"
           />
 
+          <div className="text-right -mt-1">
+            <Link href="/forgot-password" className="text-xs text-zinc-500 hover:text-[#ff5a1f] transition-colors">
+              Forgot password?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={loading}
