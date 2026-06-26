@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { THE_HANDLE_TENANT_ID } from '@/lib/constants/tenant'
 import { sendRegistrationConfirmation, sendNewRegistrationAlert } from '@/lib/email'
+import { ensureTrackHistory } from '@/lib/track-history'
 
 export interface RegistrationState {
   success?: boolean
@@ -141,6 +142,9 @@ export async function registerForEvent(
   if (entryError) {
     return { error: `Registration failed: ${entryError.message}` }
   }
+
+  // Link the driver to this track so they appear on the dashboard Drivers tab
+  await ensureTrackHistory(supabase, driverId, activeTenantId)
 
   // Fetch tenant info for emails (slug, name, contact email)
   const { data: tenant } = await supabase

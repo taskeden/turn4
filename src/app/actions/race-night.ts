@@ -8,6 +8,7 @@ import { sendResultsPosted } from '@/lib/email'
 import type { RaceNightMeta, RaceNightStage, WeighInResult } from '@/components/race-night/types'
 import type { RaceInsert, ResultInsert, LineupInsert } from '@/types/database'
 import { logActivity } from '@/lib/activity'
+import { ensureTrackHistory } from '@/lib/track-history'
 
 function getSupabase() {
   return createAdminClient()
@@ -576,6 +577,9 @@ export async function addWalkUpEntry(
     } as object)
 
   if (entryError) return { error: `Failed to create entry: ${entryError.message}` }
+
+  // Link the walk-up driver to the track so they appear on the dashboard Drivers tab
+  await ensureTrackHistory(supabase, driver.id as string, activeTenantId)
 
   revalidatePath(`/race-night/${eventId}`)
   return {}

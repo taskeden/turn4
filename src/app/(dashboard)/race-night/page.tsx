@@ -90,7 +90,7 @@ export default async function RaceNightPage() {
             <div>
               <div className="text-white font-black text-2xl tracking-tight">Start Race Night</div>
               <div className="text-red-200/70 text-sm mt-1">
-                Create an event and kick off hot laps, heat races, B-main, and feature
+                Create an event and kick off qualifying, heat races, LCQ, and feature
               </div>
             </div>
           </div>
@@ -108,9 +108,9 @@ export default async function RaceNightPage() {
         <div className="p-6">
           <div className="grid grid-cols-4 gap-3">
             {[
-              { step: '1', label: 'Hot Laps', desc: 'Drivers get track time, set times' },
-              { step: '2', label: 'Heat Races', desc: 'Set the B-main and feature lineup' },
-              { step: '3', label: 'B-Main', desc: 'Last chance to transfer to the feature' },
+              { step: '1', label: 'Qualifying', desc: 'Drivers set lap times — fastest sets the heat order' },
+              { step: '2', label: 'Heat Races', desc: 'Top finishers transfer straight to the feature' },
+              { step: '3', label: 'LCQ', desc: 'Last chance to transfer to the feature' },
               { step: '4', label: 'Feature', desc: 'Main event — full points and payout' },
             ].map((item) => (
               <div key={item.step} className="rounded-xl bg-zinc-800/50 border border-white/[0.05] p-4">

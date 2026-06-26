@@ -4,6 +4,7 @@ import { useTransition, useState, useRef, useEffect } from 'react'
 import { setActiveTenant } from '@/app/actions/tenant'
 
 const TRACK_TYPE_LABELS: Record<string, string> = {
+  kart_track: 'Kart Track',
   go_kart: 'Kart Track',
   dirt_oval: 'Dirt Oval',
   asphalt_oval: 'Asphalt Oval',
