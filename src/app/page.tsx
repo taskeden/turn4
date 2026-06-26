@@ -146,9 +146,9 @@ export default async function HomePage() {
       .order('event_date', { ascending: false })
       .limit(5),
     admin.from('series')
-      .select('id, tenant_id, tenants(name, slug), points_programs(id, classes(name), points_standings(id, position, points_total, wins, driver_id))')
+      .select('id, tenant_id:owner_tenant_id, tenants:owner_tenant_id(name, slug), points_programs(id, classes(name), points_standings(id, position, points_total, wins, driver_id))')
       .eq('is_active', true)
-      .order('year', { ascending: false }),
+      .order('season_year', { ascending: false }),
     admin.from('drivers')
       .select('id, first_name, last_name, city, avatar_url, cars(car_number, color, is_primary)')
       .eq('is_active', true)
