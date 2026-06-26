@@ -21,9 +21,19 @@ export function formatCurrency(amount: number): string {
   }).format(amount)
 }
 
+// Parse a date value safely. Date-only strings ('YYYY-MM-DD') are parsed at local
+// noon so they don't shift to the previous day in negative-UTC timezones (the
+// default `new Date('2026-06-26')` parses as UTC midnight → "Jun 25" in the US).
+function parseDateValue(date: string | Date): Date {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return new Date(`${date}T12:00:00`)
+  }
+  return new Date(date)
+}
+
 export function formatDate(date: string | Date | null | undefined): string {
   if (!date) return 'TBD'
-  const d = new Date(date)
+  const d = parseDateValue(date)
   if (isNaN(d.getTime())) return 'TBD'
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
@@ -34,7 +44,7 @@ export function formatDate(date: string | Date | null | undefined): string {
 
 export function formatDateShort(date: string | Date | null | undefined): string {
   if (!date) return 'TBD'
-  const d = new Date(date)
+  const d = parseDateValue(date)
   if (isNaN(d.getTime())) return 'TBD'
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',

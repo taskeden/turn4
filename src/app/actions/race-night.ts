@@ -568,6 +568,7 @@ export async function saveResults(
     best_lap: null,
     status: r.status ?? 'running',
     points_earned: null,
+    payout: r.payout ?? null,
   }))
 
   await supabase.from('results').insert(inserts as unknown as ResultInsert[])
