@@ -39,7 +39,12 @@ export default async function RegistrationPage({
     return { id: ec.id, name, entry_fee: ec.entry_fee as number | null }
   })
 
-  const canRegister = ['open', 'in_progress'].includes(event.status)
+  // Registration is open for any upcoming/active event; closed only once the event
+  // is over or cancelled. events.status is free text ('scheduled', 'open', 'live',
+  // 'in_progress', 'completed', 'cancelled'…), so gate by the terminal states.
+  const canRegister = !['completed', 'complete', 'cancelled', 'canceled'].includes(
+    (event.status ?? '').toLowerCase(),
+  )
 
   return (
     <RegistrationForm
