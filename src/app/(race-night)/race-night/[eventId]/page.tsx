@@ -45,8 +45,8 @@ export default async function RaceNightPage({
         id,
         class_id,
         entry_fee,
-        purse,
-        laps,
+        purse:total_purse,
+        laps:heat_race_laps,
         status,
         classes (
           id,
@@ -54,13 +54,13 @@ export default async function RaceNightPage({
           short_name,
           color,
           sort_order,
-          min_weight
+          min_weight:weight_min_lbs
         )
       `)
       .eq('event_id', eventId),
     supabase
       .from('races')
-      .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight))')
+      .select('*, lineups(*, drivers(first_name, last_name)), results(*, drivers(first_name, last_name)), event_classes(*, classes(id, name, sort_order, min_weight:weight_min_lbs))')
       .eq('event_id', eventId)
       .order('created_at'),
     supabase
@@ -126,16 +126,22 @@ export default async function RaceNightPage({
   // (status / laps_scheduled / laps_complete). The race-night components and the
   // RaceNightData type read the app-side aliases (race_status / scheduled_laps /
   // laps_completed), so map them here. Nested results expose laps_completed too.
-  const mappedRaces = ((racesResult.data ?? []) as unknown as Record<string, unknown>[]).map(r => ({
-    ...r,
-    race_status: r.status,
-    scheduled_laps: r.laps_scheduled,
-    laps_completed: r.laps_complete,
-    results: (((r.results as Record<string, unknown>[]) ?? [])).map(res => ({
-      ...res,
-      laps_completed: res.laps_complete,
-    })),
-  }))
+  const mappedRaces = ((racesResult.data ?? []) as unknown as Record<string, unknown>[]).map(r => {
+    const ec = r.event_classes as Record<string, unknown> | null
+    return {
+      ...r,
+      race_status: r.status,
+      scheduled_laps: r.laps_scheduled,
+      laps_completed: r.laps_complete,
+      results: (((r.results as Record<string, unknown>[]) ?? [])).map(res => ({
+        ...res,
+        laps_completed: res.laps_complete,
+      })),
+      event_classes: ec
+        ? { ...ec, purse: ec.total_purse, laps: ec.heat_race_laps }
+        : ec,
+    }
+  })
 
   const data: RaceNightData = {
     event: eventResult.data,
