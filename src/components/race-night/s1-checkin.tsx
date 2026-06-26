@@ -528,7 +528,7 @@ export function Stage1Checkin({ data }: Props) {
         </>
       )}
 
-      {/* Stage advance — Start Hot Laps */}
+      {/* Stage advance — Start Qualifying */}
       {activeTab === 'checkin' && (
         <div className="mt-6 pt-5 border-t border-white/[0.06]">
           {hotLapsError && (
@@ -538,8 +538,8 @@ export function Stage1Checkin({ data }: Props) {
             <div>
               <p className="text-xs text-zinc-500">
                 {data.checkedInCount === 0
-                  ? 'Check in at least one driver to start Hot Laps.'
-                  : `${data.checkedInCount} driver${data.checkedInCount !== 1 ? 's' : ''} checked in — ready for Hot Laps.`}
+                  ? 'Check in at least one driver to start Qualifying.'
+                  : `${data.checkedInCount} driver${data.checkedInCount !== 1 ? 's' : ''} checked in — ready for Qualifying.`}
               </p>
             </div>
             <button
@@ -562,9 +562,9 @@ export function Stage1Checkin({ data }: Props) {
                   Starting…
                 </>
               ) : data.checkedInCount > 0 ? (
-                <>Start Hot Laps ({data.checkedInCount} checked in) →</>
+                <>Start Qualifying ({data.checkedInCount} checked in) →</>
               ) : (
-                <>Start Hot Laps →</>
+                <>Start Qualifying →</>
               )}
             </button>
           </div>

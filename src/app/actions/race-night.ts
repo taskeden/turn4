@@ -139,6 +139,77 @@ export async function advanceToHeats(
   return {}
 }
 
+// ── Timed Qualifying ────────────────────────────────────────────────────────
+// Drivers run timed laps; admin enters each driver's best lap time. Ranking by
+// time sets the heat lineups (fastest qualifiers split across heats, on pole).
+
+export async function saveQualifyingTimes(
+  eventId: string,
+  times: { entryId: string; time: number | null }[],
+): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+  for (const t of times) {
+    const { error } = await supabase
+      .from('entries')
+      .update({ qualifying_time: t.time } as object)
+      .eq('id', t.entryId)
+    if (error) return { error: error.message }
+  }
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
+}
+
+// Rank checked-in entries by qualifying time (per class), write qualifying_position,
+// then advance to heat lineups.
+export async function lockQualifyingAndAdvance(eventId: string): Promise<{ error?: string }> {
+  const supabase = getSupabase()
+  const activeTenantId = await getTenantId()
+
+  const { data: classes } = await supabase
+    .from('event_classes')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('tenant_id', activeTenantId)
+
+  for (const ec of classes ?? []) {
+    const { data: entries } = await supabase
+      .from('entries')
+      .select('id, qualifying_time, status')
+      .eq('event_id', eventId)
+      .eq('event_class_id', ec.id as string)
+
+    const ranked = (entries ?? [])
+      .filter(e => (e.status as string) === 'checked_in' || (e.status as string) === 'confirmed')
+      .sort((a, b) => {
+        const ta = a.qualifying_time == null ? Infinity : Number(a.qualifying_time)
+        const tb = b.qualifying_time == null ? Infinity : Number(b.qualifying_time)
+        return ta - tb
+      })
+
+    for (let i = 0; i < ranked.length; i++) {
+      await supabase
+        .from('entries')
+        .update({ qualifying_position: i + 1 } as object)
+        .eq('id', ranked[i].id as string)
+    }
+  }
+
+  const { error: classError } = await supabase
+    .from('event_classes')
+    .update({ status: 'heat_races' } as object)
+    .eq('event_id', eventId)
+    .eq('tenant_id', activeTenantId)
+  if (classError) return { error: classError.message }
+
+  const event = await getEvent(eventId)
+  const meta = parseMeta(event?.settings ?? null)
+  meta.stage = 'heat_lineups'
+  await saveMeta(eventId, meta, event?.settings ?? null)
+
+  revalidatePath(`/race-night/${eventId}`)
+  return {}
+}
+
 export async function checkInEntry(eventId: string, entryId: string, checked: boolean) {
   await getSupabase()
     .from('entries')

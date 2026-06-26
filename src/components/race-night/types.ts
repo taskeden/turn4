@@ -81,10 +81,10 @@ export const STAGE_ORDER: RaceNightStage[] = [
 
 export const STAGE_LABELS: Record<RaceNightStage, string> = {
   checkin: 'Gate Check-In',
-  hotlaps: 'Hot Laps',
+  hotlaps: 'Qualifying',
   heat_lineups: 'Heat Lineups',
   heat_results: 'Heat Results',
-  bmain: 'B-Main',
+  bmain: 'LCQ',
   feature: 'Feature',
   payouts: 'Payouts',
 }

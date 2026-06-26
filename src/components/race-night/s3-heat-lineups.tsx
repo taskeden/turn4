@@ -33,7 +33,8 @@ export function Stage3HeatLineups({ data }: Props) {
       .filter(e => e.event_class_id === ec.id && confirmedIds.has(e.id))
       .map(e => ({
         entryId: e.id,
-        pillNum: meta.pillDraw[e.id] ?? 999,
+        // seed straight-up by qualifying rank (1 = fastest); createHeats snake-distributes
+        pillNum: ((e as { qualifying_position?: number | null }).qualifying_position) ?? 999,
         driverId: e.driver_id,
         carNumber: e.car_number,
       }))
@@ -138,18 +139,20 @@ export function Stage3HeatLineups({ data }: Props) {
                     ) : (
                       <div className="space-y-1">
                         {classEntries
-                          .sort((a, b) => (meta.pillDraw[a.id] ?? 999) - (meta.pillDraw[b.id] ?? 999))
-                          .map(entry => (
+                          .sort((a, b) => (((a as { qualifying_position?: number | null }).qualifying_position) ?? 999) - (((b as { qualifying_position?: number | null }).qualifying_position) ?? 999))
+                          .map(entry => {
+                            const qp = (entry as { qualifying_position?: number | null }).qualifying_position
+                            return (
                             <div key={entry.id} className="flex items-center gap-3 text-sm">
-                              <span className="text-zinc-600 font-mono text-xs w-7">
-                                {meta.pillDraw[entry.id] ? `#${meta.pillDraw[entry.id]}` : '—'}
+                              <span className="text-[#ff5a1f] font-mono text-xs w-7" title="Qualifying rank">
+                                {qp ? `Q${qp}` : '—'}
                               </span>
                               <span className="text-zinc-400 font-mono text-xs w-7">{entry.car_number ?? '—'}</span>
                               <span className="text-white">
                                 {entry.drivers ? `${entry.drivers.first_name} ${entry.drivers.last_name}` : 'Unknown'}
                               </span>
                             </div>
-                          ))}
+                          )})}
                       </div>
                     )}
                   </div>
