@@ -3,6 +3,7 @@
 import { useTransition, useState } from 'react'
 import { startRace, setRaceFlag, saveResults, saveWeighIn, buildBMainAndFeature, setStage } from '@/app/actions/race-night'
 import { WeighIn } from './weigh-in'
+import { ResultsSorter } from './results-sorter'
 import type { RaceNightData, RaceWithLineupAndResults, WeighInResult } from './types'
 
 interface Props {
@@ -48,13 +49,6 @@ export function Stage4HeatResults({ data }: Props) {
     }))
     setDraftResults(prev => ({ ...prev, [race.id]: draft }))
     setActiveRaceId(race.id)
-  }
-
-  function updateDraftRow(raceId: string, driverId: string, field: keyof DraftResult, value: string | number | null) {
-    setDraftResults(prev => ({
-      ...prev,
-      [raceId]: prev[raceId].map(r => r.driverId === driverId ? { ...r, [field]: value } : r),
-    }))
   }
 
   function submitResults(raceId: string) {
@@ -169,47 +163,32 @@ export function Stage4HeatResults({ data }: Props) {
               {/* Result entry form */}
               {isActive && draftResults[race.id] && (
                 <div className="px-5 py-4">
-                  <div className="space-y-2 mb-4">
-                    {draftResults[race.id].map((row, idx) => {
-                      const lineup = race.lineups?.find(l => l.driver_id === row.driverId)
-                      const driver = lineup?.drivers
-                      return (
-                        <div key={row.driverId} className="flex items-center gap-3">
-                          <span className="text-zinc-600 text-xs w-4">{idx + 1}.</span>
-                          <input
-                            type="number"
-                            min={1}
-                            max={99}
-                            value={row.position ?? ''}
-                            onChange={e => updateDraftRow(race.id, row.driverId, 'position', e.target.value ? Number(e.target.value) : null)}
-                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white w-14 text-center"
-                            placeholder="Pos"
-                          />
-                          <span className="text-sm text-white flex-1">
-                            {driver ? `${driver.first_name} ${driver.last_name}` : 'Unknown'}
-                            <span className="text-zinc-600 ml-2 font-mono text-xs">{lineup?.car_number ?? ''}</span>
-                          </span>
-                          <input
-                            type="number"
-                            min={0}
-                            value={row.laps}
-                            onChange={e => updateDraftRow(race.id, row.driverId, 'laps', Number(e.target.value))}
-                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white w-14 text-center"
-                            placeholder="Laps"
-                          />
-                          <select
-                            value={row.status}
-                            onChange={e => updateDraftRow(race.id, row.driverId, 'status', e.target.value)}
-                            className="bg-zinc-800 border border-white/[0.06] rounded px-2 py-1 text-xs text-white"
-                          >
-                            <option value="confirmed">Fin</option>
-                            <option value="dnf">DNF</option>
-                            <option value="dns">DNS</option>
-                            <option value="dq">DQ</option>
-                          </select>
-                        </div>
-                      )
-                    })}
+                  <p className="text-[11px] text-zinc-500 mb-2.5">
+                    Drag drivers into finishing order — top is 1st. Or tap ▲▼ to move.
+                  </p>
+                  <div className="mb-4">
+                    <ResultsSorter
+                      rows={draftResults[race.id].map(row => {
+                        const lineup = race.lineups?.find(l => l.driver_id === row.driverId)
+                        const driver = lineup?.drivers
+                        return {
+                          driverId: row.driverId,
+                          name: driver ? `${driver.first_name} ${driver.last_name}` : 'Unknown',
+                          carNumber: lineup?.car_number ?? null,
+                          laps: row.laps,
+                          status: row.status,
+                        }
+                      })}
+                      onChange={newRows => setDraftResults(prev => ({
+                        ...prev,
+                        [race.id]: newRows.map((nr, idx) => ({
+                          driverId: nr.driverId,
+                          position: idx + 1,
+                          laps: nr.laps,
+                          status: nr.status,
+                        })),
+                      }))}
+                    />
                   </div>
                   <div className="flex gap-2">
                     <button
