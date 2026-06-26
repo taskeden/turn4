@@ -101,8 +101,14 @@ export default async function RaceNightPage({
   const classStatus = eventClasses[0]?.status as string | null | undefined
   meta.stage = deriveStage(classStatus, meta)
 
-  // Server-computed count based on actual DB status
-  const checkedInCount = allEntries.filter(e => (e.status as string) === 'checked_in').length
+  // Server-computed count based on actual DB status. Must match the client's
+  // isCheckedIn() which treats both 'checked_in' and 'confirmed' as checked in —
+  // otherwise the "Start Qualifying" button stays disabled while the list shows
+  // drivers as checked in.
+  const checkedInCount = allEntries.filter(e => {
+    const s = e.status as string
+    return s === 'checked_in' || s === 'confirmed'
+  }).length
 
   type RawPreReg = {
     id: string

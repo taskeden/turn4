@@ -86,9 +86,12 @@ export async function advanceToHotLaps(eventId: string): Promise<{ error?: strin
     .eq('event_id', eventId)
     .eq('tenant_id', activeTenantId)
 
-  const checkedInCount = (allEntries ?? []).filter(e => (e.status as string) === 'checked_in').length
+  const checkedInCount = (allEntries ?? []).filter(e => {
+    const s = e.status as string
+    return s === 'checked_in' || s === 'confirmed'
+  }).length
   if (checkedInCount === 0) {
-    return { error: 'At least one driver must be checked in before starting Hot Laps.' }
+    return { error: 'At least one driver must be checked in before starting Qualifying.' }
   }
 
   const { error: classError } = await supabase
