@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createResetClient } from '@/lib/supabase/client'
 
 export default function ResetPasswordPage() {
   const [error, setError] = useState('')
@@ -17,7 +17,7 @@ export default function ResetPasswordPage() {
   //   2. ?code=...                      → exchangeCodeForSession (same-browser PKCE)
   //   3. #access_token=...              → handled automatically by detectSessionInUrl
   useEffect(() => {
-    const supabase = createClient()
+    const supabase = createResetClient()
     let cancelled = false
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
     }
 
     try {
-      const supabase = createClient()
+      const supabase = createResetClient()
       const { error: updateError } = await supabase.auth.updateUser({ password })
 
       if (updateError) {
